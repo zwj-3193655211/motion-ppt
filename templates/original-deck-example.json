@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "theme": "editorial",
+  "title": "无模板原创设计演示",
+  "slides": [
+    {
+      "layout": "cover",
+      "kicker": "2027 · STRATEGY BRIEF",
+      "title": "把复杂问题讲清楚",
+      "subtitle": "无需模板的原创演示系统：统一版式、清晰层级、原生动画",
+      "meta": "页问 · 产品与设计 · 2027.01",
+      "motif": "BRIEF"
+    },
+    {
+      "layout": "agenda",
+      "kicker": "AGENDA",
+      "title": "今天讲四件事",
+      "items": [
+        {
+          "title": "为什么现在",
+          "subtitle": "背景与约束"
+        },
+        {
+          "title": "核心判断",
+          "subtitle": "三条关键结论"
+        },
+        {
+          "title": "推进路径",
+          "subtitle": "四个阶段的节奏"
+        },
+        {
+          "title": "下一步",
+          "subtitle": "决策与资源请求"
+        }
+      ]
+    },
+    {
+      "layout": "section",
+      "number": "01",
+      "title": "为什么现在",
+      "subtitle": "从业务信号出发，而不是从版式出发"
+    },
+    {
+      "layout": "bullets",
+      "kicker": "CONTEXT",
+      "title": "三个正在发生的变化",
+      "items": [
+        {
+          "title": "注意力变短",
+          "text": "观众先判断结构，再决定是否阅读细节。"
+        },
+        {
+          "title": "信息更密集",
+          "text": "复杂材料需要清晰的层级与留白来降低理解成本。"
+        },
+        {
+          "title": "交付更频繁",
+          "text": "内容更新快，静态套版无法覆盖所有表达场景。"
+        },
+        {
+          "title": "播放器更多",
+          "text": "原生对象动画比视频更容易继续编辑与复用。"
+        }
+      ]
+    },
+    {
+      "layout": "cards",
+      "kicker": "THREE MOVES",
+      "title": "三条核心举措",
+      "cards": [
+        {
+          "number": "01",
+          "title": "先定结构",
+          "text": "一页只表达一个主结论，用标题说明观点。"
+        },
+        {
+          "number": "02",
+          "title": "再做层级",
+          "text": "用字号、间距和一个强调色建立阅读顺序。"
+        },
+        {
+          "number": "03",
+          "title": "最后编排",
+          "text": "让对象按讲述节奏入场，而不是逐个飞入。"
+        }
+      ]
+    },
+    {
+      "layout": "two-column",
+      "kicker": "CHOICE",
+      "title": "模板与原创如何选择",
+      "left": {
+        "heading": "使用模板",
+        "items": [
+          "需要成熟视觉风格",
+          "内容结构接近既有页面",
+          "希望快速得到稳定成稿"
+        ]
+      },
+      "right": {
+        "heading": "原创设计",
+        "items": [
+          "没有合适模板",
+          "需要为观点定制结构",
+          "强调简洁与信息清晰"
+        ]
+      }
+    },
+    {
+      "layout": "metrics",
+      "kicker": "SIGNALS",
+      "title": "关键结果",
+      "metrics": [
+        {
+          "value": "+38%",
+          "label": "理解效率",
+          "note": "读完一页所需时间下降"
+        },
+        {
+          "value": "4.7/5",
+          "label": "演示评分",
+          "note": "结构与视觉一致性"
+        },
+        {
+          "value": "12",
+          "label": "原创版式",
+          "note": "覆盖常见内容结构"
+        }
+      ],
+      "takeaway": "好设计不是装饰更多，而是让重点更快被看见。"
+    },
+    {
+      "layout": "timeline",
+      "kicker": "ROADMAP",
+      "title": "四个阶段的推进节奏",
+      "steps": [
+        {
+          "label": "01",
+          "title": "定稿",
+          "text": "先完成内容与叙事结构。"
+        },
+        {
+          "label": "02",
+          "title": "成稿",
+          "text": "用模板或原创版式完成静态稿。"
+        },
+        {
+          "label": "03",
+          "title": "编排",
+          "text": "生成并审查动画计划。"
+        },
+        {
+          "label": "04",
+          "title": "验收",
+          "text": "目标播放器检查并交付。"
+        }
+      ]
+    },
+    {
+      "layout": "comparison",
+      "kicker": "BEFORE / AFTER",
+      "title": "从“放得下”到“看得懂”",
+      "left": {
+        "heading": "常见做法",
+        "items": [
+          "每个元素都加飞入",
+          "标题与正文抢注意力",
+          "转场种类频繁切换"
+        ]
+      },
+      "right": {
+        "heading": "推荐做法",
+        "items": [
+          "按逻辑单元错峰入场",
+          "主视觉只保留一个运动锚点",
+          "转场克制且服务内容"
+        ]
+      }
+    },
+    {
+      "layout": "statement",
+      "kicker": "ONE IDEA",
+      "title": "没有模板，不等于没有设计系统。",
+      "body": "原创模式用稳定的配色、字体、网格和版式组件，让每次生成都保持一致的完成度。",
+      "accents": [
+        {
+          "label": "统一主题",
+          "text": "五套可直接使用的色彩系统"
+        },
+        {
+          "label": "结构优先",
+          "text": "十二种内容版式按语义选择"
+        },
+        {
+          "label": "动效衔接",
+          "text": "自动生成计划后再精修"
+        }
+      ]
+    },
+    {
+      "layout": "quote",
+      "kicker": "PERSPECTIVE",
+      "quote": "先让静态稿值得被阅读，再让动画帮助它被理解。",
+      "attribution": "motion-ppt 设计原则"
+    },
+    {
+      "layout": "closing",
+      "kicker": "THANK YOU",
+      "title": "感谢聆听",
+      "subtitle": "下一步：把内容变成一份真正会动的演示",
+      "meta": "motion-ppt · 原创模式",
+      "motif": "END"
+    }
+  ]
+}

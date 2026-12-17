@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "source": "Abstracted from structural study of the 500-page animated deck and specialist samples; no template artwork is copied.",
+  "design_tokens": {
+    "durations_seconds": {
+      "micro": 0.35,
+      "normal": 0.55,
+      "hero": 1.0,
+      "cinematic_hero": 2.0,
+      "pulse": 0.8
+    },
+    "delays_ms": {
+      "tight": 100,
+      "normal": [150, 200, 250, 300],
+      "group_gap": [300, 350, 400],
+      "hero_to_detail": 350
+    },
+    "easing": {
+      "settle": {"decelerate": 0.5},
+      "soft_both_ends": {"accelerate": 0.25, "decelerate": 0.35},
+      "cinematic_both_ends": {"accelerate": 0.5, "decelerate": 0.5}
+    },
+    "rules": [
+      "Co-animate fade and path/scale on the same target with the same delay_ms.",
+      "Use with-previous plus delay for staggered beats; use after-previous only for real hand-offs.",
+      "Keep peers on the same duration and step interval.",
+      "Use click or trigger_shape when the presenter must pause.",
+      "Account for repeat_count, auto_reverse and repeat_duration in slide advance time.",
+      "Prefer Morph for exact registration across adjacent states."
+    ]
+  },
+  "recipes": [
+    {
+      "id": "calm_reading_order",
+      "use_for": "Reports, thesis defenses, reviews, ordinary content slides",
+      "trigger": "with-previous",
+      "rows": [
+        {"role": "title", "effect": "entrance_fade", "delay_ms": 0, "duration": 0.45},
+        {"role": "subtitle", "effect": "entrance_fade", "delay_ms": 120, "duration": 0.45},
+        {"role": "content", "effect": "entrance_fade", "delay_ms": 260, "duration": 0.65, "decelerate": 0.4},
+        {"role": "peer_cards", "effect": "entrance_fade", "delay_ms_start": 330, "step_ms": 100, "duration": 0.55}
+      ]
+    },
+    {
+      "id": "fade_and_settle",
+      "use_for": "Headlines and content blocks that need one restrained directional gesture",
+      "co_animation": true,
+      "rows_per_unit": [
+        {"effect": "entrance_fade", "delay_ms": 0, "duration": 0.5},
+        {"effect": "path_down", "delay_ms": 0, "duration": 1.25, "decelerate": 0.5, "effect_options": {"relative": true}}
+      ],
+      "unit_delays_ms": [0, 250],
+      "observed_in": "500-page deck slide 112 and dominant paired pattern"
+    },
+    {
+      "id": "hero_focus",
+      "use_for": "One hero image, figure, key number, or answer reveal",
+      "co_animation": true,
+      "rows_per_unit": [
+        {"effect": "entrance_fade", "delay_ms": 0, "duration": 0.75, "accelerate": 0.5, "decelerate": 0.5},
+        {"effect": "path_up", "delay_ms": 0, "duration": 2.0, "accelerate": 0.5, "decelerate": 0.5, "effect_options": {"relative": true}},
+        {"effect": "emphasis_grow_shrink", "delay_ms": 0, "duration": 2.0, "accelerate": 0.5, "decelerate": 0.5, "effect_options": {"size": 108}}
+      ],
+      "follow_up_delay_ms": 350,
+      "observed_in": "500-page deck slide 115"
+    },
+    {
+      "id": "directional_pair",
+      "use_for": "Two images or two opposing arguments converging on a center point",
+      "rows": [
+        {"role": "left_visual", "effect": "entrance_fly", "effect_options": {"direction": "left"}, "delay_ms": 300, "duration": 0.75, "decelerate": 0.4},
+        {"role": "right_visual", "effect": "entrance_fly", "effect_options": {"direction": "right"}, "delay_ms": 300, "duration": 0.75, "decelerate": 0.4},
+        {"role": "center_focus", "effect": "entrance_zoom", "effect_options": {"direction": "in"}, "delay_ms": 550, "duration": 0.55}
+      ]
+    },
+    {
+      "id": "timeline_handoff",
+      "use_for": "Roadmaps, history, process steps",
+      "rows": [
+        {"role": "axis", "effect": "entrance_wipe", "effect_options": {"direction": "right"}, "trigger": "with-previous", "duration": 0.8},
+        {"role": "milestone", "effect": "entrance_zoom", "trigger": "after-previous", "delay_ms": 100, "duration": 0.45, "repeat_per_peer": true},
+        {"role": "milestone_label", "effect": "entrance_fade", "trigger": "with-previous", "delay_ms": 100, "duration": 0.4, "repeat_per_peer": true}
+      ],
+      "observed_in": "SS29 mixed 804 afterEffect and 611 withEffect rows"
+    },
+    {
+      "id": "button_trigger_reveal",
+      "use_for": "Quiz answers, interactive teaching, presenter-controlled explanations",
+      "rows": [
+        {"role": "answer", "effect": "entrance_zoom", "trigger": "on-click", "trigger_shape": "question_or_button", "delay_ms": 0, "duration": 0.45},
+        {"role": "hint", "effect": "entrance_fade", "trigger": "on-click", "trigger_shape": "question_or_button", "delay_ms": 150, "duration": 0.4}
+      ]
+    },
+    {
+      "id": "ambient_pulse",
+      "use_for": "Focus rings, status dots, glows behind static foreground",
+      "rows": [
+        {"effect": "emphasis_grow_shrink", "effect_options": {"size": 106}, "delay_ms": 450, "duration": 0.8, "repeat_count": 3, "auto_reverse": true},
+        {"peer_delay_step_ms": 200}
+      ],
+      "observed_in": "500-page deck autoRev rows, including slide 354"
+    },
+    {
+      "id": "morph_card_to_detail",
+      "use_for": "Continuous object transformation across adjacent slides",
+      "destination_slide_spec": {
+        "transition": {
+          "effect": "morph",
+          "duration": 0.8,
+          "effect_options": {"morph_by": "object"}
+        },
+        "morph_pairs": [
+          {"key": "hero-card", "from_shape": "Card 01", "to_shape": "Detail Hero"}
+        ]
+      },
+      "constraints": [
+        "Adjacent slides",
+        "Same top-level OOXML container type",
+        "Unique !!key per slide",
+        "PowerPoint 2019 or Microsoft 365 for primary Morph"
+      ],
+      "observed_in": "SS25 and SS40: 19 slides, 18 Morph slides each"
+    },
+    {
+      "id": "carousel_state_cycle",
+      "use_for": "Image showcase or rotating collection",
+      "pattern": ["path_in", "emphasis_visible", "exit_previous"],
+      "rows_concept": [
+        {"effect": "path_right", "effect_options": {"relative": true}, "duration": 0.65, "decelerate": 0.4},
+        {"effect": "emphasis_grow_shrink", "effect_options": {"size": 108}, "delay_ms": 500, "duration": 0.45},
+        {"target": "previous_item", "effect": "exit_fade", "delay_ms": 300, "duration": 0.4}
+      ],
+      "prefer_morph_when": "Exact circle/registration/continuous shared objects are required",
+      "observed_in": "SS32: 60 path/emphasis/exit effects across two timing slides"
+    },
+    {
+      "id": "handoff_exit",
+      "use_for": "Retiring an old chart or conclusion before the next point",
+      "rows": [
+        {"effect": "exit_fade", "delay_ms": 600, "duration": 0.35, "after_effect": "hide"}
+      ]
+    }
+  ]
+}

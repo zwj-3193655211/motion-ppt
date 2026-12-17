@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+out/
+templates/library/
+tests/output/
+tests/output_*/
+tests/output_assets_summary.json
+tests/_*.txt
