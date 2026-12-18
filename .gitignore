@@ -9,4 +9,3 @@ tests/output_assets_summary.json
 tests/_*.txt
 .pytest_cache/
 .workbuddy/
-skill intro.pptx

@@ -80,7 +80,8 @@ $lib = "<GordenPPTSkill 目录>\templates"               # 例：C:\Users\31936\
 - 动效档位：`calm / business / teaching / showcase / commercial / cinematic`；前五档按对象类型选入场（文字淡入、图片/图表按所在侧飞入、主对象缩放），全部回到版式原位、不写保持位移的路径；`cinematic` 按横向 band 整组慢淡入；
 - 跨页轮播：相邻页复制 + 同名 `!!key` 对象 + Morph（byObject，1.2–1.5s）即可做时间轴轮播/转盘，无需逐项路径与退出（配方见 [`references/motion-cookbook.md`](references/motion-cookbook.md)）；
 - 可直接修改的示例 spec：[`templates/original-deck-example.json`](templates/original-deck-example.json)；
-- 已生成动画的示例：[`templates/demo-original-motion.pptx`](templates/demo-original-motion.pptx)。
+- 已生成动画的示例：[`templates/demo-original-motion.pptx`](templates/demo-original-motion.pptx)；
+- 本技能的自我介绍稿（19 页，原创 azure 主题 + 原生动画）：`skill intro.pptx`（仓库根目录）。
 
 ## 路线 2：已有 PPT 只加动画
 
@@ -135,6 +136,7 @@ templates/original-deck-example.json   原创 deck.json 示例
 templates/motion-recipes.json          动画编排配方数据
 templates/demo-original-motion.pptx    原创模式 + 自动动画示例
 templates/demo-native-motion.pptx      动画结构示例
+skill intro.pptx                       motion-ppt 自我介绍稿（19 页示例）
 references/templates-and-composition.md
 references/original-design.md
 references/visual-assets.md
