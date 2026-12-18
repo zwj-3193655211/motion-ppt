@@ -136,7 +136,7 @@
 - motion-ppt 的整合：
   - 仓库不内置模板素材；Gorden 完整 21 套模板通过 `--library` 外部加载（也可把模板包放入 `templates/library/`，但需自行遵守其非商业授权）；
   - 将 build/capacity 思路改造成 `pptx_decks.py`，增加直接分析用户 `.pptx`、`edits scaffold`、严格覆盖检查、图表更新、模板打包与原子写出；
-  - 将模式 C 扩展成 `original_decks.py`：5 主题、12 版式，生成可直接接原生动画的语义化形状；
+  - 将模式 C 扩展成 `original_decks.py`：6 主题（须由用户选定）、16 版式（含 4 种配图版式），生成可直接接原生动画的语义化形状；
   - 新增 `auto-plan`、动画写入/回读与 Gorden 动画保真测试。
 
 ## 5. 从教程到实现的对照
@@ -155,5 +155,5 @@
 | 模板只换字才能保留成品版式 | `pptx_decks.build_deck` 的 run/段落替换与形状几何检查 |
 | 容量是软提示，不能诱导省略号截断 | `check_overflow`、`_looks_truncated` 与 build 报告 |
 | 封面/目录/章节角色按模板现有能力使用 | `detail.json.page_roles` 与 scaffold 选页说明 |
-| 没有模板时用克制设计系统 | `original_decks.py` 的 5 主题、12 版式与 `deck.json` |
+| 没有模板时用克制设计系统 | `original_decks.py` 的 6 主题、16 版式与 `deck.json` |
 | 静态成稿与动画分层 | `build` / `original build` → `auto-plan` → `apply` → `validate` |

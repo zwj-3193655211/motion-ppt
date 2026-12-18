@@ -9,7 +9,7 @@
 | 模式 A：模板库选页、换字 | `templates list/show`、`edits scaffold`、`build`；模板库由 `--library` 加载（仓库不内置模板） |
 | Gorden 完整 21 套模板 | 可用 `--library "<GordenPPTSkill 目录>\templates"` 直接加载全部 21 套 |
 | 模式 B：用户自带 `.pptx` 模板 | 直接传 `.pptx` 路径，自动分析槽位；也可 `templates extract` 打包 |
-| 模式 C：不套模板、原创简洁设计 | `original list/scaffold/build`：5 主题、12 版式、可继续动画 |
+| 模式 C：不套模板、原创简洁设计 | `original list/preview/scaffold/build`：6 主题（须由用户选定）、16 版式（含 4 种配图版式）、可继续动画 |
 | 只改文字、不动排版 | `build` 只改 run/段落文本与原生图表数据；不改位置、尺寸、颜色、字号 |
 | 容量与省略号提醒 | 复用并扩展 `check_overflow` 思路；容量提示默认不阻断 |
 | 完整替换占位文字 | 脚手架标记 `_todo`；`build --strict` 检查所有 editable 槽是否覆盖 |
@@ -60,8 +60,8 @@ Gorden 原脚本没有动画编排 API。motion-ppt 新增：
 
 保留 Gorden 模式 C 的原则（单一主色 + 强调色、留白、标准字号层级、不堆装饰、不嵌套卡片），并扩展为：
 
-- 5 套完整主题，区分浅色内容页与深色封面/章节/引用页；
-- 12 种语义版式；
+- 6 套完整主题，区分浅色内容页与深色封面/章节/引用页；
+- 16 种语义版式（12 种文字版式 + 4 种配图版式）；
 - 统一的 `deck.json` schema、脚手架、严格占位检查与原子输出；
 - 语义化形状命名与单形状卡片，便于后续原生动画。
 

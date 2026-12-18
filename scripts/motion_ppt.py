@@ -20,14 +20,14 @@ import sys
 import zipfile
 from collections import Counter
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Mapping, Sequence
 
 from lxml import etree
 
 import pptx_animations as anim
 import pptx_transitions as trans
 
-SKILL_VERSION = "1.2.0"
+SKILL_VERSION = "1.6.0"
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -547,6 +547,47 @@ def deck_slide_count(path: Path) -> int:
         raise MotionError(f"cannot open PPTX package {path}: {exc}") from exc
 
 
+def slide_notes_text(package: zipfile.ZipFile, ref: Mapping[str, Any]) -> str:
+    """Return the speaker-notes body text of one slide (empty when absent)."""
+    part = str(ref.get("part") or "")
+    if not part:
+        return ""
+    rels_part = posixpath.join(
+        posixpath.dirname(part), "_rels", posixpath.basename(part) + ".rels"
+    )
+    try:
+        rels = parse_xml(package.read(rels_part))
+    except KeyError:
+        return ""
+    target = ""
+    for rel in rels.xpath("./pr:Relationship", namespaces=NS):
+        if str(rel.get("Type") or "").endswith("/notesSlide"):
+            target = str(rel.get("Target") or "")
+            break
+    if not target:
+        return ""
+    notes_part = (
+        target.lstrip("/")
+        if target.startswith("/")
+        else posixpath.normpath(posixpath.join(posixpath.dirname(part), target))
+    )
+    try:
+        root = parse_xml(package.read(notes_part))
+    except KeyError:
+        return ""
+    lines: list[str] = []
+    for shape in root.xpath(".//p:sp", namespaces=NS):
+        placeholder = shape.xpath("./p:nvSpPr/p:nvPr/p:ph", namespaces=NS)
+        if not placeholder or placeholder[0].get("type") != "body":
+            continue
+        lines.extend(
+            text.strip()
+            for text in shape.xpath(".//a:t/text()", namespaces=NS)
+            if text and text.strip()
+        )
+    return "\n".join(lines)
+
+
 def inspect_deck(
     path: Path, slide_numbers: list[int] | None
 ) -> dict[str, Any]:
@@ -560,8 +601,20 @@ def inspect_deck(
         slides = []
         for ref in selected:
             root = parse_xml(package.read(ref["part"]))
-            slides.append(inspect_slide(root, ref))
-    return {"path": str(path.resolve()), "slides": slides}
+            slide_data = inspect_slide(root, ref)
+            slide_data["notes"] = slide_notes_text(package, ref)
+            slides.append(slide_data)
+        size = parse_xml(package.read("ppt/presentation.xml")).find(qn("p", "sldSz"))
+        slide_size = (
+            {"cx": int(size.get("cx")), "cy": int(size.get("cy"))}
+            if size is not None
+            else None
+        )
+    return {
+        "path": str(path.resolve()),
+        "slide_size": slide_size,
+        "slides": slides,
+    }
 
 
 def scaffold_spec(path: Path, slide_numbers: list[int]) -> dict[str, Any]:
@@ -1236,7 +1289,10 @@ def apply_motion_spec(
 
 
 def validate_deck(
-    path: Path, slide_numbers: list[int] | None = None
+    path: Path,
+    slide_numbers: list[int] | None = None,
+    *,
+    require_animation: bool = False,
 ) -> dict[str, Any]:
     if not path.is_file():
         raise MotionError(f"PPTX file not found: {path}")
@@ -1263,6 +1319,7 @@ def validate_deck(
                 else [refs[number - 1] for number in slide_numbers]
             )
             total_rows = 0
+            animated_slides_checked = 0
             for ref in selected_refs:
                 try:
                     root = parse_xml(package.read(ref["part"]))
@@ -1285,6 +1342,8 @@ def validate_deck(
                             require_supported_effects=False,
                         ).rows
                         total_rows += len(rows)
+                        if rows:
+                            animated_slides_checked += 1
                     except Exception as exc:
                         warnings.append(
                             f"slide {ref['slide']}: semantic reader skipped: {exc}"
@@ -1294,12 +1353,19 @@ def validate_deck(
                     errors.append(f"slide {ref['slide']} transition: {error}")
     except (OSError, zipfile.BadZipFile, MotionError) as exc:
         raise MotionError(f"cannot validate PPTX package {path}: {exc}") from exc
+    if require_animation and total_rows == 0:
+        errors.append(
+            "animation required, but no readable object-animation rows were found "
+            "in the selected slides"
+        )
     return {
         "path": str(path.resolve()),
         "ok": not errors,
         "xml_parts_parsed": xml_parts,
         "slide_count": len(refs),
         "animation_slides_checked": len(selected_refs),
+        "animated_slides_checked": animated_slides_checked,
+        "require_animation": require_animation,
         "semantic_animation_rows": total_rows,
         "errors": errors,
         "warnings": warnings,
@@ -1363,43 +1429,181 @@ def print_inspection(result: Mapping[str, Any]) -> None:
 
 
 AUTO_PROFILES: dict[str, dict[str, Any]] = {
+    # Reading-first: pure fades, tight budget, no directional motion.
     "calm": {
         "max_shapes": 4,
+        "lead_ms": 520,
+        "beat_ms": 700,
         "stagger_ms": 140,
         "duration": 0.5,
-        "hero_path": None,
-        "hero_path_duration": 0.9,
-        "hero_zoom": False,
+        "visual_effect": "fade",
+        "hero_mode": None,
+        "hero_duration": 0.7,
+        "fly_duration": 0.7,
+        "fly_decelerate": 0.4,
         "transition_duration": 0.35,
     },
+    # Proposal default: fades for text, side fly-ins for pictures/charts.
     "business": {
         "max_shapes": 5,
+        "lead_ms": 500,
+        "beat_ms": 620,
         "stagger_ms": 120,
         "duration": 0.55,
-        "hero_path": "path_up",
-        "hero_path_duration": 0.95,
-        "hero_zoom": False,
+        "visual_effect": "fly",
+        "hero_mode": None,
+        "hero_duration": 0.7,
+        "fly_duration": 0.7,
+        "fly_decelerate": 0.45,
         "transition_duration": 0.35,
     },
+    # Classroom: one extra object, slightly slower stagger.
     "teaching": {
         "max_shapes": 6,
+        "lead_ms": 500,
+        "beat_ms": 760,
         "stagger_ms": 140,
         "duration": 0.5,
-        "hero_path": "path_left",
-        "hero_path_duration": 0.9,
-        "hero_zoom": False,
+        "visual_effect": "fly",
+        "hero_mode": None,
+        "hero_duration": 0.7,
+        "fly_duration": 0.65,
+        "fly_decelerate": 0.45,
         "transition_duration": 0.3,
     },
+    # Launch/showreel: hero zooms, pictures zoom, faster stagger.
     "showcase": {
         "max_shapes": 7,
+        "lead_ms": 450,
+        "beat_ms": 520,
         "stagger_ms": 100,
         "duration": 0.55,
-        "hero_path": "path_up",
-        "hero_path_duration": 1.0,
-        "hero_zoom": True,
+        "visual_effect": "zoom",
+        "hero_mode": "zoom",
+        "hero_duration": 0.75,
+        "fly_duration": 0.75,
+        "fly_decelerate": 0.5,
         "transition_duration": 0.45,
     },
+    # Learned from the 500-page animated template deck: denser 8-object budget,
+    # 0.5s text fades, 0.75s decelerated side fly-ins for visuals, zoom hero,
+    # 150ms stagger. Every effect is a true entrance that ends on layout.
+    "commercial": {
+        "max_shapes": 8,
+        "lead_ms": 450,
+        "beat_ms": 560,
+        "stagger_ms": 150,
+        "duration": 0.5,
+        "visual_effect": "fly",
+        "hero_mode": "zoom",
+        "hero_duration": 0.75,
+        "fly_duration": 0.75,
+        "fly_decelerate": 0.6,
+        "transition_duration": 0.45,
+    },
+    # Cinematic: learned from real keynote-style decks. Slow, uniform fades,
+    # objects on the same horizontal band enter together, no default paths.
+    # max_shapes here is a band (animation beat) budget, not a raw shape count.
+    "cinematic": {
+        "max_shapes": 5,
+        "lead_ms": 600,
+        "beat_ms": 820,
+        "stagger_ms": 250,
+        "duration": 0.9,
+        "visual_effect": "fade",
+        "hero_mode": None,
+        "hero_duration": 0.9,
+        "fly_duration": 0.9,
+        "fly_decelerate": 0.35,
+        "transition_duration": 0.6,
+        "entrance_effect": "entrance_fade",
+        "group_by_band": True,
+        "band_tolerance_emu": 600000,
+        "first_group_delay_ms": 300,
+        "title_duration": 0.8,
+        "decelerate": 0.35,
+        "morph_duration": 0.9,
+    },
 }
+
+
+def _cinematic_effects(
+    candidates: list[dict[str, Any]],
+    settings: Mapping[str, Any],
+    base_delay_ms: int = 0,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Plan at the band level: same-row objects enter together, never split.
+
+    Header bands (Kicker/Title) are always kept. When same-kind content bands
+    exceed the beat budget, all content stays static rather than half-animating.
+    """
+    tol = int(settings.get("band_tolerance_emu", 600000))
+    ordered = sorted(
+        candidates,
+        key=lambda s: (
+            int(s.get("y") or 0) // tol,
+            int(s.get("x") or 0),
+            int(s.get("id") or 0),
+        ),
+    )
+    bands: dict[int, list[dict[str, Any]]] = {}
+    for shape in ordered:
+        bands.setdefault(int(shape.get("y") or 0) // tol, []).append(shape)
+    band_keys = sorted(bands)
+
+    def is_header(shape: Mapping[str, Any]) -> bool:
+        return str(shape.get("name") or "").strip() in {"Title", "Kicker"}
+
+    header_set = {
+        key for key in band_keys if any(is_header(m) for m in bands[key])
+    }
+    content_keys = [key for key in band_keys if key not in header_set]
+
+    def name_prefix(shape: Mapping[str, Any]) -> str:
+        return re.sub(r"\s*\d+$", "", str(shape.get("name") or "")).strip()
+
+    keep = [key for key in band_keys if key in header_set]
+    room = int(settings["max_shapes"]) - len(keep)
+    if content_keys:
+        prefixes = {
+            name_prefix(member)
+            for key in content_keys
+            for member in bands[key]
+        }
+        # Uniform kind over budget: keep content fully static (keynote behavior).
+        if not (len(content_keys) > room and len(prefixes) == 1):
+            keep.extend(content_keys[: max(0, room)])
+
+    effect = settings.get("entrance_effect", "entrance_fade")
+    first_delay = int(settings.get("first_group_delay_ms", 300))
+    stagger = int(settings["stagger_ms"])
+    decel = settings.get("decelerate")
+    effects: list[dict[str, Any]] = []
+    final: list[dict[str, Any]] = []
+    for beat, key in enumerate(keep):
+        delay = (
+            base_delay_ms
+            if beat == 0
+            else base_delay_ms + first_delay + (beat - 1) * stagger
+        )
+        duration = (
+            float(settings["title_duration"])
+            if key in header_set
+            else float(settings["duration"])
+        )
+        for member in bands[key]:
+            row: dict[str, Any] = {
+                "shape_id": int(member["id"]),
+                "effect": effect,
+                "trigger": "with-previous",
+                "delay_ms": delay,
+                "duration": duration,
+            }
+            if decel is not None:
+                row["decelerate"] = float(decel)
+            effects.append(row)
+            final.append(member)
+    return effects, final
 
 
 def _shape_bbox(shape: Mapping[str, Any]) -> tuple[int, int, int, int] | None:
@@ -1428,6 +1632,1057 @@ def _auto_candidate(shape: Mapping[str, Any]) -> bool:
     return _shape_bbox(shape) is not None
 
 
+def _is_visual_shape(shape: Mapping[str, Any]) -> bool:
+    return str(shape.get("type") or "") in {"pic", "graphicFrame"}
+
+
+def _fly_direction_for(
+    shape: Mapping[str, Any], candidates: Sequence[Mapping[str, Any]]
+) -> str:
+    """Pick the edge an object should fly in from.
+
+    ``direction`` names the ORIGIN edge, not the travel direction. Measured on a
+    PowerPoint video export: ``fly left`` starts off the left edge, ``fly right``
+    off the right edge, ``fly down`` below the slide. An object on the left
+    therefore flies in from the left; a centred visual rises from below.
+    """
+    bbox = _shape_bbox(shape)
+    boxes = [b for b in (_shape_bbox(c) for c in candidates) if b]
+    if not bbox or not boxes:
+        return "left"
+    lo = min(b[0] for b in boxes)
+    hi = max(b[0] + b[2] for b in boxes)
+    span = max(1, hi - lo)
+    center = bbox[0] + bbox[2] / 2
+    mid = (lo + hi) / 2
+    if center < mid - span * 0.12:
+        return "left"
+    if center > mid + span * 0.12:
+        return "right"
+    return "down"
+
+
+def _entrance_plan(
+    chosen: Sequence[Mapping[str, Any]],
+    candidates: Sequence[Mapping[str, Any]],
+    settings: Mapping[str, Any],
+    base_delay_ms: int = 0,
+    skip_first: bool = True,
+) -> tuple[list[dict[str, Any]], int | None]:
+    """Kind-aware, layout-neutral entrance plan for one slide.
+
+    All rows are true entrance effects (fade / zoom / fly): PowerPoint ends each
+    of them exactly at the shape's layout position. Motion paths are deliberately
+    not used as "landing" partners because preset paths hold at their end offset
+    and would silently shift the final layout.
+    """
+    visual_effect = str(settings.get("visual_effect", "fade"))
+    hero_mode = settings.get("hero_mode")
+    hero_id: int | None = None
+    if len(chosen) >= 2 and (hero_mode or visual_effect != "fade"):
+        # When the header beat already claimed the title, every remaining
+        # object is content and the largest one is the visual anchor.
+        pool = chosen[1:] if skip_first else chosen
+        hero = max(
+            pool,
+            key=lambda shape: int((_shape_bbox(shape) or (0, 0, 0, 0))[2])
+            * int((_shape_bbox(shape) or (0, 0, 0, 0))[3]),
+        )
+        hero_id = int(hero["id"])
+
+    effects: list[dict[str, Any]] = []
+    for index, shape in enumerate(chosen):
+        shape_id = int(shape["id"])
+        delay_ms = base_delay_ms + index * int(settings["stagger_ms"])
+        is_hero = shape_id == hero_id
+        visual = _is_visual_shape(shape)
+        options: dict[str, Any] | None = None
+        decelerate: float | None = None
+        if is_hero and hero_mode == "zoom":
+            effect = "entrance_zoom"
+            duration = float(settings.get("hero_duration", 0.75))
+            options = {"direction": "in"}
+            decelerate = 0.5
+        elif visual and visual_effect == "fly":
+            effect = "entrance_fly"
+            duration = float(settings.get("fly_duration", 0.75))
+            options = {"direction": _fly_direction_for(shape, candidates)}
+            decelerate = float(settings.get("fly_decelerate", 0.5))
+        elif visual and visual_effect == "zoom":
+            effect = "entrance_zoom"
+            duration = 0.65
+            options = {"direction": "in"}
+            decelerate = 0.4
+        else:
+            effect = "entrance_fade"
+            if index == 0:
+                duration = 0.45
+            elif is_hero:
+                duration = float(settings.get("hero_duration", 0.7))
+            else:
+                duration = float(settings["duration"])
+        row: dict[str, Any] = {
+            "shape_id": shape_id,
+            "effect": effect,
+            "trigger": "with-previous",
+            "delay_ms": delay_ms,
+            "duration": duration,
+        }
+        if options:
+            row["effect_options"] = options
+        if decelerate is not None:
+            row["decelerate"] = decelerate
+        effects.append(row)
+    return effects, hero_id
+
+
+def _shape_name_map(slide: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
+    return {
+        str(shape.get("name") or "").strip(): shape
+        for shape in slide.get("shapes", [])
+        if shape.get("id") is not None
+    }
+
+
+def _numbered_shapes(
+    slide: Mapping[str, Any], prefix: str
+) -> list[tuple[int, Mapping[str, Any]]]:
+    pattern = re.compile(rf"^{re.escape(prefix)} (\d+)$")
+    found: list[tuple[int, Mapping[str, Any]]] = []
+    for shape in slide.get("shapes", []):
+        match = pattern.match(str(shape.get("name") or "").strip())
+        if match and shape.get("id") is not None:
+            found.append((int(match.group(1)), shape))
+    found.sort(key=lambda item: item[0])
+    return found
+
+
+def _timeline_effects(
+    slide: Mapping[str, Any]
+) -> tuple[list[dict[str, Any]], set[int], str] | None:
+    """Line grows left-to-right while nodes, dots and labels land in sequence."""
+    by_name = _shape_name_map(slide)
+    axis = by_name.get("Decoration Timeline Axis")
+    if axis is None:
+        return None
+    nodes = _numbered_shapes(slide, "Decoration Timeline Node")
+    dots = _numbered_shapes(slide, "Decoration Timeline Dot")
+    steps = _numbered_shapes(slide, "Timeline Step")
+    if not nodes or not steps:
+        return None
+    count = len(nodes)
+    line_duration = max(0.9, 0.45 * (count - 1))
+    start_ms = 450
+    interval_ms = int(round(line_duration * 1000 / max(1, count - 1)))
+    effects: list[dict[str, Any]] = [
+        {
+            "shape_id": int(axis["id"]),
+            "effect": "entrance_wipe",
+            "trigger": "with-previous",
+            "delay_ms": start_ms,
+            "duration": round(line_duration, 3),
+            "effect_options": {"direction": "left"},
+        }
+    ]
+    used: set[int] = {int(axis["id"])}
+    for index, (_, node) in enumerate(nodes):
+        delay = start_ms + index * interval_ms
+        effects.append(
+            {
+                "shape_id": int(node["id"]),
+                "effect": "entrance_zoom",
+                "trigger": "with-previous",
+                "delay_ms": delay,
+                "duration": 0.45,
+                "effect_options": {"direction": "in"},
+                "decelerate": 0.4,
+            }
+        )
+        used.add(int(node["id"]))
+        if index < len(dots):
+            dot = dots[index][1]
+            effects.append(
+                {
+                    "shape_id": int(dot["id"]),
+                    "effect": "entrance_fade",
+                    "trigger": "with-previous",
+                    "delay_ms": delay,
+                    "duration": 0.3,
+                }
+            )
+            used.add(int(dot["id"]))
+        if index < len(steps):
+            step = steps[index][1]
+            effects.append(
+                {
+                    "shape_id": int(step["id"]),
+                    "effect": "entrance_rise_up",
+                    "trigger": "with-previous",
+                    "delay_ms": delay + 130,
+                    "duration": 0.65,
+                    "decelerate": 0.35,
+                }
+            )
+            used.add(int(step["id"]))
+    return effects, used, "semantic-timeline"
+
+
+def _hero_media_effects(
+    slide: Mapping[str, Any]
+) -> tuple[list[dict[str, Any]], set[int], str] | None:
+    by_name = _shape_name_map(slide)
+    hero = by_name.get("Media Hero")
+    if hero is None:
+        return None
+    effects: list[dict[str, Any]] = [
+        {
+            "shape_id": int(hero["id"]),
+            # A full-bleed picture must not zoom in from a tiny centred copy:
+            # that leaves the slide almost empty for the first second. Fade the
+            # whole frame in and let the overlay land with it.
+            "effect": "entrance_fade",
+            "trigger": "with-previous",
+            "delay_ms": 0,
+            "duration": 0.8,
+        }
+    ]
+    used: set[int] = {int(hero["id"])}
+    overlay = by_name.get("Media Hero Overlay")
+    if overlay is not None:
+        effects.append(
+            {
+                "shape_id": int(overlay["id"]),
+                "effect": "entrance_fade",
+                "trigger": "with-previous",
+                "delay_ms": 0,
+                "duration": 0.6,
+            }
+        )
+        used.add(int(overlay["id"]))
+    caption = by_name.get("Media Caption")
+    if caption is not None:
+        effects.append(
+            {
+                "shape_id": int(caption["id"]),
+                "effect": "entrance_fade",
+                "trigger": "with-previous",
+                "delay_ms": 200,
+                "duration": 0.4,
+            }
+        )
+        used.add(int(caption["id"]))
+    return effects, used, "semantic-hero"
+
+
+def _gallery_effects(
+    slide: Mapping[str, Any]
+) -> tuple[list[dict[str, Any]], set[int], str] | None:
+    media = _numbered_shapes(slide, "Media")
+    if len(media) < 2:
+        return None
+    by_name = _shape_name_map(slide)
+    effects: list[dict[str, Any]] = []
+    used: set[int] = set()
+    for index, (number, shape) in enumerate(media):
+        delay = 300 + index * 150
+        effects.append(
+            {
+                "shape_id": int(shape["id"]),
+                "effect": "entrance_zoom",
+                "trigger": "with-previous",
+                "delay_ms": delay,
+                "duration": 0.65,
+                "effect_options": {"direction": "in"},
+                "decelerate": 0.4,
+            }
+        )
+        used.add(int(shape["id"]))
+        caption = by_name.get(f"Media Caption {number}")
+        if caption is not None:
+            effects.append(
+                {
+                    "shape_id": int(caption["id"]),
+                    "effect": "entrance_fade",
+                    "trigger": "with-previous",
+                    "delay_ms": delay + 120,
+                    "duration": 0.4,
+                }
+            )
+            used.add(int(caption["id"]))
+    return effects, used, "semantic-gallery"
+
+
+def _split_media_effects(
+    slide: Mapping[str, Any],
+    settings: Mapping[str, Any] | None = None,
+) -> tuple[list[dict[str, Any]], set[int], str] | None:
+    settings = settings or {}
+    by_name = _shape_name_map(slide)
+    media = by_name.get("Media Split")
+    if media is None:
+        return None
+    bbox = _shape_bbox(media)
+    direction = "left"
+    if bbox:
+        center = bbox[0] + bbox[2] / 2
+        # The picture enters from its own side of the page.
+        direction = "right" if center > 6_096_000 else "left"
+    effects: list[dict[str, Any]] = [
+        {
+            "shape_id": int(media["id"]),
+            "effect": "entrance_fly",
+            "trigger": "with-previous",
+            "delay_ms": 300,
+            "duration": 0.75,
+            "effect_options": {"direction": direction},
+            "decelerate": 0.5,
+        }
+    ]
+    used: set[int] = {int(media["id"])}
+    caption = by_name.get("Media Caption")
+    if caption is not None:
+        effects.append(
+            {
+                "shape_id": int(caption["id"]),
+                "effect": "entrance_fade",
+                "trigger": "with-previous",
+                "delay_ms": 450,
+                "duration": 0.4,
+            }
+        )
+        used.add(int(caption["id"]))
+    points = _numbered_shapes(slide, "Point")
+    if len(points) >= 2:
+        # The picture states the context; the points then land one per beat.
+        item_effects, item_used = _item_beat_rows(
+            points,
+            dict(_numbered_shapes(slide, "Decoration Point Rule")),
+            lead=int(settings.get("lead_ms", DEFAULT_LEAD_MS)) + 200,
+            beat=int(settings.get("beat_ms", DEFAULT_BEAT_MS)),
+            effect="entrance_rise_up",
+            duration=0.55,
+        )
+        effects.extend(item_effects)
+        used |= item_used
+    return effects, used, "semantic-image"
+
+
+DEFAULT_LEAD_MS = 500
+DEFAULT_BEAT_MS = 600
+
+# The header always lands first, as one beat. A page whose title arrives after
+# its content reads as assembled, not presented. The section divider belongs to
+# that beat: the number states where we are, the rule draws the boundary.
+_HEADER_BEAT = (
+    ("Section Number", 0, 0.45, "entrance_fade", None),
+    ("Decoration Section Divider", 120, 0.5, "entrance_wipe", {"direction": "up"}),
+    ("Kicker", 0, 0.35, "entrance_fade", None),
+    ("Title", 60, 0.45, "entrance_fade", None),
+    ("Subtitle", 180, 0.45, "entrance_fade", None),
+    ("Meta", 260, 0.4, "entrance_fade", None),
+)
+
+
+def _header_effects(
+    slide: Mapping[str, Any]
+) -> tuple[list[dict[str, Any]], set[int]]:
+    by_name = _shape_name_map(slide)
+    effects: list[dict[str, Any]] = []
+    used: set[int] = set()
+    for name, delay_ms, duration, effect, options in _HEADER_BEAT:
+        shape = by_name.get(name)
+        if shape is None:
+            continue
+        row: dict[str, Any] = {
+            "shape_id": int(shape["id"]),
+            "effect": effect,
+            "trigger": "with-previous",
+            "delay_ms": delay_ms,
+            "duration": duration,
+        }
+        if options:
+            row["effect_options"] = dict(options)
+        effects.append(row)
+        used.add(int(shape["id"]))
+    return effects, used
+
+
+def _item_beat_rows(
+    items: Sequence[tuple[int, Mapping[str, Any]]],
+    rules: Mapping[int, Mapping[str, Any]],
+    *,
+    lead: int,
+    beat: int,
+    effect: str,
+    duration: float,
+) -> tuple[list[dict[str, Any]], set[int]]:
+    """One beat per parallel item, and every part of an item inside that beat.
+
+    Peers share one effect, one duration and an equal gap: the rhythm itself
+    says "these are the same level". Splitting an item across beats would say
+    the opposite, so its rule and its text always land together.
+    """
+    effects: list[dict[str, Any]] = []
+    used: set[int] = set()
+    for index, (number, shape) in enumerate(items):
+        delay = lead + index * beat
+        rule = rules.get(number)
+        if rule is not None:
+            effects.append(
+                {
+                    "shape_id": int(rule["id"]),
+                    "effect": "entrance_wipe",
+                    "trigger": "with-previous",
+                    "delay_ms": delay,
+                    "duration": 0.4,
+                    "effect_options": {"direction": "left"},
+                }
+            )
+            used.add(int(rule["id"]))
+        row: dict[str, Any] = {
+            "shape_id": int(shape["id"]),
+            "effect": effect,
+            "trigger": "with-previous",
+            "delay_ms": delay + 60,
+            "duration": duration,
+            "decelerate": 0.35,
+        }
+        if effect == "entrance_zoom":
+            row["effect_options"] = {"direction": "in"}
+        effects.append(row)
+        used.add(int(shape["id"]))
+    return effects, used
+
+
+# (item prefix, rule prefix, effect, duration). The effect follows what the
+# item IS, not what the profile feels like: list entries rise into place, a
+# metric's number lands with weight.
+_PARALLEL_ITEM_KINDS = (
+    ("Agenda Item", "Decoration Agenda Rule", "entrance_rise_up", 0.55),
+    ("Point", "Decoration Point Rule", "entrance_rise_up", 0.55),
+    ("Card", "Decoration Card Rule", "entrance_rise_up", 0.55),
+    ("Metric", "Decoration Metric Rule", "entrance_zoom", 0.55),
+)
+
+
+def _parallel_item_effects(
+    slide: Mapping[str, Any],
+    settings: Mapping[str, Any],
+) -> tuple[list[dict[str, Any]], set[int], str] | None:
+    """Parallel items land one per beat; a takeaway closes the page."""
+    lead = int(settings.get("lead_ms", DEFAULT_LEAD_MS))
+    beat = int(settings.get("beat_ms", DEFAULT_BEAT_MS))
+    for item_prefix, rule_prefix, effect, duration in _PARALLEL_ITEM_KINDS:
+        items = _numbered_shapes(slide, item_prefix)
+        if len(items) < 2:
+            continue
+        effects, used = _item_beat_rows(
+            items,
+            dict(_numbered_shapes(slide, rule_prefix)),
+            lead=lead,
+            beat=beat,
+            effect=effect,
+            duration=duration,
+        )
+        by_name = _shape_name_map(slide)
+        takeaway = by_name.get("Takeaway")
+        if takeaway is not None:
+            # A conclusion never shares a beat with the evidence it follows.
+            tail = lead + len(items) * beat
+            takeaway_rule = by_name.get("Decoration Takeaway Rule")
+            if takeaway_rule is not None:
+                effects.append(
+                    {
+                        "shape_id": int(takeaway_rule["id"]),
+                        "effect": "entrance_wipe",
+                        "trigger": "with-previous",
+                        "delay_ms": tail,
+                        "duration": 0.5,
+                        "effect_options": {"direction": "left"},
+                    }
+                )
+                used.add(int(takeaway_rule["id"]))
+            effects.append(
+                {
+                    "shape_id": int(takeaway["id"]),
+                    "effect": "entrance_rise_up",
+                    "trigger": "with-previous",
+                    "delay_ms": tail + 80,
+                    "duration": 0.6,
+                    "decelerate": 0.35,
+                }
+            )
+            used.add(int(takeaway["id"]))
+        return effects, used, "semantic-parallel"
+    return None
+
+
+def _column_effects(
+    slide: Mapping[str, Any],
+    settings: Mapping[str, Any],
+) -> tuple[list[dict[str, Any]], set[int], str] | None:
+    """Two columns: each side unfolds from its own edge, then the contrast lands.
+
+    A comparison is a three-beat sentence — side A, side B, "versus". Fading
+    both columns in together states nothing, and putting the VS first states
+    the conclusion before its evidence.
+    """
+    by_name = _shape_name_map(slide)
+    left = by_name.get("Column 1")
+    right = by_name.get("Column 2")
+    if left is None or right is None:
+        return None
+    divider = by_name.get("Decoration Comparison Divider")
+    vs = by_name.get("Decoration VS Label")
+    comparison = divider is not None or vs is not None
+    lead = int(settings.get("lead_ms", DEFAULT_LEAD_MS))
+    beat = int(settings.get("beat_ms", DEFAULT_BEAT_MS))
+    effects: list[dict[str, Any]] = []
+    used: set[int] = set()
+    for index, (side, shape, origin) in enumerate(
+        ((1, left, "left"), (2, right, "right"))
+    ):
+        delay = lead + index * beat
+        rule = by_name.get(f"Decoration Column Rule {side}")
+        if rule is not None:
+            effects.append(
+                {
+                    "shape_id": int(rule["id"]),
+                    "effect": "entrance_wipe",
+                    "trigger": "with-previous",
+                    "delay_ms": delay,
+                    "duration": 0.4,
+                    "effect_options": {"direction": origin},
+                }
+            )
+            used.add(int(rule["id"]))
+        effects.append(
+            {
+                "shape_id": int(shape["id"]),
+                "effect": "entrance_wipe",
+                "trigger": "with-previous",
+                "delay_ms": delay + 60,
+                "duration": 0.6,
+                "effect_options": {"direction": origin},
+            }
+        )
+        used.add(int(shape["id"]))
+    if not comparison:
+        return effects, used, "semantic-columns"
+    tail = lead + 2 * beat
+    if divider is not None:
+        effects.append(
+            {
+                "shape_id": int(divider["id"]),
+                "effect": "entrance_wipe",
+                "trigger": "with-previous",
+                "delay_ms": tail,
+                "duration": 0.5,
+                "effect_options": {"direction": "up"},
+            }
+        )
+        used.add(int(divider["id"]))
+    if vs is not None:
+        effects.append(
+            {
+                "shape_id": int(vs["id"]),
+                "effect": "entrance_zoom",
+                "trigger": "with-previous",
+                "delay_ms": tail + 120,
+                "duration": 0.45,
+                "effect_options": {"direction": "in"},
+                "decelerate": 0.4,
+            }
+        )
+        used.add(int(vs["id"]))
+    return effects, used, "semantic-comparison"
+
+
+_THEME_GROUP_RE = re.compile(r"^Theme (\d+) ")
+
+
+def _theme_gallery_effects(
+    slide: Mapping[str, Any],
+    settings: Mapping[str, Any],
+) -> tuple[list[dict[str, Any]], set[int], str] | None:
+    """Each theme card is one unit and one beat; its parts never split."""
+    groups: dict[int, list[Mapping[str, Any]]] = {}
+    for shape in slide.get("shapes", []):
+        match = _THEME_GROUP_RE.match(str(shape.get("name") or "").strip())
+        if match and shape.get("id") is not None:
+            groups.setdefault(int(match.group(1)), []).append(shape)
+    if len(groups) < 2:
+        return None
+    lead = int(settings.get("lead_ms", DEFAULT_LEAD_MS))
+    beat = int(settings.get("beat_ms", DEFAULT_BEAT_MS))
+    effects: list[dict[str, Any]] = []
+    used: set[int] = set()
+    for index, number in enumerate(sorted(groups)):
+        delay = lead + index * beat
+        members = sorted(
+            groups[number],
+            key=lambda shape: (
+                int(shape.get("y") or 0),
+                int(shape.get("x") or 0),
+                int(shape["id"]),
+            ),
+        )
+        for shape in members:
+            effects.append(
+                {
+                    "shape_id": int(shape["id"]),
+                    "effect": "entrance_rise_up",
+                    "trigger": "with-previous",
+                    "delay_ms": delay,
+                    "duration": 0.55,
+                    "decelerate": 0.35,
+                }
+            )
+            used.add(int(shape["id"]))
+    return effects, used, "semantic-theme-gallery"
+
+
+def _semantic_effects(
+    slide: Mapping[str, Any],
+    settings: Mapping[str, Any] | None = None,
+) -> tuple[list[dict[str, Any]], set[int], str] | None:
+    settings = settings or {}
+    for planner in (
+        _timeline_effects,
+        _hero_media_effects,
+        _gallery_effects,
+    ):
+        result = planner(slide)
+        if result is not None:
+            return result
+    for planner in (
+        _split_media_effects,
+        _column_effects,
+        _parallel_item_effects,
+        _theme_gallery_effects,
+    ):
+        result = planner(slide, settings)
+        if result is not None:
+            return result
+    return None
+
+
+BEAT_GAP_MS = 300
+
+_HEADER_NAMES = {
+    "Section Number",
+    "Decoration Section Divider",
+    "Kicker",
+    "Title",
+    "Subtitle",
+    "Meta",
+}
+_CONCLUSION_NAMES = {
+    "Takeaway",
+    "Decoration Takeaway Rule",
+    "Decoration VS Label",
+}
+_PEER_NAME_RE = re.compile(r"^(.*?) (\d+)$")
+_SEMANTIC_NAME_RE = re.compile(
+    r"^(?:Title|Kicker|Subtitle|Meta|Section Number|Takeaway|"
+    r"Decoration\b.*|Agenda Item \d+|Point \d+|Card \d+|Metric \d+|"
+    r"Column \d+|Timeline Step \d+|Media\b.*|Theme \d+\b.*)$"
+)
+
+
+def _row_delay(row: Mapping[str, Any]) -> int:
+    try:
+        return max(0, int(row.get("delay_ms") or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _row_effect(row: Mapping[str, Any]) -> str:
+    return str(row.get("effect") or "")
+
+
+def split_beats(
+    rows: Sequence[Mapping[str, Any]], gap_ms: int = BEAT_GAP_MS
+) -> list[list[dict[str, Any]]]:
+    """Group rows into semantic beats the way PowerPoint groups them.
+
+    An ``on-click`` row starts a new beat (one presenter click), and so does an
+    ``after-previous`` row. In an automatic timeline every row is
+    ``with-previous``, so rows that start within ``gap_ms`` of the previous row
+    share a beat: a rule and its text are one meaning unit, while the next item
+    is a full ``beat_ms`` away.
+    """
+    items = [dict(row) for row in rows]
+    if any(
+        str(row.get("trigger") or "") in {"on-click", "after-previous"}
+        for row in items
+    ):
+        beats: list[list[dict[str, Any]]] = []
+        for row in items:
+            trigger = str(row.get("trigger") or "")
+            if not beats or trigger in {"on-click", "after-previous"}:
+                beats.append([row])
+            else:
+                beats[-1].append(row)
+        return beats
+    ordered = sorted(items, key=_row_delay)
+    beats: list[list[dict[str, Any]]] = []
+    for row in ordered:
+        if not beats or _row_delay(row) - _row_delay(beats[-1][-1]) > gap_ms:
+            beats.append([row])
+        else:
+            beats[-1].append(row)
+    return beats
+
+
+def to_click_beats(
+    rows: Sequence[Mapping[str, Any]], gap_ms: int = BEAT_GAP_MS
+) -> tuple[list[dict[str, Any]], int]:
+    """Rewrite rows so that one beat becomes one presenter click.
+
+    The first row of each beat becomes ``on-click`` with ``delay_ms: 0`` and its
+    siblings stay ``with-previous`` with delays relative to that click, which is
+    exactly how ``_build_mixed_main_steps`` groups rows.
+    """
+    beats = split_beats(rows, gap_ms)
+    rewritten: list[dict[str, Any]] = []
+    for beat in beats:
+        start = _row_delay(beat[0])
+        for index, row in enumerate(beat):
+            new_row = dict(row)
+            new_row["delay_ms"] = _row_delay(row) - start
+            new_row["trigger"] = "on-click" if index == 0 else "with-previous"
+            rewritten.append(new_row)
+    return rewritten, len(beats)
+
+
+def split_sentences(text: str) -> list[str]:
+    """Split speaker notes into sentences (one sentence = one beat of speech)."""
+    parts = re.split(r"[。！？!?；;\n]+", str(text or ""))
+    return [part.strip() for part in parts if part.strip()]
+
+
+def _resolve_row_shape(
+    row: Mapping[str, Any],
+    by_id: Mapping[int, Mapping[str, Any]],
+    by_name: Mapping[str, Mapping[str, Any]],
+) -> Mapping[str, Any] | None:
+    if "shape_id" in row:
+        try:
+            return by_id.get(int(row["shape_id"]))
+        except (TypeError, ValueError):
+            return None
+    return by_name.get(str(row.get("shape") or "").strip())
+
+
+def lint_slide_rows(
+    slide: Mapping[str, Any],
+    rows: Sequence[Mapping[str, Any]],
+    *,
+    slide_size: Mapping[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Check one slide's rows against the semantic-motion rules."""
+    findings: list[dict[str, Any]] = []
+    shapes = slide.get("shapes", [])
+    by_id = {int(item["id"]): item for item in shapes if item.get("id") is not None}
+    by_name = {str(item.get("name") or "").strip(): item for item in shapes}
+    resolved: list[tuple[Mapping[str, Any], Mapping[str, Any] | None, str]] = []
+    for row in rows:
+        shape = _resolve_row_shape(row, by_id, by_name)
+        name = str((shape or {}).get("name") or row.get("shape") or "?")
+        resolved.append((row, shape, name))
+
+    def add(rule: str, severity: str, detail: str, shape_name: str = "") -> None:
+        findings.append(
+            {
+                "rule": rule,
+                "severity": severity,
+                "shape": shape_name,
+                "detail": detail,
+            }
+        )
+
+    for row, _shape, name in resolved:
+        if _row_effect(row).startswith("path_"):
+            add(
+                "path-as-entrance",
+                "warn",
+                "path_* 播完会停在偏移终点，不能当入场落位",
+                name,
+            )
+
+    emphasis = [item for item in resolved if _row_effect(item[0]).startswith("emphasis_")]
+    if len(emphasis) > 2:
+        add("emphasis-overuse", "warn", f"{len(emphasis)} 行强调；强调只应落在焦点对象上")
+    entrance_ids = {
+        int(shape["id"])
+        for row, shape, _name in resolved
+        if shape is not None and _row_effect(row).startswith("entrance_")
+    }
+    for _row, shape, name in emphasis:
+        if shape is not None and int(shape["id"]) in entrance_ids:
+            add(
+                "emphasis-on-entrance",
+                "warn",
+                "同一对象既入场又叠强调，动画窗格会出现同名重复行",
+                name,
+            )
+
+    # Beats are grouped exactly like the writer groups them, and every row keeps
+    # its own identity: a shape can carry both an entrance and an emphasis row.
+    auto_mode = not any(
+        str(row.get("trigger") or "") in {"on-click", "after-previous"}
+        for row in rows
+    )
+    if auto_mode:
+        ordered_items = sorted(resolved, key=lambda item: _row_delay(item[0]))
+        beat_items: list[list[tuple[Mapping[str, Any], Any, str]]] = []
+        for item in ordered_items:
+            if (
+                not beat_items
+                or _row_delay(item[0]) - _row_delay(beat_items[-1][-1][0])
+                > BEAT_GAP_MS
+            ):
+                beat_items.append([item])
+            else:
+                beat_items[-1].append(item)
+    else:
+        beat_items = []
+        for item in resolved:
+            trigger = str(item[0].get("trigger") or "")
+            if not beat_items or trigger in {"on-click", "after-previous"}:
+                beat_items.append([item])
+            else:
+                beat_items[-1].append(item)
+    row_beat = {
+        id(row): index
+        for index, beat in enumerate(beat_items)
+        for row, _shape, _name in beat
+    }
+    header_beats = [
+        row_beat[id(row)] for row, _shape, name in resolved if name in _HEADER_NAMES
+    ]
+    content_beats = len(beat_items) - (
+        1 if header_beats and min(header_beats) == 0 else 0
+    )
+    if content_beats > 5:
+        add(
+            "beat-count",
+            "warn",
+            f"{content_beats} 个内容拍（不含页眉）；超过 5 拍应拆页或改成点击触发",
+        )
+
+    generic_effects = {
+        _row_effect(row)
+        for row, _shape, _name in resolved
+        if _row_effect(row).startswith("entrance_")
+        and not _SEMANTIC_NAME_RE.match(_name)
+    }
+    if len(generic_effects) > 2:
+        add(
+            "mixed-effects",
+            "warn",
+            f"通用规则对象混用 {len(generic_effects)} 种入场效果："
+            + ", ".join(sorted(generic_effects))
+            + "；语义版式的对象各有用法，不计入",
+        )
+
+    groups: dict[str, list[tuple[int, Mapping[str, Any], str, float]]] = {}
+    for row, _shape, name in resolved:
+        if re.match(r"^Theme \d+ .+", name):
+            # Parts of one theme card are one unit, not peers.
+            continue
+        if not _row_effect(row).startswith("entrance_"):
+            # Emphasis and path rows are checked by their own rules.
+            continue
+        match = _PEER_NAME_RE.match(name)
+        if not match:
+            continue
+        prefix = match.group(1)
+        number = int(match.group(2))
+        try:
+            duration = float(row.get("duration") or 0)
+        except (TypeError, ValueError):
+            duration = 0.0
+        groups.setdefault(prefix, []).append(
+            (number, row, _row_effect(row), duration)
+        )
+    for prefix, members in groups.items():
+        if len(members) < 2:
+            continue
+        members.sort(key=lambda member: member[0])
+        effects = {member[2] for member in members}
+        durations = {round(member[3], 3) for member in members}
+        if len(effects) > 1:
+            add(
+                "peer-effect-mismatch",
+                "warn",
+                f"{prefix} N 的效果不一致：" + ", ".join(sorted(effects)),
+                f"{prefix} N",
+            )
+        if len(durations) > 1:
+            add(
+                "peer-duration-mismatch",
+                "warn",
+                f"{prefix} N 的时长不一致：{sorted(durations)}",
+                f"{prefix} N",
+            )
+        # Beat index dominates, so the same rule works for an automatic
+        # timeline (delays) and for click mode (one click per beat).
+        starts = [
+            row_beat.get(id(member[1]), 0) * 100_000 + _row_delay(member[1])
+            for member in members
+        ]
+        gaps = [b - a for a, b in zip(starts, starts[1:])]
+        if gaps and min(gaps) < 60:
+            add(
+                "peer-simultaneous",
+                "warn",
+                f"{prefix} N 的同级对象几乎同时出现（最小间隔 {min(gaps)}ms）",
+                f"{prefix} N",
+            )
+        elif gaps and max(gaps) - min(gaps) > max(60, 0.15 * max(gaps)):
+            add(
+                "peer-gap-mismatch",
+                "warn",
+                f"{prefix} N 的间隔不等：{gaps}",
+                f"{prefix} N",
+            )
+
+    width = int((slide_size or {}).get("cx") or 0)
+    for row, shape, name in resolved:
+        options = row.get("effect_options") or {}
+        direction = str(options.get("direction") or "")
+        bbox = _shape_bbox(shape) if shape is not None else None
+        if not direction or not bbox:
+            continue
+        x, _y, cx, cy = bbox
+        effect = _row_effect(row)
+        if effect == "entrance_wipe":
+            if cy > cx * 1.5 and direction in {"left", "right"}:
+                add(
+                    "direction-mismatch",
+                    "warn",
+                    f"竖向对象用 {direction} 擦除；应使用 up/down",
+                    name,
+                )
+            elif cx > cy * 1.5 and direction in {"up", "down"}:
+                add(
+                    "direction-mismatch",
+                    "warn",
+                    f"横向对象用 {direction} 擦除；应使用 left/right",
+                    name,
+                )
+        elif effect == "entrance_fly" and width:
+            center = x + cx / 2
+            if direction == "right" and center < width * 0.35:
+                add(
+                    "direction-mismatch",
+                    "warn",
+                    "左侧对象从右边缘飞入会横穿整页",
+                    name,
+                )
+            elif direction == "left" and center > width * 0.65:
+                add(
+                    "direction-mismatch",
+                    "warn",
+                    "右侧对象从左边缘飞入会横穿整页",
+                    name,
+                )
+
+    header_rows = [row for row, _shape, name in resolved if name in _HEADER_NAMES]
+    if header_rows:
+        first_header_beat = min(row_beat[id(row)] for row in header_rows)
+        first_header_delay = min(_row_delay(row) for row in header_rows)
+        for row, _shape, name in resolved:
+            if name in _HEADER_NAMES:
+                continue
+            earlier_beat = row_beat[id(row)] < first_header_beat
+            earlier_delay = auto_mode and _row_delay(row) < first_header_delay
+            if earlier_beat or earlier_delay:
+                add(
+                    "header-not-first",
+                    "warn",
+                    f"内容（{_row_delay(row)}ms）早于页眉（{first_header_delay}ms）",
+                    name,
+                )
+
+    conclusion_rows = [
+        row for row, _shape, name in resolved if name in _CONCLUSION_NAMES
+    ]
+    if conclusion_rows:
+        last_conclusion_beat = max(row_beat[id(row)] for row in conclusion_rows)
+        other_rows = [row for row, _shape, name in resolved if name not in _CONCLUSION_NAMES]
+        if len(beat_items) > 1 and last_conclusion_beat < len(beat_items) - 1:
+            add(
+                "conclusion-not-last",
+                "warn",
+                f"结论/VS 落在第 {last_conclusion_beat + 1} 拍，早于它所依据的证据",
+                "Takeaway/VS",
+            )
+        elif (
+            auto_mode
+            and other_rows
+            and min(_row_delay(row) for row in conclusion_rows)
+            < max(_row_delay(row) for row in other_rows)
+        ):
+            add(
+                "conclusion-not-last",
+                "warn",
+                "结论/VS 的延迟早于它所依据的证据",
+                "Takeaway/VS",
+            )
+
+    sentences = split_sentences(slide.get("notes") or "")
+    if sentences and len(sentences) != len(beat_items):
+        add(
+            "notes-beat-mismatch",
+            "info",
+            f"讲稿 {len(sentences)} 句，动画 {len(beat_items)} 拍",
+        )
+    return findings
+
+
+def lint_motion_spec(
+    path: Path,
+    spec: Mapping[str, Any],
+    slide_numbers: list[int] | None = None,
+) -> dict[str, Any]:
+    """Lint a motion spec against the deck it targets."""
+    if not isinstance(spec, Mapping):
+        raise MotionError("motion spec must be an object")
+    inspected = inspect_deck(path, slide_numbers)
+    slide_size = inspected.get("slide_size")
+    by_number = {int(item["slide"]): item for item in inspected["slides"]}
+    findings: list[dict[str, Any]] = []
+    checked = 0
+    for entry in spec.get("slides", []) or []:
+        if not isinstance(entry, Mapping):
+            continue
+        try:
+            number = int(entry.get("slide"))
+        except (TypeError, ValueError):
+            continue
+        rows = entry.get("effects") or []
+        if not rows:
+            continue
+        slide_data = by_number.get(number)
+        if slide_data is None:
+            continue
+        checked += 1
+        for finding in lint_slide_rows(slide_data, rows, slide_size=slide_size):
+            findings.append({"slide": number, **finding})
+    warn_count = sum(1 for item in findings if item["severity"] == "warn")
+    return {
+        "path": str(Path(path).resolve()),
+        "slides_checked": checked,
+        "ok": warn_count == 0,
+        "warn_count": warn_count,
+        "info_count": len(findings) - warn_count,
+        "findings": findings,
+    }
+
+
 def auto_plan_spec(
     path: Path,
     slide_numbers: list[int] | None = None,
@@ -1435,6 +2690,7 @@ def auto_plan_spec(
     profile: str = "business",
     transition: str = "fade",
     replace_existing: bool = False,
+    beats: str = "auto",
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Create a conservative, editable motion spec from a static deck."""
     if profile not in AUTO_PROFILES:
@@ -1442,14 +2698,35 @@ def auto_plan_spec(
             f"unknown auto-plan profile {profile!r}; "
             f"choose from {', '.join(AUTO_PROFILES)}"
         )
-    if transition not in {"fade", "preserve"}:
-        raise MotionError("auto-plan transition must be 'fade' or 'preserve'")
+    if transition not in {"fade", "preserve", "morph"}:
+        raise MotionError(
+            "auto-plan transition must be 'fade', 'preserve', or 'morph'"
+        )
+    if beats not in {"auto", "click"}:
+        raise MotionError("auto-plan beats must be 'auto' or 'click'")
     settings = AUTO_PROFILES[profile]
     if slide_numbers is None:
         slide_numbers = list(range(1, deck_slide_count(path) + 1))
-    inspected = inspect_deck(path, slide_numbers)["slides"]
+    inspected_deck = inspect_deck(path, slide_numbers)
+    inspected = inspected_deck["slides"]
+    slide_size = inspected_deck.get("slide_size")
+
+    # Persistent roles that may flow across slides via Morph pairs.
+    morph_roles = ("Title", "Kicker")
+    morph_duration = float(settings.get("morph_duration", 0.9))
+
+    def _name_index(slide_data: Mapping[str, Any]) -> dict[str, int]:
+        index: dict[str, int] = {}
+        for shape in slide_data.get("shapes", []):
+            name = str(shape.get("name") or "").strip()
+            if name and shape.get("id") is not None:
+                index[name] = int(shape["id"])
+        return index
+
+    name_index = {int(s["slide"]): _name_index(s) for s in inspected}
     slides: list[dict[str, Any]] = []
     summary_slides: list[dict[str, Any]] = []
+    lint_findings: list[dict[str, Any]] = []
     skipped_media: list[int] = []
     preserved_existing: list[int] = []
     effects_total = 0
@@ -1461,14 +2738,18 @@ def auto_plan_spec(
             continue
         has_existing = bool(slide.get("rows") or slide.get("timing_present"))
         slide_entry: dict[str, Any] = {"slide": slide_number}
-        if transition == "fade":
-            slide_entry["transition"] = {
-                "effect": "fade",
-                "duration": settings["transition_duration"],
-            }
+        if transition in {"fade", "morph"}:
+            slide_entry["transition"] = (
+                {"effect": "morph", "duration": morph_duration}
+                if transition == "morph"
+                else {
+                    "effect": "fade",
+                    "duration": settings["transition_duration"],
+                }
+            )
         if has_existing and not replace_existing:
             preserved_existing.append(slide_number)
-            if transition == "fade":
+            if transition in {"fade", "morph"}:
                 slides.append(slide_entry)
             summary_slides.append(
                 {
@@ -1479,11 +2760,35 @@ def auto_plan_spec(
             )
             continue
 
+        header_effects, header_ids = _header_effects(slide)
+        # Content beats wait for the header to land; the tail of the last
+        # header element may still be fading, but no beat may start before it.
+        plan_settings = dict(settings)
+        if header_effects:
+            header_end = max(
+                int(row["delay_ms"]) + int(round(float(row["duration"]) * 1000))
+                for row in header_effects
+            )
+            plan_settings["lead_ms"] = max(
+                int(settings.get("lead_ms", DEFAULT_LEAD_MS)), header_end - 150
+            )
+
+        semantic = _semantic_effects(slide, plan_settings)
+        semantic_effects: list[dict[str, Any]] = []
+        semantic_ids: set[int] = set()
+        semantic_mode: str | None = None
+        if semantic is not None:
+            semantic_effects, semantic_ids, semantic_mode = semantic
+
         candidates = [
-            shape for shape in slide.get("shapes", []) if _auto_candidate(shape)
+            shape
+            for shape in slide.get("shapes", [])
+            if _auto_candidate(shape)
+            and int(shape.get("id") or 0) not in semantic_ids
+            and int(shape.get("id") or 0) not in header_ids
         ]
-        if not candidates:
-            if transition == "fade":
+        if not candidates and not semantic_effects and not header_effects:
+            if transition in {"fade", "morph"}:
                 slides.append(slide_entry)
             summary_slides.append(
                 {"slide": slide_number, "mode": "transition-only", "effects": 0}
@@ -1503,73 +2808,88 @@ def auto_plan_spec(
             value += min(12.0, max(0.0, (bbox[2] * bbox[3]) / 1e13))
             return value, int(shape.get("id") or 0)
 
-        chosen = sorted(candidates, key=score, reverse=True)[
-            : int(settings["max_shapes"])
-        ]
-        chosen.sort(
-            key=lambda shape: (
-                int(shape.get("y") or 0) // 500_000,
-                int(shape.get("x") or 0),
-                int(shape.get("id") or 0),
-            )
-        )
-
+        chosen: list[Mapping[str, Any]] = []
+        generic_effects: list[dict[str, Any]] = []
         hero_id: int | None = None
-        if settings["hero_path"] and len(chosen) >= 2:
-            # The first reading-order object is normally the title; choose the
-            # largest remaining visual block as the motion anchor.
-            hero = max(
-                chosen[1:],
-                key=lambda shape: int((_shape_bbox(shape) or (0, 0, 0, 0))[2])
-                * int((_shape_bbox(shape) or (0, 0, 0, 0))[3]),
+        # Anything the semantic planners did not claim waits for them: a caption
+        # or conclusion that lands before its evidence reads as a mistake.
+        base_delay_ms = 0
+        if header_effects:
+            base_delay_ms = max(int(row["delay_ms"]) for row in header_effects) + 200
+        if semantic_effects:
+            base_delay_ms = max(
+                base_delay_ms,
+                max(int(row.get("delay_ms") or 0) for row in semantic_effects)
+                + int(settings.get("beat_ms", DEFAULT_BEAT_MS)),
             )
-            hero_id = int(hero["id"])
-
-        effects: list[dict[str, Any]] = []
-        for index, shape in enumerate(chosen):
-            shape_id = int(shape["id"])
-            delay_ms = index * int(settings["stagger_ms"])
-            is_hero = shape_id == hero_id
-            base_effect = (
-                "entrance_zoom"
-                if is_hero and settings["hero_zoom"]
-                else "entrance_fade"
-            )
-            row: dict[str, Any] = {
-                "shape_id": shape_id,
-                "effect": base_effect,
-                "trigger": "with-previous",
-                "delay_ms": delay_ms,
-                "duration": (
-                    0.75 if is_hero and settings["hero_zoom"] else (
-                        0.45 if index == 0 else float(settings["duration"])
-                    )
-                ),
-            }
-            if base_effect == "entrance_zoom":
-                row["effect_options"] = {"direction": "in"}
-            effects.append(row)
-            if is_hero and settings["hero_path"]:
-                effects.append(
-                    {
-                        "shape_id": shape_id,
-                        "effect": settings["hero_path"],
-                        "trigger": "with-previous",
-                        "delay_ms": delay_ms,
-                        "duration": settings["hero_path_duration"],
-                        "decelerate": 0.5,
-                        "effect_options": {"relative": True},
-                    }
+        if candidates:
+            chosen = sorted(candidates, key=score, reverse=True)[
+                : int(settings["max_shapes"])
+            ]
+            chosen.sort(
+                key=lambda shape: (
+                    int(shape.get("y") or 0) // 500_000,
+                    int(shape.get("x") or 0),
+                    int(shape.get("id") or 0),
                 )
+            )
+            if settings.get("group_by_band"):
+                generic_effects, chosen = _cinematic_effects(
+                    candidates, settings, base_delay_ms
+                )
+            else:
+                generic_effects, hero_id = _entrance_plan(
+                    chosen,
+                    candidates,
+                    settings,
+                    base_delay_ms,
+                    skip_first=not header_effects,
+                )
+        effects = header_effects + generic_effects + semantic_effects
+        # Morph: pair same-role objects on the previous slide, rename both to
+        # !!key, and let the transition carry them instead of an entrance row.
+        paired_ids: set[int] = set()
+        if transition == "morph" and slide_number > 1:
+            prev_map = name_index.get(slide_number - 1, {})
+            cur_map = name_index.get(slide_number, {})
+            pairs: list[dict[str, Any]] = []
+            for role in morph_roles:
+                if role in prev_map and role in cur_map:
+                    pairs.append(
+                        {
+                            "key": role.lower(),
+                            "from_shape_id": prev_map[role],
+                            "to_shape_id": cur_map[role],
+                        }
+                    )
+                    paired_ids.add(cur_map[role])
+            if pairs:
+                slide_entry["morph_pairs"] = pairs
+                effects = [
+                    row for row in effects if row.get("shape_id") not in paired_ids
+                ]
+
         slide_entry["effects"] = effects
         slides.append(slide_entry)
         effects_total += len(effects)
+        if beats == "click":
+            effects, beat_count = to_click_beats(effects)
+            slide_entry["effects"] = effects
+        else:
+            beat_count = len(split_beats(effects))
+        lint_findings.extend(
+            {"slide": slide_number, **finding}
+            for finding in lint_slide_rows(slide, effects, slide_size=slide_size)
+        )
         summary_slides.append(
             {
                 "slide": slide_number,
-                "mode": "auto",
+                "mode": semantic_mode or "auto",
                 "effects": len(effects),
-                "shapes": [int(shape["id"]) for shape in chosen],
+                "beats": beat_count,
+                "shapes": sorted(header_ids)
+                + [int(shape["id"]) for shape in chosen]
+                + sorted(semantic_ids),
                 "hero_shape_id": hero_id,
             }
         )
@@ -1589,12 +2909,22 @@ def auto_plan_spec(
         "path": str(path.resolve()),
         "profile": profile,
         "transition": transition,
+        "beats_mode": beats,
         "slides_considered": len(inspected),
         "slides_planned": len(slides),
         "effects_planned": effects_total,
         "preserved_existing_slides": preserved_existing,
         "skipped_media_slides": skipped_media,
         "slides": summary_slides,
+        "lint": {
+            "warn_count": sum(
+                1 for item in lint_findings if item["severity"] == "warn"
+            ),
+            "info_count": sum(
+                1 for item in lint_findings if item["severity"] == "info"
+            ),
+            "findings": lint_findings,
+        },
     }
     return spec, summary
 
@@ -1721,6 +3051,15 @@ def _run_deck_command(args: argparse.Namespace) -> int:
                     f"(theme={args.theme}, {len(spec['slides'])} preview slides)"
                 )
                 return 0
+            if args.original_command == "preview":
+                report = original.build_theme_preview(
+                    args.output,
+                    spec_path=args.spec,
+                    report_path=args.report,
+                    overwrite=args.overwrite,
+                )
+                print(json.dumps(report, ensure_ascii=False, indent=2))
+                return 0
             if args.original_command == "build":
                 report = original.build_original_deck(
                     args.spec,
@@ -1728,6 +3067,7 @@ def _run_deck_command(args: argparse.Namespace) -> int:
                     overwrite=args.overwrite,
                     allow_placeholders=args.allow_placeholders,
                     report_path=args.report,
+                    fail_on_overflow=args.fail_on_overflow,
                 )
                 print(json.dumps(report, ensure_ascii=False, indent=2))
                 return 0
@@ -1839,7 +3179,7 @@ def collect_doctor_report(libraries: Iterable[Path] | None = None) -> dict[str, 
             layout_count = len(original.LAYOUTS)
             add(
                 "original-design",
-                theme_count == 5 and layout_count == 12,
+                theme_count == 6 and layout_count == 16,
                 f"{theme_count} themes, {layout_count} layouts",
             )
         except Exception as exc:  # pragma: no cover - depends on environment
@@ -1891,6 +3231,20 @@ def print_doctor_report(report: Mapping[str, Any]) -> None:
             mark = "FAIL" if check["required"] else "WARN"
         print(f"[{mark}] {check['name']}: {check['detail']}")
     print(f"motion-ppt {report['version']} doctor: {'OK' if report['ok'] else 'ISSUES FOUND'}")
+
+
+def _theme_choices() -> list[str] | None:
+    """Theme keys for `--theme`, read from the design system when available.
+
+    python-pptx is optional for the animation-only commands, so the parser has
+    to build even when original_decks cannot be imported; in that case the
+    theme is validated later by original_decks itself.
+    """
+    try:
+        import original_decks as original
+    except ImportError:
+        return None
+    return list(original.THEMES)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1960,7 +3314,21 @@ def build_parser() -> argparse.ArgumentParser:
         "--slides",
         help="limit deep animation/transition checks to slide list/ranges; XML integrity still scans the package",
     )
+    validate_parser.add_argument(
+        "--require-animation",
+        action="store_true",
+        help="fail when the selected slides contain no readable object-animation rows",
+    )
     validate_parser.add_argument("--json", action="store_true", dest="as_json")
+
+    lint_parser = sub.add_parser(
+        "lint",
+        help="check a motion.json against the semantic-motion rules (beats, peers, directions)",
+    )
+    lint_parser.add_argument("pptx", type=Path)
+    lint_parser.add_argument("spec", type=Path)
+    lint_parser.add_argument("--slides", help="optional 1-based slide list/ranges")
+    lint_parser.add_argument("--json", action="store_true", dest="as_json")
 
     effects_parser = sub.add_parser(
         "effects", help="list or describe the 203 native object-animation presets"
@@ -2089,7 +3457,15 @@ def build_parser() -> argparse.ArgumentParser:
         default="business",
     )
     auto_plan.add_argument(
-        "--transition", choices=["fade", "preserve"], default="fade"
+        "--transition",
+        choices=["fade", "preserve", "morph"],
+        default="fade",
+    )
+    auto_plan.add_argument(
+        "--beats",
+        choices=["auto", "click"],
+        default="auto",
+        help="auto = one timeline; click = one presenter click per semantic beat",
     )
     auto_plan.add_argument(
         "--replace-existing",
@@ -2116,10 +3492,20 @@ def build_parser() -> argparse.ArgumentParser:
     original_scaffold.add_argument("output", type=Path)
     original_scaffold.add_argument(
         "--theme",
-        choices=["consulting", "editorial", "sage", "tech", "crimson"],
-        default="consulting",
+        choices=_theme_choices(),
+        required=True,
+        help="explicit theme; ask the user after showing `original preview`",
     )
     original_scaffold.add_argument("--overwrite", action="store_true")
+
+    original_preview = original_sub.add_parser(
+        "preview",
+        help="build a sample deck covering every theme so the user can choose a direction",
+    )
+    original_preview.add_argument("output", type=Path)
+    original_preview.add_argument("--spec", type=Path)
+    original_preview.add_argument("--report", type=Path)
+    original_preview.add_argument("--overwrite", action="store_true")
 
     original_build = original_sub.add_parser(
         "build", help="render a deck.json into a polished 16:9 original PPTX"
@@ -2128,6 +3514,11 @@ def build_parser() -> argparse.ArgumentParser:
     original_build.add_argument("output", type=Path)
     original_build.add_argument("--report", type=Path)
     original_build.add_argument("--overwrite", action="store_true")
+    original_build.add_argument(
+        "--fail-on-overflow",
+        action="store_true",
+        help="fail the build when text cannot fit its box or a shape leaves the canvas",
+    )
     original_build.add_argument(
         "--allow-placeholders",
         action="store_true",
@@ -2166,6 +3557,7 @@ def main(argv: list[str] | None = None) -> int:
                 profile=args.profile,
                 transition=args.transition,
                 replace_existing=args.replace_existing,
+                beats=args.beats,
             )
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(
@@ -2228,7 +3620,11 @@ def main(argv: list[str] | None = None) -> int:
                 if args.slides
                 else None
             )
-            result = validate_deck(args.pptx, numbers)
+            result = validate_deck(
+                args.pptx,
+                numbers,
+                require_animation=args.require_animation,
+            )
             if args.as_json:
                 print(json.dumps(result, ensure_ascii=False, indent=2))
             else:
@@ -2242,6 +3638,36 @@ def main(argv: list[str] | None = None) -> int:
                     print("warning:", warning)
                 for error in result["errors"]:
                     print("error:", error)
+            return 0 if result["ok"] else 1
+
+        if args.command == "lint":
+            try:
+                spec = json.loads(args.spec.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise MotionError(
+                    f"cannot read motion spec {args.spec}: {exc}"
+                ) from exc
+            numbers = (
+                parse_slide_numbers(args.slides, deck_slide_count(args.pptx))
+                if args.slides
+                else None
+            )
+            result = lint_motion_spec(args.pptx, spec, numbers)
+            if args.as_json:
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+            else:
+                print(
+                    f"{'OK' if result['ok'] else 'WARN'}: "
+                    f"{result['slides_checked']} slides linted, "
+                    f"{result['warn_count']} warning(s), "
+                    f"{result['info_count']} note(s)"
+                )
+                for finding in result["findings"]:
+                    shape = f" {finding['shape']}" if finding.get("shape") else ""
+                    print(
+                        f"  slide {finding['slide']} [{finding['severity']}] "
+                        f"{finding['rule']}{shape}: {finding['detail']}"
+                    )
             return 0 if result["ok"] else 1
 
         if args.command == "effects":

@@ -85,11 +85,11 @@ p:timing
 {"effect": "path_down", "duration": 1.25, "delay_ms": 0, "decelerate": 0.5}
 ```
 
-各自生成独立效果行，但共享开始时间。路径行为用 `p:animMotion` 写相对布局坐标，`decel` 控制落位减速。
+各自生成独立效果行，但共享开始时间。路径行为用 `p:animMotion` 写相对布局坐标，`decel` 控制这一段位移的减速。注意：`path_*` 行 `fill="hold"`，播完**停在路径终点**；样本页的静态排版是按偏移后的位置设计的。在普通成稿里想“淡入后回到版式原位”，用 `entrance_fly` / `entrance_zoom` / `entrance_rise_up` 等入场预设，而不是 `entrance_fade + path_down`。
 
 ### 例子 C：主视觉聚焦
 
-第 115 页把 `entrance_fade`、`path_up`、`emphasis_grow_shrink` 放在同一目标上，后两者同为约 2 秒并共享缓动；缩小倍率可从 `from`/`to` 节点直接读到，而不是从截图猜。
+第 115 页把 `entrance_fade`、`path_up`、`emphasis_grow_shrink` 放在同一目标上，后两者同为约 2 秒并共享缓动；缩小倍率可从 `from`/`to` 节点直接读到，而不是从截图猜。这是模板页的展示动作：`path_up` 让对象停在页高 25% 上方，`emphasis_grow_shrink` 又在动画窗格留下一行同名效果。日常页面的主视觉聚焦可简化为单个 `entrance_zoom`（0.75s、减速 0.5），不要在刚入场的对象上再叠一行强调。
 
 ## 5. 单位与常见坑
 
@@ -111,7 +111,7 @@ p:timing
 - `repeat_count` 与 `repeat_duration` 互斥。
 - `bounce_end` 与 `decelerate` 互斥，并要求效果有可插值行为。
 - `trigger_shape_id` 必须指向另一个顶层形状，且触发方式是 `on-click`。
-- 同一目标可以有多行；它们的行顺序就是动画窗格顺序。
+- 同一目标可以有多行；它们的行顺序就是动画窗格顺序。同一目标同时有入场行和强调/路径行时，窗格里会出现同名多行；若本意只是入场，删掉多余那行可避免被误读成“退出动画”。
 - 新生成的内容不对 group/picture 写 `p:bldP`；它只适用于有文本的 `p:sp`。
 
 ## 6. 触发器

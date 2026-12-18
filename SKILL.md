@@ -1,6 +1,6 @@
 ---
 name: motion-ppt
-description: 制作、编辑和动效化 PowerPoint/PPTX，覆盖模板库、无模板原创设计、用户自带模板三种路线。能用 `--library` 指定的外部模板库或用户自带 `.pptx` 选页、换字、更新原生图表并保持版式（仓库不内置第三方模板素材）；没有合适模板时，用 5 套主题与 12 种原创版式直接生成专业静态稿；随后可自动生成或手工编写原生对象动画、错峰、运动路径、循环、点击触发器、时间轴与 Morph 平滑切换。Use when the user wants to create, generate, edit, restyle, or animate a PPT / PowerPoint / .pptx, with a template library, a user-provided template, or no template at all.
+description: 制作、编辑和动效化 PowerPoint/PPTX，覆盖模板库、无模板原创设计、用户自带模板三种路线。能用 `--library` 指定的外部模板库或用户自带 `.pptx` 选页、换字、更新原生图表并保持版式（仓库不内置第三方模板素材）；没有合适模板时，先用 `original preview` 出 6 套主题预览并让用户选定主题（不再默认米白），再用 16 种原创版式（含 4 种配图版式）生成专业静态稿，配图可来自生图模型、网络检索、用户素材、代码绘制或其它 skill / MCP；随后可自动生成或手工编写原生对象动画、语义化时间轴、错峰、运动路径、循环、点击触发器与 Morph 平滑切换。Use when the user wants to create, generate, edit, restyle, or animate a PPT / PowerPoint / .pptx, with a template library, a user-provided template, or no template at all.
 ---
 
 # motion-ppt
@@ -24,7 +24,7 @@ description: 制作、编辑和动效化 PowerPoint/PPTX，覆盖模板库、无
 
 **模板库不在仓库内**：出于素材授权，本仓库不随附 Gorden 模板包（14 套/21 套均不内置）。模板路线通过 `--library <模板库目录>`（模板包目录或其 `templates/` 父目录）或环境变量 `MOTION_PPT_TEMPLATE_LIBRARIES`（Windows 用 `;` 分隔）加载本地模板库；用户自带 `.pptx` 则直接传路径。
 
-用户只要静态成稿（没有提动画、动效、转场或演示节奏）时，做到 `out\base.pptx` 就交付，**不要默认继续生成动画**。
+用户只要静态成稿（没有提动画、动效、转场或演示节奏）时，做到 `out\base.pptx` 就交付，**不要默认继续生成动画**。但用户要求“介绍 motion-ppt / showcase 这个 skill / 演示原生动画能力”时，任务本身已经把动起来列为展示内容，必须继续完成 `auto-plan` 或手工动效、`apply`、`validate --require-animation` 与目标 PowerPoint 播放检查，不能停在静态稿。
 
 命令约定（不依赖当前工作目录）：
 
@@ -123,22 +123,38 @@ $cli = "$skill\scripts\motion_ppt.py"
 
 ## 3. 路线 B：不指定模板，直接用原创设计系统
 
-没有模板也能生成完整、统一、可编辑的 16:9 成稿。原创模式提供 **5 套主题 + 12 种版式**，输出原生文字、卡片、形状，不把页面压成图片。
+没有模板也能生成完整、统一、可编辑的 16:9 成稿。原创模式提供 **6 套主题 + 16 种版式**（其中 4 种是配图版式），输出原生文字与形状，不把页面压成图片。视觉语言是开放网格、细规则线、大字号结论、单一视觉锚点和充足留白；卡片/指标/时间轴不套圆角面板。
 
-### 3.1 先看主题和版式，再写 `deck.json`
+- **主题必须先问用户**：没有默认主题。成稿前先跑 `original preview` 生成六套主题样张（封面 + 卡片 + 时间轴各一页），把预览图或 PDF 给用户看，问清楚要哪一套（或者明确要求混排）。`original scaffold --theme` 是必填参数；`original build` 遇到没有主题的 spec 会直接报错。
+- 题材不等于皮肤。不要因为内容是 AI、Agent、数据或发布会就自动选 `tech` 深色皮肤；暗场只在用户明确要求或画面确实受益时使用。
+- 支持**每页单独指定 `theme`**（章节页一种主题、内容页另一种），报告里会写 `themes_used`；全稿混排时顶层可以省略 `theme`，但每一页都必须有。
+- 封面、内容页和结束页应有节奏差异。内容页标题写观点，正文只留支撑证据，避免“标题 + 大面板 + 小字说明”的组件库观感。
+- 每次原创成稿至少渲染或检查封面、信息最密页和数字/时间轴页，重点看孤字、孤标点、空置大卡片和层级是否只剩“颜色不同”。
+
+### 3.1 先出主题预览并确认，再写 `deck.json`
 
 ```powershell
 & $py -X utf8 $cli original list
-& $py -X utf8 $cli original scaffold "out\deck.json" --theme consulting
+& $py -X utf8 $cli original preview "out\theme-preview.pptx" `
+  --report "out\theme-preview-report.json"
+# 渲染成图片给用户看，问清楚选哪一套（或是否混排）
+powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_preview.ps1" `
+  -Pptx "out\theme-preview.pptx" -OutDir "out\theme-preview" -Pdf "out\theme-preview.pdf"
+& $py -X utf8 $cli original scaffold "out\deck.json" --theme editorial
 ```
 
-也可以跳过脚手架，直接按内容写 `deck.json`：
+`original preview` 会写出一份 18 页样张（6 套主题 × 封面/卡片/时间轴），不会改动任何已有文件。**在用户选定之前不要开始正式成稿**；用户明确说“你决定”时，把决定写进交付说明里。
+
+也可以跳过脚手架，直接按内容写 `deck.json`（配图版式通过顶层 `assets` 清单引用素材）：
 
 ```json
 {
   "version": 1,
   "theme": "editorial",
   "title": "2027 年度工作复盘",
+  "assets": {
+    "hero": {"path": "assets/cover.png", "caption": "封面配图", "credit": "生图模型"}
+  },
   "slides": [
     {
       "layout": "cover",
@@ -156,32 +172,65 @@ $cli = "$skill\scripts\motion_ppt.py"
         {"number": "01", "title": "先定结构", "text": "一页只表达一个主结论。"},
         {"number": "02", "title": "再做层级", "text": "用字号、间距与强调色建立顺序。"},
         {"number": "03", "title": "最后编排", "text": "让对象按讲述节奏入场。"}
-      ]
+      ],
+      "notes": ["先讲结构，再讲层级，最后讲编排。", "每条只留一个动作。"]
+    },
+    {
+      "layout": "hero-image",
+      "theme": "tech",
+      "image": "hero",
+      "kicker": "KEY VISUAL",
+      "title": "整幅配图页",
+      "subtitle": "图片建立情绪，文字只留一个结论。"
     }
   ]
 }
 ```
 
-- 主题：`consulting`、`editorial`、`sage`、`tech`、`crimson`；
-- 版式：`cover`、`agenda`、`section`、`bullets`、`cards`、`two-column`、`metrics`、`timeline`、`comparison`、`statement`、`quote`、`closing`；
+- 主题：`editorial`、`consulting`、`sage`、`tech`、`crimson`、`azure`（蓝白；没有默认，必须由用户确认）；
+- 讲稿：每页可选 `notes`（字符串或句子列表），会写进**备注页**；`auto-plan --beats click` 按句对照拍点，讲稿句数与拍数不一致时 `lint` 会给出 `notes-beat-mismatch`；
+- 版式：`cover`、`agenda`、`section`、`bullets`、`cards`、`two-column`、`metrics`、`timeline`、`comparison`、`statement`、`quote`、`closing`，以及配图版式 `hero-image`、`image-split`、`gallery`、`theme-gallery`；
 - `original scaffold` 自带 `_todo:true`，替换占位内容后必须删除；`original build` 默认拒绝占位稿；
 - 每页只讲一个主结论；并列点超过 4 个时改用 `bullets`，流程用 `timeline`，一句话观点用 `statement`。
 
 完整字段、主题和每种版式的数据格式见 [`references/original-design.md`](references/original-design.md)。
 
-### 3.2 构建原创静态稿
+### 3.2 配图：先找素材，再排版
+
+配图不是可选项。内容页只要有一个能配图的观点，就先走一遍素材管线，按可得性依次尝试：
+
+1. **用户提供的素材**（截图、照片、旧 PPT 导出图）——最优先，直接放进 `assets/`；
+2. **生图模型**（本机有 `faroapi-image-gen` 等生图 skill 时）——先列模型与价格，再按页面用途生成 16:9 或方图；
+3. **网络检索**——只取授权清晰、可署名的图片，并在 `credit` 里写来源；
+4. **代码绘制**（Pillow / matplotlib / SVG 导出 PNG）——流程图、示意图、结构图优先自己画，风格可控；
+5. **其它 skill / MCP**——用户环境里有绘图、截图、图表工具时直接调用。
+
+每张图都要登记 `path` / `caption` / `credit`，让页面上的说明文字知道来源；宽图（截图、流程图）在 `gallery` 里用 `"fit": "contain"` 避免被裁掉。详见 [`references/visual-assets.md`](references/visual-assets.md)。
+
+### 3.3 构建原创静态稿
 
 ```powershell
 & $py -X utf8 $cli original build "out\deck.json" "out\base.pptx" `
   --report "out\original-report.json"
 ```
 
+`original build` 会逐个文本框估算容量并检查画布边界，报告里给出 `fit_warnings` / `text_overflow_count` / `canvas_overflow_count`（启发式，宁可报警也不静默出框）。要把出框当成错误、并且不写出文件，加 `--fail-on-overflow`。中文按 1em、西文按字形宽度估算，单行只算字面高度，所以它抓的是“装不下”，不是精确排版。
+
+Windows 且已安装 PowerPoint 时，成稿后立即导出真实预览并目检，不能把 `original build` 的几何通过当成视觉完成：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_preview.ps1" `
+  -Pptx "out\base.pptx" -OutDir "out\preview" -Pdf "out\preview.pdf"
+```
+
+至少看封面、信息最密页和数字或时间轴页。发现孤字、孤标点、空置大卡片或所有页面节奏相同，先改 `deck.json` 再构建，不要把问题推给最终用户。
+
 原创模式自动处理：
 
-- 背景、标题层级、页边距、卡片/面板、页码与统一配色；
+- 背景、标题层级、页边距、开放分栏、页码与统一配色；
 - 深色封面/章节/引用页与浅色内容页的节奏；
 - 内容对象命名（`Title`、`Card 1`、`Metric 1` 等）与静态装饰命名（`Chrome*`、`Decoration*`），方便自动动画跳过页脚和装饰；
-- 卡片/指标/时间轴步骤是单个带文字形状，逻辑单元不会被拆散；
+- 卡片/指标/时间轴步骤是单个带文字的原生文本框，逻辑单元不会被拆散；视觉层级来自字级、细规则与留白，不靠圆角容器；
 - 输出重新打开校验、原子写入与单页内容边界检查。
 
 ## 4. 给静态成稿加动画
@@ -192,17 +241,43 @@ $cli = "$skill\scripts\motion_ppt.py"
 
 ```powershell
 & $py -X utf8 $cli auto-plan "out\base.pptx" "out\motion.json" `
-  --profile business
+  --profile business --beats click
 ```
 
-| profile | 风格 | 每页对象上限 | 错峰 |
-|---|---|---:|---:|
-| `calm` | 正式汇报、答辩 | 4 | 140ms |
-| `business` | 商务提案、复盘（默认） | 5 | 120ms |
-| `teaching` | 教学、分步讲解 | 6 | 140ms |
-| `showcase` | 发布、创意、自动演出 | 7 | 100ms |
+`--beats auto`（默认）输出一条自动时间线；`--beats click` 把**每一拍写成一次点击**（拍首行 `on-click`、`delay_ms: 0`，同拍部件 `with-previous` 相对偏移），适合配合讲稿逐句讲解。摘要里的 `beats` 是每页拍数，`lint` 是对生成结果的自检（`warn_count` 应为 0）。
 
-默认 `with-previous` 错峰淡入，主对象叠加短路径/缩放，转场用克制 `fade`。已有对象动画的页默认保留，只补转场；含音视频 timing 的页跳过。`--replace-existing` 才重写已有动画。常用选项：`--slides 2,4-6` 只编排指定页；`--transition preserve` 保留已有转场（默认 `fade`）。
+| profile | 风格 | 每页预算 | 错峰 | 起拍 `lead_ms` | 拍间隔 `beat_ms` |
+|---|---|---:|---:|---:|---:|
+| `calm` | 正式汇报、答辩 | 4 对象 | 140ms | 520 | 700 |
+| `business` | 商务提案、复盘（默认） | 5 对象 | 120ms | 500 | 620 |
+| `teaching` | 教学、分步讲解 | 6 对象 | 140ms | 500 | 760 |
+| `showcase` | 发布、创意、自动演出 | 7 对象 | 100ms | 450 | 520 |
+| `commercial` | 商业模板风、快节奏图文 | 8 对象 | 150ms | 450 | 560 |
+| `cinematic` | 高级 keynote、电影感宣讲 | 5 拍点 | 250ms | 600 | 820 |
+
+`lead_ms` / `beat_ms` 是**语义拍**的节拍：第 n 拍延迟 = `lead_ms + (n − 1) × beat_ms`，同级拍间隔必须相等。页眉永远第一拍，内容拍起点不早于页眉落定（`lead_ms = max(profile.lead_ms, 页眉结束 − 150ms)`）。
+
+前五档按对象类型选入场：文字 `entrance_fade`，图片/图表 `entrance_fly`（按所在侧从该侧飞入：左侧对象 `left`、右侧对象 `right`、居中 `down`，0.65–0.75s 减速），最大内容块作为主对象在 `showcase`/`commercial` 用 `entrance_zoom`（0.75s）；`commercial` 额外贴近 500 页模板的 0.5s 文本淡入 + 0.75s 视觉飞入 + 150ms 错峰。**全部是入场效果，播放结束回到版式原位；auto-plan 不再输出 `path_*` 作为“落位”**（预设运动路径会停在 25% 偏移处，破坏静态版式）。转场用克制 `fade`。`cinematic` 以横向 band 为单位编排：同行对象整组同时慢淡入（0.8–0.9s、缓出），不生成路径与缩放，同类内容超预算时整体保持静态只动标题。已有对象动画的页默认保留，只补转场；含音视频 timing 的页跳过。`--replace-existing` 才重写已有动画。常用选项：`--slides 2,4-6` 只编排指定页；`--transition preserve` 保留已有转场（默认 `fade`）。`--transition morph` 自动配对相邻页的 `Title`/`Kicker`（改名 `!!title`/`!!kicker`）并写 Morph 转场，配对对象自动跳过入场动画，推荐与 `cinematic` 搭配，机制详见 [`references/auto-motion-profiles.md`](references/auto-motion-profiles.md) 2.2 节。
+
+**语义化版式有专属编排**（优先于通用规则，摘要里会标 `semantic-*`）：
+
+| 版式 | 编排 | 关键参数 |
+|---|---|---|
+| 页眉（每页） | `Section Number` / `Decoration Section Divider` / `Kicker` / `Title` / `Subtitle` / `Meta` 全部 `with-previous` 先落定，分隔线 `wipe` `up` | 部件间 0–260ms 微差；内容拍起点不早于页眉结束 |
+| `timeline` | 轴线 `entrance_wipe`（`direction: left` = **从左向右生长**，已用 PowerPoint 导出视频实测）→ 节点 `entrance_zoom` → 圆点 `entrance_fade` → 步骤 `entrance_rise_up`（节点 +130ms） | 轴线 450ms 起、时长 0.45s × (节点数 − 1)；节点间隔 = 轴线时长 / (节点数 − 1) |
+| `hero-image` | 整幅图 `entrance_fade` 0.8s（**不要用 zoom**：从中心放大时前 1 秒几乎是空页）+ 遮罩同拍淡入 + 图注淡入 | 图注 200ms |
+| `gallery` | 每张图 `entrance_zoom` 0.65s，间隔 150ms；图注晚 120ms 淡入 | 起始 300ms |
+| `image-split` | 配图按所在半区 `entrance_fly`（左半区 `left`、右半区 `right`），图注 450ms 淡入，随后 `Point N` 一拍一个 | 减速 0.5；条目起拍 = `lead_ms + 200` |
+| `agenda` / `bullets` / `cards` / `metrics` | `semantic-parallel`：一拍一个条目，规则线 `wipe` `left` 领拍、正文晚 60ms；`Takeaway` 单独最后一拍 | 条目 `entrance_rise_up` 0.55s，`Metric` 用 `entrance_zoom` 0.55s；间隔 = `beat_ms` |
+| `two-column` | `semantic-columns`：左栏 `wipe` `left` → 右栏 `wipe` `right`，各带自己的 `Decoration Column Rule N` | 间隔 = `beat_ms` |
+| `comparison` | `semantic-comparison`：左右栏之后分隔线 `wipe` `up` → `VS` `entrance_zoom` | `VS` 晚 120ms |
+| `theme-gallery` | `semantic-theme-gallery`：每套主题的全部部件同拍 `entrance_rise_up`，整套不拆 | 间隔 = `beat_ms` |
+
+这些行由语义规划器生成，已经在 `motion.json` 里；需要改节奏时直接改对应 `delay_ms` / `duration`，不要删掉轴线那一行。语义规划器没用到的对象（未命名的图注、补充块）交给通用规则，起点排在语义拍之后，不会抢在证据前面。
+
+**方向是来源边，不是运动方向**：`left` = 从左边缘外进来 / 从左边开始生长，`right` = 从右，`up` = 从上，`down` = 从下（PowerPoint 界面里的 “From Left / From Right / From Top / From Bottom” 同义）。想“从左向右生长”的轴线和规则线写 `direction: left`；居中的图片从下方升起写 `direction: down`。已用 PowerPoint COM 导出视频逐帧实测 8 个用例，映射表见 [`references/semantic-motion.md`](references/semantic-motion.md) 第 6 节。
+
+**选效果之前先读 [`references/semantic-motion.md`](references/semantic-motion.md)**：那里有“意图 → 效果”决策表（并列 / 先后 / 对比 / 强调 / 因果 / 指标 / 氛围 / 收束）、拍点规则、一次点击写成一拍的 JSON 写法、方向实测表和 10 条反模式。核心是**语义决定效果**：并列必须同效果、同时长、等间隔；对比必须左右从各自边缘展开；结论永远单独最后一拍；装饰不动。整页同一个淡入加错峰不算动画，动画行数多也不代表动效好。
 
 **必须审阅生成的 `motion.json`**：删掉不重要的对象、调整主视觉、把需要讲解停顿的地方改成点击触发。它不是不可修改的成品。详见 [`references/auto-motion-profiles.md`](references/auto-motion-profiles.md)。
 
@@ -228,7 +303,9 @@ $cli = "$skill\scripts\motion_ppt.py"
 - 转场：`transition` 字符串或对象；Morph 用 `morph_pairs` 在目标页配置 `!!key` 配对；
 - `inspect ... --json`、`validate ... --json` 输出结构化结果，便于脚本或批量核对。
 
-节奏基线：标题 0.4–0.5s，普通组 0.45–0.75s，主视觉 0.8–1.5s；错峰 100–300ms；同目标的 fade 与 path/scale 共享同一 `delay_ms`。配方见 [`references/motion-cookbook.md`](references/motion-cookbook.md)。
+节奏基线：标题 0.4–0.5s，普通组 0.45–0.75s，主视觉 0.8–1.5s；错峰 100–300ms；同一目标确实要复合时，让入场淡入与缩放共享同一 `delay_ms`（并确认 `effect_options` 支持）。`path_*` 会停在终点偏移、不是入场落位，尽量改用 `entrance_fly/zoom/rise_up`；跨页轮播用 Morph（详见 [`references/auto-motion-profiles.md`](references/auto-motion-profiles.md) 2.4 节与 [`references/motion-cookbook.md`](references/motion-cookbook.md) 配方 J）。配方见 [`references/motion-cookbook.md`](references/motion-cookbook.md)。
+
+**手写时按拍写，不要按对象写**：一页 2–5 拍，一拍 = 一个意思单元；同拍内部用 `with-previous` + 递增 `delay_ms`（部件之间 ≤120ms 微差）；需要讲解停顿时把一拍写成一次点击——一行 `on-click`（`delay_ms: 0`）后面跟同拍的 `with-previous` 兄弟行，`on-click` 会开启新的点击组、组内时间从 0 重新计算（见 `scripts/pptx_animations.py` 的 `_build_mixed_main_steps` / `_main_target_offsets`）。同一拍里的部件不要写 `after-previous`，那会把一个意思单元拆成两段。完整写法、决策表与反模式见 [`references/semantic-motion.md`](references/semantic-motion.md)。
 
 ### 4.3 写入并验证
 
@@ -236,9 +313,34 @@ $cli = "$skill\scripts\motion_ppt.py"
 & $py -X utf8 $cli apply "out\base.pptx" "out\motion.json" `
   "out\final.pptx" --report "out\motion-report.json"
 & $py -X utf8 $cli validate "out\final.pptx"
+& $py -X utf8 $cli validate "out\final.pptx" --require-animation
 ```
 
 `apply` 只修改 spec 指定页，其它 ZIP 条目按字节保留；会检测媒体 timing、形状快照、`cTn@id` 唯一性、目标 `spid` 与语义回读。默认拒绝覆盖输入，`--in-place` 才允许原地更新。
+`validate --require-animation` 在当前选中页没有任何可读对象动画行时返回失败；用于自介绍、showcase、发布会等“展示动效本身就是任务内容”的成稿。普通静态稿仍用不带该开关的校验。
+
+### 4.4 动效 lint：按语义规则查计划
+
+```powershell
+& $py -X utf8 $cli lint "out\base.pptx" "out\motion.json"
+& $py -X utf8 $cli lint "out\base.pptx" "out\motion.json" --json
+```
+
+`lint` 读成稿的形状几何和 spec 的行，逐页检查 [`references/semantic-motion.md`](references/semantic-motion.md) 里的硬规则；有 `warn` 时返回码为 1：
+
+| 规则 | 触发条件 |
+|---|---|
+| `path-as-entrance` | 出现 `path_*` 行 |
+| `emphasis-on-entrance` / `emphasis-overuse` | 同一对象既入场又叠强调；一页超过 2 行强调 |
+| `peer-effect-mismatch` / `peer-duration-mismatch` | 同级对象（`Card N` / `Point N` / `Media N` 等）效果或时长不一致 |
+| `peer-simultaneous` / `peer-gap-mismatch` | 同级对象几乎同时出现，或间隔不等 |
+| `beat-count` | 内容拍超过 5 拍（页眉拍不计） |
+| `mixed-effects` | 通用规则对象混用超过 2 种入场效果（语义版式对象各有用法，不计入） |
+| `direction-mismatch` | 竖向对象用 `left`/`right` 擦除、横向对象用 `up`/`down`；或对象从对侧飞入横穿整页 |
+| `header-not-first` / `conclusion-not-last` | 内容早于页眉；结论 / VS 早于它所依据的证据 |
+| `notes-beat-mismatch`（info） | 讲稿句数与动画拍数不一致 |
+
+`auto-plan` 会对自己生成的计划跑同一套检查并写进摘要（`lint.warn_count`），所以生成后先看这一项，再 `apply`。
 
 ## 5. 路线 C：已有 PPT 只做动画
 
@@ -266,7 +368,9 @@ $cli = "$skill\scripts\motion_ppt.py"
 ```text
 scripts/motion_ppt.py        统一 CLI
 scripts/pptx_decks.py        模板库、用户模板分析、text/chart 替换、容量检查
-scripts/original_decks.py    原创主题与 12 版式生成器
+scripts/original_decks.py    原创主题与 16 版式生成器（含 4 种配图版式与素材清单）
+scripts/render_pptx_preview.ps1  可选：用 Windows PowerPoint COM 导出 PDF 与逐页 PNG
+scripts/make_contact_sheet.py    可选：把逐页 PNG 拼成一张带页码的对照图（需要 Pillow）
 scripts/pptx_animations.py   203 原生对象预设、timing 写入/读回（来自 ppt-master，MIT）
 scripts/pptx_transitions.py  48 原生转场、Morph/MCE（来自 ppt-master，MIT）
 scripts/pptx_sounds.py       音效文件完整性校验（WAV 用标准库，其它格式需 ffprobe；CLI 暂不开放声音写入）
@@ -287,7 +391,7 @@ doctor [--library DIR] [--json]
 templates list|show|extract
 edits scaffold
 build
-original list|scaffold|build
+original list|preview|scaffold|build
 auto-plan
 inspect|scaffold|apply|validate
 effects|transitions
@@ -301,8 +405,10 @@ effects|transitions
 
 - 模板选择、换字、容量与用户自带模板：
   [`references/templates-and-composition.md`](references/templates-and-composition.md)
-- 无模板原创主题、12 版式与 `deck.json`：
+- 无模板原创主题、16 版式与 `deck.json`：
   [`references/original-design.md`](references/original-design.md)
+- 配图管线、素材清单与来源标注：
+  [`references/visual-assets.md`](references/visual-assets.md)
 - 自动动画计划档位与审阅：
   [`references/auto-motion-profiles.md`](references/auto-motion-profiles.md)
 - 素材学习图谱与优先级：
@@ -322,14 +428,18 @@ effects|transitions
 
 - **效果库**：203 个对象预设（53 入口 / 33 强调 / 64 路径 / 53 退出）+ 48 个转场（含 Morph）；
 - **环境自检**：`doctor` 一次性检查 Python、lxml、python-pptx、203 预设、48 转场、模板库（可缺失，标 WARN/PASS 说明）与示例 spec，退出码 0 才代表环境就绪；
+- **主题必须问**：原创路线没有默认主题。先 `original preview` 出六套样张并让用户选，再写 `deck.json`；`original scaffold` 缺 `--theme` 会直接失败，`original build` 遇到无主题 spec 也会报错。全稿混排时每页都要写 `theme`；
+- **配图先于排版**：能配图的页面先走一遍素材管线（用户素材 → 生图模型 → 网络检索 → 代码绘制 → 其它 skill / MCP），每张图登记 `path` / `caption` / `credit`；生图前先确认模型与单价，不要默默花钱；
 - **静态交付边界**：用户只要静态成稿时，不自动追加动画；
+- **跑位安全**：`path_up/down/left/right` 等运动路径会把对象留在偏移后的终点，不适合当“上浮落位”；落位用 `entrance_rise_up` / `entrance_fly` / `entrance_zoom` 等真正入场效果，跨页连续变化用 Morph；
+- **强调不叠行**：不要给已有入场的对象随手追加第二行 `emphasis_grow_shrink`（动画窗格会出现同名重复行，看起来像退出）；只在需要呼吸/聚焦节奏且不抢拍时才加；
 - **整页替换语义**：`effects` 数组重写整页对象 timing，不隐式追加；
 - **媒体保护**：检测到 audio/video/cmd timing 时拒绝覆盖；
 - **源文件保护**：`build` / `original` / `apply` 默认都不覆盖输入；
 - **无声音打包**：spec 不开放 `sound`，需要音画结合时先在 PowerPoint 中配置音频；
 - **无重复模板页**：`selected_slides` 每页最多一次；
 - **Morph 版本**：PowerPoint 2019/M365 原生，旧版可能走 fade Fallback；WPS/Keynote/网页端需单独验收；
-- **结构验证 ≠ 视觉验收**：本环境能证明 OOXML、包结构和几何，但不能启动桌面 PowerPoint；最终必须在目标 PowerPoint 中打开、查看动画窗格并放映，确认没有“修复”提示、占位词、换行溢出、闪烁或节奏错误；
+- **结构验证 ≠ 视觉验收**：OOXML、包结构和几何通过后，仍要区分“文件结构正确”和“目标软件真实表现正确”。目标环境若有 PowerPoint COM，就导出 PDF/PNG 逐页检查换行、孤字、对比度与版式；再在 PowerPoint 中打开、查看动画窗格并放映，确认没有“修复”提示、占位词、溢出、闪烁或节奏错误。没有桌面渲染条件时必须明确交付尚未完成视觉验收；
 - **版权**：仓库不随附 Gorden 模板素材；如需使用请从上游 GordenPPTSkill 本地加载，仍受“仅供个人学习研究、禁止商业使用/二次分发”约束；ppt-master 与 Gorden 源码按 MIT 归属，详见 `THIRD_PARTY_NOTICES.md`、`LICENSE-ppt-master.txt`、`LICENSE-GordenPPTSkill.txt`。
 
 交付前最少自检：

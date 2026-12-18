@@ -26,8 +26,10 @@
 - `auto-plan → apply → validate` 对模板成稿与原创成稿都能通过；
 - `red-teaching-models` 选页并换字后，原 10 个 slide-1 动画效果指纹一致；
 - 用户自带 `.pptx` 可直接分析/换字/打包，并可更新原生图表数据与标题；
-- 原创模式 5 主题、12 版式均生成成功，所有顶层形状位于 16:9 画布内；
-- 原创模式的页脚（`Chrome*`）与装饰（`Decoration*`）不会被自动动画选中。
+- 原创模式 6 主题、16 版式（含 4 种配图版式）均生成成功，所有顶层形状位于 16:9 画布内，缺失的素材文件会被拒绝；
+- 原创模式的页脚（`Chrome*`）与装饰（`Decoration*`）不会被通用自动动画选中；时间轴的轴线/节点由语义规划器显式编排；
+- 语义化时间轴：轴线 `entrance_wipe`（`direction: left`）、节点延迟递增、步骤晚于对应节点；
+- 主题必填：`original scaffold` 缺 `--theme` 失败、无主题 spec 构建失败、每页主题混排可用、`original preview` 生成 18 页六主题样张。
 
 `tests/test_skill_assets.py` 校验技能自身的一致性：
 
@@ -35,12 +37,12 @@
 - `SKILL.md` 提到 CLI 的每个子命令都真实存在，且没有写死父目录相对路径；
 - `references/` 下每份文档都被 `SKILL.md` 引用；
 - 若 `templates/library/` 或本地 Gorden 库存在模板包，各自包含 `template.pptx`、`detail.json`、`intro.md`、`preview.png`，且 `detail.json` 可解析；
-- 203 对象预设（53/33/64/53）、48 转场（含 Morph）、5 主题 / 12 版式与文档数字一致；
+- 203 对象预设（53/33/64/53）、48 转场（含 Morph）、6 主题 / 16 版式与文档数字一致，图片版式都在 `LAYOUTS` 里，scaffold 不接受缺省主题。
 - `--version` 可运行，`doctor --json` 返回 `ok: true` 且包含全部必需检查项。
 
 它**没有验证**什么：
 
-- 本环境没有可用的桌面 PowerPoint 放映/导出通道，不能自动目测运动曲线、闪帧、字体回退或音画同步；
+- 自动测试不依赖桌面 PowerPoint，因此不会自动目测运动曲线、闪帧、字体回退或音画同步；环境里有 PowerPoint COM 时，用 `scripts/render_pptx_preview.ps1` 导出 PDF/PNG，或用 COM 的 `CreateVideo` 导出 MP4 逐帧检查（v1.6 的擦除方向与时间轴节奏就是这样实测的）；
 - 没有把“XML 正确”说成“所有播放器都播放一致”；
 - 没有自动给新动画补声音文件；`apply` 的 spec 不接受未打包的 `sound` 字段。
 - 原创模式未做图像渲染验收；字体实际回退、文字换行和整体视觉平衡必须在目标 PowerPoint/WPS 打开检查。

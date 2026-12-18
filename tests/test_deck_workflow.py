@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import zipfile
+import zlib
 from pathlib import Path
 
 from pptx import Presentation
@@ -58,6 +61,34 @@ def find_shape(shapes, shape_id: int):
             if found is not None:
                 return found
     return None
+
+
+def write_test_png(
+    path: Path,
+    width: int = 96,
+    height: int = 54,
+    rgb: tuple[int, int, int] = (32, 96, 160),
+) -> Path:
+    """Write a tiny solid-colour PNG with the standard library only."""
+
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        return (
+            struct.pack(">I", len(data))
+            + tag
+            + data
+            + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+        )
+
+    raw = b"".join(b"\x00" + bytes(rgb) * width for _ in range(height))
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(raw, 9))
+        + chunk(b"IEND", b"")
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(png)
+    return path
 
 
 def add_textbox(slide, name: str, text: str, x: float, y: float, w: float, h: float, pt: int):
@@ -121,6 +152,17 @@ def original_all_layouts_spec(theme_key: str = "editorial") -> dict:
         "version": 1,
         "theme": theme_key,
         "title": "无模板原创设计演示",
+        "assets": {
+            "hero": {
+                "path": "assets/hero.png",
+                "caption": "整幅封面配图",
+                "credit": "代码生成",
+            },
+            "split": {"path": "assets/split.png", "caption": "图文并排配图"},
+            "shot-a": {"path": "assets/shot-a.png", "caption": "生图模型"},
+            "shot-b": {"path": "assets/shot-b.png", "caption": "代码绘制"},
+            "shot-c": {"path": "assets/shot-c.png", "caption": "用户提供"},
+        },
         "slides": [
             {
                 "layout": "cover",
@@ -222,7 +264,7 @@ def original_all_layouts_spec(theme_key: str = "editorial") -> dict:
                 "title": "没有模板，不等于没有设计系统。",
                 "body": "原创模式用稳定的配色、字体、网格和版式组件，让每次生成都保持一致的完成度。",
                 "accents": [
-                    {"label": "统一主题", "text": "五套可直接使用的色彩系统"},
+                    {"label": "统一主题", "text": "六套可直接使用的色彩系统"},
                     {"label": "结构优先", "text": "十二种内容版式按语义选择"},
                     {"label": "动效衔接", "text": "自动生成计划后再精修"},
                 ],
@@ -240,6 +282,40 @@ def original_all_layouts_spec(theme_key: str = "editorial") -> dict:
                 "subtitle": "下一步：把内容变成一份真正会动的演示",
                 "meta": "motion-ppt · 原创模式",
                 "motif": "END",
+            },
+            {
+                "layout": "hero-image",
+                "kicker": "VISUAL",
+                "title": "配图让观点先被看见",
+                "subtitle": "整幅图片建立情绪，文字只留一个结论。",
+                "meta": "motion-ppt · 图片版式",
+                "motif": "IMAGE",
+                "image": "hero",
+                "overlay_opacity": 0.55,
+            },
+            {
+                "layout": "image-split",
+                "kicker": "ASSETS",
+                "title": "图文并排的说明页",
+                "image": "split",
+                "image_position": "right",
+                "items": [
+                    {"title": "先定结论", "text": "图片服务于结论，不反过来。"},
+                    {"title": "再选素材", "text": "生成、检索、用户提供或代码绘制。"},
+                ],
+            },
+            {
+                "layout": "gallery",
+                "kicker": "GALLERY",
+                "title": "三种素材来源",
+                "images": ["shot-a", "shot-b", "shot-c"],
+                "columns": 3,
+            },
+            {
+                "layout": "theme-gallery",
+                "kicker": "THEMES",
+                "title": "五套主题同屏对比",
+                "themes": ["editorial", "consulting", "sage", "tech", "crimson"],
             },
         ],
     }
@@ -449,7 +525,29 @@ def main() -> int:
         assert validation["ok"], validation
         inspected = motion.inspect_deck(final_path, [1, 2])["slides"]
         assert inspected[0]["rows"]
-        assert any(row["effect"].startswith("path_") for row in inspected[1]["rows"])
+        # Auto-plan must stay layout-neutral: entrance effects only, never
+        # held motion paths that would leave the shape shifted after playback.
+        all_planned = motion.inspect_deck(final_path, None)["slides"]
+        assert all(
+            not str(row["effect"]).startswith("path_")
+            for slide in all_planned
+            for row in slide["rows"]
+        ), "auto-plan emitted a held motion path"
+
+        # New commercial profile (learned from the 500-page template deck):
+        # kind-aware entrances, zoom hero, no motion paths.
+        commercial_spec, commercial_summary = motion.auto_plan_spec(
+            base_path, profile="commercial", transition="fade"
+        )
+        assert commercial_summary["effects_planned"] > 0
+        commercial_effects = [
+            row["effect"]
+            for slide in commercial_spec["slides"]
+            for row in slide.get("effects", [])
+        ]
+        assert commercial_effects
+        assert not any(e.startswith("path_") for e in commercial_effects)
+        assert "entrance_zoom" in commercial_effects
 
         # CLI wiring for auto-plan and templates list.
         cli_plan = OUT / "cli_motion.json"
@@ -592,8 +690,19 @@ def main() -> int:
 
     # 6. No-template original design mode: all layouts, geometry, animation, CLI.
     info = original.list_themes_and_layouts()
-    assert len(info["themes"]) == 5
-    assert len(info["layouts"]) == 12
+    assert len(info["themes"]) == 6
+    assert len(info["layouts"]) == 16
+    assert original.IMAGE_LAYOUTS <= set(info["layouts"])
+    try:
+        original.original_deck_scaffold()
+    except original.OriginalDeckError as exc:
+        assert "theme" in str(exc).lower()
+    else:
+        raise AssertionError("original scaffold accepted a missing theme")
+    missing_theme_cli = run_cli(
+        "original", "scaffold", OUT / "scaffold_should_fail.json", expect=2
+    )
+    assert "theme" in missing_theme_cli.stderr.lower()
     scaffold_original = original.original_deck_scaffold("sage")
     scaffold_original_path = OUT / "original_scaffold.json"
     scaffold_original_path.write_text(
@@ -609,6 +718,15 @@ def main() -> int:
     else:
         raise AssertionError("original build accepted _todo placeholders")
 
+    for asset_name, rgb in (
+        ("hero", (18, 52, 96)),
+        ("split", (36, 110, 96)),
+        ("shot-a", (120, 90, 40)),
+        ("shot-b", (60, 60, 60)),
+        ("shot-c", (140, 60, 60)),
+    ):
+        write_test_png(OUT / "assets" / f"{asset_name}.png", rgb=rgb)
+
     original_spec = original_all_layouts_spec("editorial")
     original_spec_path = OUT / "original_all_layouts.json"
     original_spec_path.write_text(
@@ -620,12 +738,18 @@ def main() -> int:
         run_cli("original", "build", original_spec_path, original_out).stdout
     )
     assert original_report["ok"] is True
-    assert original_report["slides_written"] == 12
+    assert original_report["slides_written"] == 16
     assert original_report["layouts"]["cover"] == 1
     assert original_report["layouts"]["timeline"] == 1
+    assert original_report["layouts"]["hero-image"] == 1
+    assert original_report["layouts"]["image-split"] == 1
+    assert original_report["layouts"]["gallery"] == 1
+    assert original_report["layouts"]["theme-gallery"] == 1
+    assert original_report["themes_used"] == ["editorial"]
+    assert len(original_report["assets_used"]) == 5
 
     original_prs = Presentation(original_out)
-    assert len(original_prs.slides) == 12
+    assert len(original_prs.slides) == 16
     slide_w = int(original_prs.slide_width)
     slide_h = int(original_prs.slide_height)
     for slide_index, slide in enumerate(original_prs.slides, start=1):
@@ -652,6 +776,13 @@ def main() -> int:
     )
     assert "把复杂问题讲清楚" in original_slide1_text
     assert "无需模板的原创演示系统" in original_slide1_text
+    slide_shapes_by_name = {
+        shape.name: shape
+        for slide in original_prs.slides
+        for shape in slide.shapes
+    }
+    for shape_name in ("Card 1", "Metric 1", "Column 1", "Timeline Step 1"):
+        assert slide_shapes_by_name[shape_name].shape_type == MSO_SHAPE_TYPE.TEXT_BOX
 
     original_motion_spec, original_plan = motion.auto_plan_spec(
         original_out, profile="showcase", transition="fade"
@@ -671,18 +802,223 @@ def main() -> int:
     assert original_apply["effects_written"] == original_plan["effects_planned"]
     original_validation = motion.validate_deck(original_final)
     assert original_validation["ok"], original_validation
+    required_static = motion.validate_deck(
+        original_out, require_animation=True
+    )
+    assert not required_static["ok"]
+    assert required_static["semantic_animation_rows"] == 0
+    required_animated = motion.validate_deck(
+        original_final, require_animation=True
+    )
+    assert required_animated["ok"], required_animated
+    assert required_animated["animated_slides_checked"] > 0
     original_inspection = motion.inspect_deck(original_final, None)["slides"]
     for slide in original_inspection:
         id_to_name = {shape["id"]: shape["name"] for shape in slide["shapes"]}
         for row in slide["rows"]:
             name = id_to_name.get(row.get("shape_id"), "")
-            assert not name.startswith(("Chrome", "Decoration")), (slide["slide"], name)
+            assert not name.startswith("Chrome"), (slide["slide"], name)
+            if name.startswith("Decoration"):
+                # A decoration may only move when a semantic planner owns it:
+                # the timeline axis/nodes, an item's own rule inside its beat,
+                # the comparison divider/VS, the takeaway rule, the section
+                # divider, or the parts of a theme card.
+                assert name.startswith(
+                    (
+                        "Decoration Timeline",
+                        "Decoration Agenda Rule",
+                        "Decoration Point Rule",
+                        "Decoration Card Rule",
+                        "Decoration Metric Rule",
+                        "Decoration Column Rule",
+                        "Decoration Comparison Divider",
+                        "Decoration VS Label",
+                        "Decoration Takeaway Rule",
+                        "Decoration Section Divider",
+                    )
+                ), (slide["slide"], name)
+
+    # Semantic planners: the timeline grows left-to-right while nodes land in
+    # sequence, and the image layouts get their own media entrance.
+    plan_modes = {item["slide"]: item["mode"] for item in original_plan["slides"]}
+    assert "semantic-timeline" in plan_modes.values(), plan_modes
+    assert "semantic-hero" in plan_modes.values(), plan_modes
+    assert "semantic-gallery" in plan_modes.values(), plan_modes
+    assert "semantic-image" in plan_modes.values(), plan_modes
+    timeline_slide = next(
+        number for number, mode in plan_modes.items() if mode == "semantic-timeline"
+    )
+    timeline_entry = next(
+        entry
+        for entry in original_motion_spec["slides"]
+        if entry["slide"] == timeline_slide
+    )
+    timeline_names = {
+        shape["id"]: shape["name"]
+        for shape in motion.inspect_deck(original_out, [timeline_slide])["slides"][0][
+            "shapes"
+        ]
+    }
+
+    def timeline_rows(prefix: str) -> list[dict]:
+        return [
+            row
+            for row in timeline_entry["effects"]
+            if str(timeline_names.get(row["shape_id"], "")).startswith(prefix)
+        ]
+
+    axis_rows = timeline_rows("Decoration Timeline Axis")
+    node_rows = timeline_rows("Decoration Timeline Node")
+    dot_rows = timeline_rows("Decoration Timeline Dot")
+    step_rows = timeline_rows("Timeline Step")
+    assert len(axis_rows) == 1
+    assert axis_rows[0]["effect"] == "entrance_wipe"
+    assert axis_rows[0]["effect_options"]["direction"] == "left"
+    assert len(node_rows) == len(step_rows) == 4
+    assert len(dot_rows) == 4
+    node_delays = [row["delay_ms"] for row in node_rows]
+    assert node_delays == sorted(node_delays)
+    assert node_delays[0] == axis_rows[0]["delay_ms"]
+    assert all(row["effect"] == "entrance_zoom" for row in node_rows)
+    assert all(
+        step["delay_ms"] > node["delay_ms"]
+        for step, node in zip(step_rows, node_rows)
+    )
+    final_timeline = motion.inspect_deck(original_final, [timeline_slide])["slides"][0]
+    assert any(row["effect"] == "entrance_wipe" for row in final_timeline["rows"])
+
+    def spec_rows(slide_number: int) -> list[tuple[str, dict]]:
+        entry = next(
+            item
+            for item in original_motion_spec["slides"]
+            if item["slide"] == slide_number
+        )
+        names = {
+            shape["id"]: shape["name"]
+            for shape in motion.inspect_deck(original_out, [slide_number])["slides"][0][
+                "shapes"
+            ]
+        }
+        return [(names.get(row["shape_id"], ""), row) for row in entry["effects"]]
+
+    # Parallel items: one beat per item, peers share effect/duration/gap, and
+    # each item's rule lands inside its own beat instead of drifting apart.
+    parallel_slides = [
+        number for number, mode in plan_modes.items() if mode == "semantic-parallel"
+    ]
+    assert parallel_slides, plan_modes
+    for slide_number in parallel_slides:
+        rows = spec_rows(slide_number)
+        items = [
+            (name, row)
+            for name, row in rows
+            if re.fullmatch(r"(Agenda Item|Point|Card|Metric) \d+", name)
+        ]
+        assert len(items) >= 2, (slide_number, [name for name, _ in rows])
+        assert len({row["effect"] for _, row in items}) == 1, slide_number
+        assert len({row["duration"] for _, row in items}) == 1, slide_number
+        delays = [row["delay_ms"] for _, row in items]
+        assert delays == sorted(delays), (slide_number, delays)
+        gaps = {b - a for a, b in zip(delays, delays[1:])}
+        assert len(gaps) == 1 and min(gaps) >= 400, (slide_number, delays)
+        for name, row in items:
+            number = name.rsplit(" ", 1)[1]
+            rule = [item for item_name, item in rows if item_name.endswith(f"Rule {number}")]
+            assert rule, (slide_number, name)
+            assert abs(rule[0]["delay_ms"] - row["delay_ms"]) <= 120, (slide_number, name)
+
+    # A comparison is a three-beat sentence: side A, side B, then the contrast.
+    comparison_slides = [
+        number for number, mode in plan_modes.items() if mode == "semantic-comparison"
+    ]
+    assert comparison_slides, plan_modes
+    for slide_number in comparison_slides:
+        rows = dict(spec_rows(slide_number))
+        left, right = rows["Column 1"], rows["Column 2"]
+        assert left["delay_ms"] < right["delay_ms"], slide_number
+        assert left["effect_options"]["direction"] == "left"
+        assert right["effect_options"]["direction"] == "right"
+        divider = rows["Decoration Comparison Divider"]
+        vs_label = rows["Decoration VS Label"]
+        assert divider["delay_ms"] > right["delay_ms"], slide_number
+        assert vs_label["delay_ms"] >= divider["delay_ms"], slide_number
+
+    # Two columns without a VS still land one side per beat.
+    column_slides = [
+        number for number, mode in plan_modes.items() if mode == "semantic-columns"
+    ]
+    assert column_slides, plan_modes
+    for slide_number in column_slides:
+        rows = dict(spec_rows(slide_number))
+        assert rows["Column 1"]["delay_ms"] < rows["Column 2"]["delay_ms"], slide_number
+
+    # A theme card is one unit: all of its parts share a single beat.
+    theme_slides = [
+        number
+        for number, mode in plan_modes.items()
+        if mode == "semantic-theme-gallery"
+    ]
+    assert theme_slides, plan_modes
+    for slide_number in theme_slides:
+        by_theme: dict[int, set[int]] = {}
+        for name, row in spec_rows(slide_number):
+            match = re.match(r"^Theme (\d+) ", name)
+            if match:
+                by_theme.setdefault(int(match.group(1)), set()).add(row["delay_ms"])
+        assert len(by_theme) >= 2, slide_number
+        assert all(len(delays) == 1 for delays in by_theme.values()), slide_number
+        ordered = [min(by_theme[number]) for number in sorted(by_theme)]
+        assert ordered == sorted(ordered) and len(set(ordered)) == len(ordered)
+
+    # `direction` names the ORIGIN edge, measured on a PowerPoint video export:
+    # a left-hand object flies in from the left, never across the whole slide.
+    left_shape = {"id": 1, "x": 0, "y": 0, "cx": 100, "cy": 100}
+    right_shape = {"id": 2, "x": 1000, "y": 0, "cx": 100, "cy": 100}
+    assert motion._fly_direction_for(left_shape, [left_shape, right_shape]) == "left"
+    assert motion._fly_direction_for(right_shape, [left_shape, right_shape]) == "right"
 
     cli_original_info = json.loads(
         run_cli("original", "list", "--json").stdout
     )
-    assert len(cli_original_info["themes"]) == 5
-    assert len(cli_original_info["layouts"]) == 12
+    assert len(cli_original_info["themes"]) == 6
+    assert len(cli_original_info["layouts"]) == 16
+
+    # Theme is an explicit decision: per-slide themes work, a missing theme
+    # fails, and `original preview` renders every direction to choose from.
+    mixed_spec = original_all_layouts_spec("editorial")
+    mixed_spec.pop("theme")
+    for slide in mixed_spec["slides"]:
+        slide["theme"] = "tech" if slide["layout"] in {"cover", "closing"} else "sage"
+    mixed_path = OUT / "original_mixed_theme.json"
+    mixed_path.write_text(
+        json.dumps(mixed_spec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    mixed_report = original.build_original_deck(
+        mixed_path, OUT / "original_mixed_theme.pptx"
+    )
+    assert mixed_report["theme"] == "mixed"
+    assert set(mixed_report["themes_used"]) == {"tech", "sage"}
+
+    no_theme_spec = original_all_layouts_spec("editorial")
+    no_theme_spec.pop("theme")
+    no_theme_path = OUT / "original_no_theme.json"
+    no_theme_path.write_text(
+        json.dumps(no_theme_spec, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    try:
+        original.build_original_deck(no_theme_path, OUT / "original_no_theme.pptx")
+    except original.OriginalDeckError as exc:
+        assert "theme" in str(exc).lower()
+    else:
+        raise AssertionError("original build accepted a deck without a theme")
+
+    preview_report = json.loads(
+        run_cli("original", "preview", OUT / "theme_preview.pptx").stdout
+    )
+    assert preview_report["theme_preview"] is True
+    assert preview_report["slides_written"] == 18
+    assert set(preview_report["themes_used"]) == set(original.THEMES)
 
     # Dark tech theme with statement + two-column to exercise alternate palette.
     tech_spec = {
@@ -703,7 +1039,7 @@ def main() -> int:
     tech_report = original.build_original_deck(tech_spec_path, tech_out)
     assert tech_report["theme"] == "tech"
     assert tech_report["slides_written"] == 2
-    for theme_key in ("consulting", "sage", "crimson"):
+    for theme_key in ("consulting", "sage", "crimson", "azure"):
         mini = original_all_layouts_spec(theme_key)
         mini["slides"] = [mini["slides"][0], mini["slides"][4], mini["slides"][-1]]
         mini_path = OUT / f"original_{theme_key}.json"
@@ -717,6 +1053,144 @@ def main() -> int:
         assert mini_report["theme"] == theme_key
         assert mini_report["slides_written"] == 3
 
+    # Speaker notes, text-fit warnings, click beats, and the semantic lint.
+    bullets_slide = next(
+        slide["slide"]
+        for slide in motion.inspect_deck(original_out, None)["slides"]
+        if any(shape["name"] == "Point 1" for shape in slide["shapes"])
+    )
+    notes_spec = original_all_layouts_spec("editorial")
+    notes_spec["slides"] = notes_spec["slides"][:1]
+    notes_spec["slides"][0]["notes"] = ["第一句讲稿。", "第二句讲稿。"]
+    notes_spec_path = OUT / "original_notes.json"
+    notes_spec_path.write_text(
+        json.dumps(notes_spec, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    notes_out = OUT / "original_notes.pptx"
+    notes_report = original.build_original_deck(
+        notes_spec_path, notes_out, overwrite=True
+    )
+    assert notes_report["notes_written"] == 1
+    assert notes_report["text_overflow_count"] == 0, notes_report["fit_warnings"]
+    assert (
+        Presentation(notes_out).slides[0].notes_slide.notes_text_frame.text
+        == "第一句讲稿。\n第二句讲稿。"
+    )
+    assert (
+        motion.inspect_deck(notes_out, None)["slides"][0]["notes"]
+        == "第一句讲稿。\n第二句讲稿。"
+    )
+    _notes_spec, notes_plan = motion.auto_plan_spec(
+        notes_out, None, profile="business", beats="click"
+    )
+    assert {
+        finding["rule"]
+        for finding in notes_plan["lint"]["findings"]
+        if finding["severity"] == "info"
+    } >= {"notes-beat-mismatch"}
+
+    overflow_spec = {
+        "version": 1,
+        "theme": "editorial",
+        "title": "容量探针",
+        "slides": [
+            {
+                "layout": "cards",
+                "kicker": "PROBE",
+                "title": "故意写得很长" * 10,
+                "cards": [
+                    {"number": "01", "title": "卡片一", "text": "正常长度。"},
+                    {"number": "02", "title": "卡片二", "text": "正常长度。"},
+                ],
+            }
+        ],
+    }
+    overflow_spec_path = OUT / "original_overflow.json"
+    overflow_spec_path.write_text(
+        json.dumps(overflow_spec, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    overflow_report = original.build_original_deck(
+        overflow_spec_path, OUT / "original_overflow.pptx", overwrite=True
+    )
+    assert overflow_report["text_overflow_count"] >= 1
+    assert any(
+        item["shape"] == "Title" and item["kind"] == "text-overflow"
+        for item in overflow_report["fit_warnings"]
+    ), overflow_report["fit_warnings"]
+    strict_out = OUT / "original_overflow_strict.pptx"
+    try:
+        original.build_original_deck(
+            overflow_spec_path,
+            strict_out,
+            overwrite=True,
+            fail_on_overflow=True,
+        )
+    except original.OriginalDeckError:
+        pass
+    else:  # pragma: no cover - guard
+        raise AssertionError("fail_on_overflow must refuse an overflowing deck")
+    assert not strict_out.exists()
+
+    assert original_plan["lint"]["warn_count"] == 0, original_plan["lint"]["findings"]
+    click_spec, click_plan = motion.auto_plan_spec(
+        original_out, None, profile="showcase", transition="fade", beats="click"
+    )
+    assert click_plan["beats_mode"] == "click"
+    assert click_plan["lint"]["warn_count"] == 0, click_plan["lint"]["findings"]
+    beats_by_slide = {item["slide"]: item["beats"] for item in click_plan["slides"]}
+    for entry in click_spec["slides"]:
+        rows = entry.get("effects") or []
+        leaders = [row for row in rows if row.get("trigger") == "on-click"]
+        assert leaders, entry["slide"]
+        assert all(row["delay_ms"] == 0 for row in leaders)
+        assert len(leaders) == beats_by_slide[entry["slide"]], entry["slide"]
+        assert all(
+            row.get("trigger") in {"on-click", "with-previous"} for row in rows
+        )
+    click_plan_path = OUT / "original_click_motion.json"
+    click_plan_path.write_text(
+        json.dumps(click_spec, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    click_final = OUT / "original_click_final.pptx"
+    click_apply = motion.apply_motion_spec(
+        original_out, click_plan_path, click_final
+    )
+    assert click_apply["effects_written"] == click_plan["effects_planned"]
+    click_validation = motion.validate_deck(click_final, require_animation=True)
+    assert click_validation["ok"], click_validation
+    click_slide_xml = zipfile.ZipFile(click_final).read(
+        f"ppt/slides/slide{bullets_slide}.xml"
+    ).decode("utf-8")
+    assert "clickEffect" in click_slide_xml
+
+    bad_rows = [
+        {"shape": "Kicker", "effect": "entrance_fade", "trigger": "with-previous", "delay_ms": 600, "duration": 0.4},
+        {"shape": "Title", "effect": "entrance_fade", "trigger": "with-previous", "delay_ms": 700, "duration": 0.45},
+        {"shape": "Point 1", "effect": "entrance_rise_up", "trigger": "with-previous", "delay_ms": 0, "duration": 0.55},
+        {"shape": "Point 2", "effect": "entrance_zoom", "trigger": "with-previous", "delay_ms": 0, "duration": 0.75},
+        {"shape": "Point 3", "effect": "entrance_rise_up", "trigger": "with-previous", "delay_ms": 900, "duration": 0.55},
+        {"shape": "Point 4", "effect": "path_up", "trigger": "with-previous", "delay_ms": 1200, "duration": 0.5},
+        {"shape": "Point 1", "effect": "emphasis_grow_shrink", "trigger": "with-previous", "delay_ms": 1500, "duration": 0.5},
+    ]
+    bad_lint = motion.lint_motion_spec(
+        original_out,
+        {"version": 1, "slides": [{"slide": bullets_slide, "effects": bad_rows}]},
+    )
+    assert not bad_lint["ok"]
+    bad_rules = {finding["rule"] for finding in bad_lint["findings"]}
+    for expected_rule in (
+        "path-as-entrance",
+        "emphasis-on-entrance",
+        "peer-effect-mismatch",
+        "peer-duration-mismatch",
+        "peer-simultaneous",
+        "header-not-first",
+    ):
+        assert expected_rule in bad_rules, (expected_rule, sorted(bad_rules))
+
     summary = {
         "ok": True,
         "bundled_templates": len(bundled_slugs),
@@ -729,18 +1203,39 @@ def main() -> int:
             "slides_written": user_report["slides_written"],
         },
         "original_mode": {
-            "themes": 5,
-            "layouts": 12,
+            "themes": 6,
+            "layouts": 16,
             "slides_built": original_report["slides_written"],
+            "themes_used": original_report["themes_used"],
+            "assets_used": original_report["assets_used"],
             "geometry_within_canvas": True,
             "effects_planned": original_plan["effects_planned"],
             "validated": original_validation["ok"],
             "chrome_not_animated": True,
+            "semantic_modes": sorted(set(plan_modes.values())),
+            "theme_required": True,
+            "theme_preview_slides": preview_report["slides_written"],
+        },
+        "notes_and_fit": {
+            "notes_written": notes_report["notes_written"],
+            "notes_read_back": True,
+            "overflow_detected": overflow_report["text_overflow_count"],
+            "fail_on_overflow_refuses": True,
+        },
+        "click_beats": {
+            "slides": len(click_spec["slides"]),
+            "effects": click_plan["effects_planned"],
+            "validated": click_validation["ok"],
+        },
+        "lint": {
+            "auto_plan_clean": original_plan["lint"]["warn_count"] == 0,
+            "click_plan_clean": click_plan["lint"]["warn_count"] == 0,
+            "bad_spec_rules": sorted(bad_rules),
         },
         "validation_scope": (
             "Template composition, text/chart replacement, slide pruning, "
             "animation plan/apply/read-back, and package integrity. Desktop "
-            "PowerPoint visual playback is not available in this environment."
+            "PowerPoint visual playback remains a separate acceptance step."
         ),
     }
     if has_template_route:

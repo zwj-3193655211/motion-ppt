@@ -1,13 +1,17 @@
 {
-  "version": 1,
-  "source": "Abstracted from structural study of the 500-page animated deck and specialist samples; no template artwork is copied.",
+  "version": 2,
+  "source": "Abstracted from structural study of the 500-page animated deck, the '小平小道 微团课' carousel, and specialist samples; no template artwork is copied.",
   "design_tokens": {
     "durations_seconds": {
       "micro": 0.35,
+      "text_fade": 0.5,
       "normal": 0.55,
-      "hero": 1.0,
-      "cinematic_hero": 2.0,
-      "pulse": 0.8
+      "visual_fly": 0.75,
+      "hero": 0.9,
+      "hero_zoom": 0.75,
+      "pulse": 0.8,
+      "morph": 0.8,
+      "morph_carousel": 1.5
     },
     "delays_ms": {
       "tight": 100,
@@ -17,16 +21,19 @@
     },
     "easing": {
       "settle": {"decelerate": 0.5},
+      "visual_fly": {"decelerate": 0.6},
       "soft_both_ends": {"accelerate": 0.25, "decelerate": 0.35},
       "cinematic_both_ends": {"accelerate": 0.5, "decelerate": 0.5}
     },
     "rules": [
-      "Co-animate fade and path/scale on the same target with the same delay_ms.",
+      "Plan by object kind: titles/text use entrance_fade (0.45-0.55s); pictures, charts and tables use entrance_fly or entrance_zoom (0.65-0.75s, decelerate 0.4-0.6).",
+      "Every planned entrance must end on the layout position. Never use path_* as a landing effect: preset paths hold at their end offset (path_up shifts 25% of slide height).",
       "Use with-previous plus delay for staggered beats; use after-previous only for real hand-offs.",
       "Keep peers on the same duration and step interval.",
       "Use click or trigger_shape when the presenter must pause.",
+      "Do not stack an emphasis row on an object that just entered; the animation pane shows a duplicate same-name row and viewers read it as an exit.",
       "Account for repeat_count, auto_reverse and repeat_duration in slide advance time.",
-      "Prefer Morph for exact registration across adjacent states."
+      "Prefer Morph for exact registration across adjacent states, including carousels (1.2-1.5s, morph_by=object)."
     ]
   },
   "recipes": [
@@ -42,27 +49,28 @@
       ]
     },
     {
-      "id": "fade_and_settle",
-      "use_for": "Headlines and content blocks that need one restrained directional gesture",
-      "co_animation": true,
-      "rows_per_unit": [
-        {"effect": "entrance_fade", "delay_ms": 0, "duration": 0.5},
-        {"effect": "path_down", "delay_ms": 0, "duration": 1.25, "decelerate": 0.5, "effect_options": {"relative": true}}
+      "id": "text_fade_visual_fly",
+      "use_for": "Content pages with a picture, chart or key metric: the 500-page deck's rhythm without its path landings",
+      "trigger": "with-previous",
+      "rows": [
+        {"role": "title", "effect": "entrance_fade", "delay_ms": 0, "duration": 0.5},
+        {"role": "body", "effect": "entrance_fade", "delay_ms": 150, "duration": 0.5},
+        {"role": "visual", "effect": "entrance_fly", "effect_options": {"direction": "up"}, "delay_ms": 300, "duration": 0.75, "decelerate": 0.6},
+        {"role": "focus", "effect": "entrance_zoom", "effect_options": {"direction": "in"}, "delay_ms": 450, "duration": 0.75, "decelerate": 0.5}
       ],
-      "unit_delays_ms": [0, 250],
-      "observed_in": "500-page deck slide 112 and dominant paired pattern"
+      "direction_hint": "Direction is the way the object travels: left-side object => right, right-side object => left, centered visual => up.",
+      "observed_in": "500-page deck: 6534 active effects (7622 raw XML rows incl. MCE fallback copies), 642 fade+path_down pairs, 0.5s text fades, 0.75s decelerated visual motion, 150-300ms stagger, 6-8 objects per slide. Paths were dropped because they hold at the shifted endpoint.",
+      "avoid": ["path_up/down as landing", "one entrance type for every object kind"]
     },
     {
       "id": "hero_focus",
       "use_for": "One hero image, figure, key number, or answer reveal",
-      "co_animation": true,
-      "rows_per_unit": [
-        {"effect": "entrance_fade", "delay_ms": 0, "duration": 0.75, "accelerate": 0.5, "decelerate": 0.5},
-        {"effect": "path_up", "delay_ms": 0, "duration": 2.0, "accelerate": 0.5, "decelerate": 0.5, "effect_options": {"relative": true}},
-        {"effect": "emphasis_grow_shrink", "delay_ms": 0, "duration": 2.0, "accelerate": 0.5, "decelerate": 0.5, "effect_options": {"size": 108}}
+      "rows": [
+        {"role": "hero", "effect": "entrance_zoom", "effect_options": {"direction": "in"}, "delay_ms": 0, "duration": 0.75, "decelerate": 0.5}
       ],
-      "follow_up_delay_ms": 350,
-      "observed_in": "500-page deck slide 115"
+      "follow_up": {"role": "detail", "effect": "entrance_fade", "delay_ms": 350, "duration": 0.6},
+      "avoid": ["second emphasis row on the same hero (duplicate same-name row reads like an exit)", "path_up + fade stacked as a 2s showreel on ordinary slides"],
+      "observed_in": "500-page deck slide 115 structure, adapted to layout-neutral zoom"
     },
     {
       "id": "directional_pair",
@@ -98,7 +106,8 @@
         {"effect": "emphasis_grow_shrink", "effect_options": {"size": 106}, "delay_ms": 450, "duration": 0.8, "repeat_count": 3, "auto_reverse": true},
         {"peer_delay_step_ms": 200}
       ],
-      "observed_in": "500-page deck autoRev rows, including slide 354"
+      "avoid": ["pulsing body text or content cards"],
+      "observed_in": "500-page deck autoRev rows, including slide 354; emphasis rows are about 3% of all effects (196 of 6534)"
     },
     {
       "id": "morph_card_to_detail",
@@ -122,15 +131,40 @@
       "observed_in": "SS25 and SS40: 19 slides, 18 Morph slides each"
     },
     {
-      "id": "carousel_state_cycle",
-      "use_for": "Image showcase or rotating collection",
+      "id": "morph_carousel",
+      "use_for": "Rotating carousel, turntable, scrolling timeline or multi-state showcase across consecutive slides",
+      "pattern": ["duplicate_slide", "same_!!key_names", "change_coordinates_per_state", "morph_by_object"],
+      "destination_slide_spec": {
+        "transition": {
+          "effect": "morph",
+          "duration": 1.5,
+          "effect_options": {"morph_by": "object"}
+        },
+        "morph_pairs": [
+          {"key": "dot1", "from_shape": "!!dot1", "to_shape": "Dot 1"},
+          {"key": "roll-text", "from_shape": "!!roll-text", "to_shape": "Text Column"}
+        ]
+      },
+      "chain_note": "In a multi-slide chain the previous slide's shape already carries the forced name '!!key' from its incoming pair; reference it as '!!key' or use from_shape_id.",
+      "constraints": [
+        "Adjacent slides only",
+        "Same OOXML type on both ends of a pair",
+        "Morphing shapes carry no path/exit object animation",
+        "PowerPoint 2019 or Microsoft 365; p14:dur=1500 like the sample"
+      ],
+      "avoid": ["path_* + exit_* relay faking rotation", "changing names of background photos you want to morph"],
+      "observed_in": "小平小道 微团课 slides 9-14: 12 morph transitions total; slides 10-13 spd=slow p14:dur=1500 byObject; !!dot1 y 3.59->1.71->-0.59->-0.98->-1.27; !!text1 y 2.96->-2.19->-2.68->-3.37->-3.91 h 6.50->11.89->12.67; zero path/exit rows"
+    },
+    {
+      "id": "single_slide_state_cycle",
+      "use_for": "Only when the target player has no Morph: one-slide pecking reveal with path in, emphasis, previous exit",
       "pattern": ["path_in", "emphasis_visible", "exit_previous"],
       "rows_concept": [
-        {"effect": "path_right", "effect_options": {"relative": true}, "duration": 0.65, "decelerate": 0.4},
+        {"effect": "entrance_fly", "effect_options": {"direction": "right"}, "duration": 0.65, "decelerate": 0.4},
         {"effect": "emphasis_grow_shrink", "effect_options": {"size": 108}, "delay_ms": 500, "duration": 0.45},
         {"target": "previous_item", "effect": "exit_fade", "delay_ms": 300, "duration": 0.4}
       ],
-      "prefer_morph_when": "Exact circle/registration/continuous shared objects are required",
+      "prefer_morph_when": "Always try morph_carousel first; exact circle/registration is native there",
       "observed_in": "SS32: 60 path/emphasis/exit effects across two timing slides"
     },
     {

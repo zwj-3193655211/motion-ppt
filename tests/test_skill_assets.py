@@ -132,8 +132,20 @@ def check_registries(problems: list[str]) -> None:
         problems.append(f"animation presets mismatch: total={len(anim.NATIVE_ANIMATIONS)} counts={counts}")
     if len(trans.NATIVE_TRANSITION_KEYS) != 48 or "morph" not in trans.NATIVE_TRANSITION_KEYS:
         problems.append(f"transition registry mismatch: {len(trans.NATIVE_TRANSITION_KEYS)} entries")
-    if len(original.THEMES) != 5 or len(original.LAYOUTS) != 12:
+    if len(original.THEMES) != 6 or len(original.LAYOUTS) != 16:
         problems.append(f"original design mismatch: themes={len(original.THEMES)} layouts={len(original.LAYOUTS)}")
+    missing_image_layouts = original.IMAGE_LAYOUTS - set(original.LAYOUTS)
+    if missing_image_layouts:
+        problems.append(f"image layouts missing from LAYOUTS: {sorted(missing_image_layouts)}")
+    # The theme is a user decision: there is no silent default any more.
+    try:
+        original.original_deck_scaffold()
+    except original.OriginalDeckError:
+        pass
+    else:
+        problems.append("original scaffold still accepts a missing theme")
+    if original.original_deck_scaffold("tech")["theme"] != "tech":
+        problems.append("original scaffold ignored the explicit theme")
 
 
 def check_example_spec(problems: list[str]) -> None:

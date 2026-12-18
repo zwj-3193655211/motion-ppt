@@ -3741,9 +3741,10 @@ def describe_animation_effect(effect: object) -> dict[str, Any]:
             spec['values'] = list(raw_spec['values'])
         if name == 'direction':
             spec['note'] = (
-                'the direction the motion travels; PowerPoint names the origin '
-                'edge, so right = "From Left", left = "From Right", down = '
-                '"From Top", up = "From Bottom"'
+                'the ORIGIN edge, not the travel direction: left = "From Left" '
+                '(enters from / grows from the left edge), right = "From Right", '
+                'up = "From Top", down = "From Bottom"; measured on a PowerPoint '
+                'video export (fly/wipe presetSubtype 8/2/1/4)'
             )
         option_contract[name] = spec
     return {

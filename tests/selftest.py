@@ -456,8 +456,8 @@ def main() -> int:
         },
         "validation_scope": (
             "OOXML structure, semantic read-back, ZIP/XML integrity, and package "
-            "part preservation. Microsoft PowerPoint slideshow playback is not "
-            "available in this environment and was not visually asserted."
+            "part preservation. Microsoft PowerPoint slideshow playback remains "
+            "a separate visual acceptance step."
         ),
     }
     summary_path = OUT / "selftest_summary.json"
