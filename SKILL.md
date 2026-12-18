@@ -11,6 +11,16 @@ description: 制作、编辑和动效化 PowerPoint/PPTX，覆盖模板库、无
 
 **确定内容结构 → 选模板 / 原创设计 → 生成静态成稿 → 检查文字与版式 →（仅当用户要动画/动效时）编排动画 → 写入 timing/转场 → 语义回读 → PowerPoint 放映验收**
 
+## 0. 先沟通，再定内容与叙事
+
+**先问清楚再动手**：满意的 PPT 来自对用户需求与意图的充分了解，不是最快出文件。动手前用一组 3–5 个带选项的问题确认：**听众、目标（听完做什么决定）、场合与时长、交付形态（只要静态稿还是带动画）、页数体量、已有素材、视觉方向、播放环境与截止时间**。能从用户消息、上下文、附件里读到的不要重复问；用户说“你决定”时按默认做，但在交付说明里写清你选了什么、为什么。
+
+确认后在回复里先复述一张**需求确认卡**（主题目标 / 交付 / 素材 / 视觉方向 / 播放环境 / 暂按默认项），再开工。四个确认门：**需求 → 内容大纲（每页一句结论标题）→ 视觉方向（`original preview` 六主题样张，或模板 3 候选 + 预览 + 换一批）→ 动效（仅当用户要动画）**；未确认不推进。遇到主题/模板未选、要不要动画没讲清、缺关键数据、要生图付费、要覆盖已有文件、模板不匹配需换路线等情况，**必须停下来问**，不要自行决定。完整清单、确认卡格式、硬门与常见场景话术见 [`references/user-communication.md`](references/user-communication.md)。
+
+模板和版式是“怎么排”，不是“讲什么”。对齐需求后选一种叙事骨架——**结论先行**（汇报/决策）、**故事线**（发布/愿景）、**教学**（培训/教程）、**展示**（作品/能力）、**简报**（进展/同步）——把每章压成一句结论式标题，一句观点一页，再按“内容形状”选版式（并列用 `cards`/`bullets`，对比用 `comparison`，数字用 `metrics`，流程用 `timeline`，一句话用 `statement`）。完整方法、页数节奏、版式映射、讲稿 `notes` 与拍点的配合、字号与图表选型、交付前质检清单见 [`references/content-and-narrative.md`](references/content-and-narrative.md)。
+
+原创路线写完 `deck.json` 后必须跑 `original lint`（见 3.1）：它不替代结构校验，而是在构建前抓出占位词、标签式标题、过长标题、重复标题、过密文案与缺失素材。
+
 ## 1. 先选路线
 
 | 用户情况 | 路线 |
@@ -49,7 +59,7 @@ $cli = "$skill\scripts\motion_ppt.py"
 
 - 仓库不内置模板包；先 `templates list` 看当前可用库，为空时用 `--library` 指向本地模板库（如 GordenPPTSkill 的 `templates/`），或改用用户 `.pptx` / `original`；
 - 模板包至少含 `template.pptx`；带 `detail.json`、`intro.md`、`preview.png` 时信息更完整（`templates extract` 可从任意 pptx 生成）；
-- 展示给用户时可参考 `preview.png`；
+- **让用户挑模板，而不是替他定**：从 `templates list` 按题材和风格筛出 **3 个候选**，每个给“模板名 + 风格/适用场景 + 预览图或 `preview.png` 路径”，并告诉用户可以**换一批**；没有 `preview.png` 时先 `templates show` 或用 `render_pptx_preview.ps1` 渲染首页。用户选定后才 `edits scaffold`，用户说“你决定”时在交付说明里写明理由；
 - 读 `page_roles`、`use_for`、`skip_pages`、`cautions` 和 `detail.json` 槽信息；
 - 模板有封面/目录/章节/结束角色才用对应页，不拿内容页硬凑角色；
 - 改了目录章节名，要同步改对应分页与页面面包屑；同级标题保持字号一致。
@@ -141,9 +151,13 @@ $cli = "$skill\scripts\motion_ppt.py"
 powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_preview.ps1" `
   -Pptx "out\theme-preview.pptx" -OutDir "out\theme-preview" -Pdf "out\theme-preview.pdf"
 & $py -X utf8 $cli original scaffold "out\deck.json" --theme editorial
+# 按内容替换占位文字并删除 _todo，然后构建前先做内容预检
+& $py -X utf8 $cli original lint "out\deck.json"
 ```
 
 `original preview` 会写出一份 18 页样张（6 套主题 × 封面/卡片/时间轴），不会改动任何已有文件。**在用户选定之前不要开始正式成稿**；用户明确说“你决定”时，把决定写进交付说明里。
+
+`original lint "out\deck.json"` 检查内容与叙事层面的问题（有 `warn` 返回码为 1，`info` 不阻断）：`todo-marker`、`placeholder-text`、`generic-title`（标签式标题）、`title-too-long`、`duplicate-title`、`dense-text`、`missing-asset`，以及 `layout-monotony` / `notes-beats`（info）。它不检查几何与主题，只帮你在 `build` 前把空话、占位词、过长标题和过密文案改掉；规则与阈值见 [`references/content-and-narrative.md`](references/content-and-narrative.md) 第 3、7 节。
 
 也可以跳过脚手架，直接按内容写 `deck.json`（配图版式通过顶层 `assets` 清单引用素材）：
 
@@ -307,6 +321,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_
 
 **手写时按拍写，不要按对象写**：一页 2–5 拍，一拍 = 一个意思单元；同拍内部用 `with-previous` + 递增 `delay_ms`（部件之间 ≤120ms 微差）；需要讲解停顿时把一拍写成一次点击——一行 `on-click`（`delay_ms: 0`）后面跟同拍的 `with-previous` 兄弟行，`on-click` 会开启新的点击组、组内时间从 0 重新计算（见 `scripts/pptx_animations.py` 的 `_build_mixed_main_steps` / `_main_target_offsets`）。同一拍里的部件不要写 `after-previous`，那会把一个意思单元拆成两段。完整写法、决策表与反模式见 [`references/semantic-motion.md`](references/semantic-motion.md)。
 
+**用既有 PPT 做动效时，以下三类结构禁止用几何聚类（按 y 分组 / 面积判定）自动推断，必须逐项显式分组**：
+
+1. **同排不同组**：宫格卡片里的序号 `01–06` 处在同一水平线上但它们属于不同卡片，按 y 分组会让六个序号先一起出现、卡片还没到；
+2. **行距极小的连排文本**：诗词、歌词、要点行距常只有 0.1in，小于分组容差，会被并成一拍整块蹦出；
+3. **整块卡片**：底板 + 序号 + 标题 + 说明必须作为一个整体同拍，不能把底板判成底图、也不能把说明拆到下一拍。
+
+判定办法很简单：先把 `scaffold` 的对象列表按「阅读顺序」抄成一张**拍 → 对象**草表，人工过一遍再写 `effects`；靠几何阈值猜分组，改一版就会发现一批页面「不如上一版」。
+
 ### 4.3 写入并验证
 
 ```powershell
@@ -347,10 +369,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_
 ```powershell
 & $py -X utf8 $cli inspect "existing.pptx"
 & $py -X utf8 $cli scaffold "existing.pptx" "motion.json" --slides 2,4-6
-# 编辑 motion.json
+# 逐页抄「拍 → 对象」草表并人工确认分组，再编辑 motion.json
 & $py -X utf8 $cli apply "existing.pptx" "motion.json" "existing-motion.pptx"
 & $py -X utf8 $cli validate "existing-motion.pptx"
 ```
+
+标准动作是 **inspect → scaffold → 打印「拍 → 对象」草表 → 显式分组 → apply → validate → 放映**。既有 PPT 的形状名多半是 `文本框 311` 这种自动命名，拿不到语义，所以分组靠人看草表，不靠几何阈值；宫格、诗词、整卡三类必须逐页确认。
 
 只改转场或 Morph、保留原对象动画时，spec 写成：
 
@@ -391,7 +415,7 @@ doctor [--library DIR] [--json]
 templates list|show|extract
 edits scaffold
 build
-original list|preview|scaffold|build
+original list|preview|scaffold|lint|build
 auto-plan
 inspect|scaffold|apply|validate
 effects|transitions
@@ -403,6 +427,10 @@ effects|transitions
 
 ## 7. 必读参考
 
+- 需求沟通与确认：提问原则、需求确认清单与确认卡、三阶段确认门、必须停下来问的硬门、场景话术、交付回访：
+  [`references/user-communication.md`](references/user-communication.md)
+- 内容与叙事：沟通契约、五种叙事骨架、素材→大纲、页数节奏与版式映射、讲稿与拍点、设计黄金法则、交付前质检：
+  [`references/content-and-narrative.md`](references/content-and-narrative.md)
 - 模板选择、换字、容量与用户自带模板：
   [`references/templates-and-composition.md`](references/templates-and-composition.md)
 - 无模板原创主题、16 版式与 `deck.json`：
@@ -428,11 +456,15 @@ effects|transitions
 
 - **效果库**：203 个对象预设（53 入口 / 33 强调 / 64 路径 / 53 退出）+ 48 个转场（含 Morph）；
 - **环境自检**：`doctor` 一次性检查 Python、lxml、python-pptx、203 预设、48 转场、模板库（可缺失，标 WARN/PASS 说明）与示例 spec，退出码 0 才代表环境就绪；
+- **先沟通再动手**：动手前先确认听众、目标、场合与时长、交付形态（是否要动画）、素材、视觉方向与播放环境，并复述「需求确认卡」；主题/模板未选、是否要动画未讲清、缺关键数据、生图付费、覆盖文件时必须停下来问，不要替用户决定；详见 [`references/user-communication.md`](references/user-communication.md)；
 - **主题必须问**：原创路线没有默认主题。先 `original preview` 出六套样张并让用户选，再写 `deck.json`；`original scaffold` 缺 `--theme` 会直接失败，`original build` 遇到无主题 spec 也会报错。全稿混排时每页都要写 `theme`；
 - **配图先于排版**：能配图的页面先走一遍素材管线（用户素材 → 生图模型 → 网络检索 → 代码绘制 → 其它 skill / MCP），每张图登记 `path` / `caption` / `credit`；生图前先确认模型与单价，不要默默花钱；
 - **静态交付边界**：用户只要静态成稿时，不自动追加动画；
 - **跑位安全**：`path_up/down/left/right` 等运动路径会把对象留在偏移后的终点，不适合当“上浮落位”；落位用 `entrance_rise_up` / `entrance_fly` / `entrance_zoom` 等真正入场效果，跨页连续变化用 Morph；
 - **强调不叠行**：不要给已有入场的对象随手追加第二行 `emphasis_grow_shrink`（动画窗格会出现同名重复行，看起来像退出）；只在需要呼吸/聚焦节奏且不抢拍时才加；
+- **配套组件随文本**：给一段文本加入场动画前，先看它**周围的配套组件**——卡片底板、圆角色块、序号圆牌、图标、引号、装饰线框。这些组件若不跟着一起动，就会出现「其他组件固定在那儿等文本」的观感：框先出来、字几秒后才落进去。凡承载该文本的配套组件，必须与它用同一个 `delay_ms` 同拍入场；只有整屏底图、页脚、页码、纯分隔线才算真装饰。**不要按「有没有文字 / 尺寸大小」过滤对象**：0.08in 的小圆点、0.14in 宽的数字序号都是条目的一部分，被过滤掉就会变成「序号先上屏、文字后到」。`auto-plan` 只编排内容对象，用既有 PPT 做动效时**必须先按配套组件归并一次**：把每段文本与它周围该一起动的组件配成一组，再写 `effects`；
+- **底图判定收紧**：只有**整页出血**（≥75% 面积或四边贴满、无留白）才算「随页面出现」的底图。卡片底板、说明条底板、色块面板哪怕占 15%–30% 面积，也是**配套组件**，必须跟着它上面的文字同拍；把卡片底板当底图会让整页出现「框先亮、字后到」；
+- **并列一致性**：同一组并列条目（目录项、卡片、时间线节点）要么全部有动画、要么全部没有，效果/时长/间隔统一；条目前的序号属于该条目，不能单独固定或单独入场；
 - **整页替换语义**：`effects` 数组重写整页对象 timing，不隐式追加；
 - **媒体保护**：检测到 audio/video/cmd timing 时拒绝覆盖；
 - **源文件保护**：`build` / `original` / `apply` 默认都不覆盖输入；
@@ -444,10 +476,11 @@ effects|transitions
 
 交付前最少自检：
 
-1. `build --strict` 或 `original build` 成功，报告无 `_todo`、无未填槽；
-2. 若加动画：`apply` 报告的 `effects_written` 与 spec 相符，`validate` 输出 `OK`；
-3. 用 `inspect final.pptx --slides ...` 抽查关键页的动画行与触发器；
-4. 在目标 PowerPoint/WPS 中打开并放映验收（结构校验 ≠ 视觉验收）。
+1. 原创路线先跑 `original lint "out\deck.json"` 无 `warn`；`build --strict` 或 `original build` 成功，报告无 `_todo`、无未填槽；
+2. **写入动画前**逐页打印「拍 → 对象」表（用 `inspect`/`scaffold` 的对象名即可），确认每拍的成员是同一个意思单元、并列条目无一漏项；宫格、诗词、整卡这三类结构必须逐页人工确认，不能只看汇总行数；
+3. 若加动画：`apply` 报告的 `effects_written` 与 spec 相符，`validate` 输出 `OK`；
+4. 用 `inspect final.pptx --slides ...` 抽查关键页的动画行与触发器，确认**每段文本与它周围的配套组件（底板/序号/图标）是同一个 `delay_ms`**、并列条目没有漏项；
+5. 在目标 PowerPoint/WPS 中打开并放映验收（结构校验 ≠ 视觉验收）。
 
 ## 9. 快速故障表
 
