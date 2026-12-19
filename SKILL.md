@@ -1,6 +1,6 @@
 ---
 name: motion-ppt
-description: 制作、编辑和动效化 PowerPoint/PPTX，覆盖模板库、无模板原创设计、用户自带模板三种路线。能用 `--library` 指定的外部模板库或用户自带 `.pptx` 选页、换字、更新原生图表并保持版式（仓库不内置第三方模板素材）；没有合适模板时，先用 `original preview` 出 6 套主题预览并让用户选定主题（不再默认米白），再用 16 种原创版式（含 4 种配图版式）生成专业静态稿，配图可来自生图模型、网络检索、用户素材、代码绘制或其它 skill / MCP；随后可自动生成或手工编写原生对象动画、语义化时间轴、错峰、运动路径、循环、点击触发器与 Morph 平滑切换。Use when the user wants to create, generate, edit, restyle, or animate a PPT / PowerPoint / .pptx, with a template library, a user-provided template, or no template at all.
+description: 制作、修改或动效化 PowerPoint 演示文稿（PPT / PPTX）。支持原创排版、按外部模板或用户原稿改字和图表、给已有文件添加可编辑的原生动画。需要按讲稿分拍、点击揭晓、Morph 平滑切换、排练或检查放映节奏时使用。
 ---
 
 # motion-ppt
@@ -249,7 +249,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_
 
 ## 4. 给静态成稿加动画
 
-无论来自模板还是原创模式，都先得到 `out\base.pptx`。**只有用户明确要动画/动效/演示效果时才继续动起来**；只要静态稿就交付 `base.pptx`。
+### 4.0 先决定观众每一刻看什么
+
+编排前先读 [从讲稿到放映的动效设计](references/motion-direction.md)。为关键页写一句分镜，交代首屏保留什么、讲到哪个词触发、视线移向哪里、末帧留下什么。静态图文先排好，再拆出有讲述意义的对象。需要灵感时可直接放映根目录 `skill intro.pptx` 第 7–13 页。第 14–17 页是新稿、模板、局部动效和仅改转场的请求示例。
+
+- **先找静止的参照。** 比较时保留坐标轴、单位和基准。讲解局部时保留全貌。标题已交代判断时直接显示，只有需要推导或猜测的答案才留到最后。
+- **动作服从内容。** 表示顺序时让线抵达节点再出现说明。表示同一物体的状态变化时优先在相邻页配对。一个时刻只让一处需要阅读的新信息抢占视线。
+- **按演讲者的停顿切分。** 自动节奏留给连续演示，现场问答留给单击。给翻页笔使用者保留普通单击路线。若观众对大幅移动敏感，改用静态对照、简短淡入和手动翻页。
+- **检查中间状态。** 看首屏、动作中途、末帧和回退后的画面。若只看静态预览，容易漏掉空屏、路径穿字、遮挡触发器或 Morph 后闪回。
+
+无论来自模板还是原创模式，都先得到 `out\base.pptx`。**用户要求动效或任务本身要展示动效时才继续**；只要静态稿就交付 `base.pptx`。
 
 ### 4.1 自动生成可编辑的动画计划
 
@@ -291,7 +300,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_
 
 **方向是来源边，不是运动方向**：`left` = 从左边缘外进来 / 从左边开始生长，`right` = 从右，`up` = 从上，`down` = 从下（PowerPoint 界面里的 “From Left / From Right / From Top / From Bottom” 同义）。想“从左向右生长”的轴线和规则线写 `direction: left`；居中的图片从下方升起写 `direction: down`。已用 PowerPoint COM 导出视频逐帧实测 8 个用例，映射表见 [`references/semantic-motion.md`](references/semantic-motion.md) 第 6 节。
 
-**选效果之前先读 [`references/semantic-motion.md`](references/semantic-motion.md)**：那里有“意图 → 效果”决策表（并列 / 先后 / 对比 / 强调 / 因果 / 指标 / 氛围 / 收束）、拍点规则、一次点击写成一拍的 JSON 写法、方向实测表和 10 条反模式。核心是**语义决定效果**：并列必须同效果、同时长、等间隔；对比必须左右从各自边缘展开；结论永远单独最后一拍；装饰不动。整页同一个淡入加错峰不算动画，动画行数多也不代表动效好。
+**选效果之前先读 [`references/semantic-motion.md`](references/semantic-motion.md)**：那里有“意图 → 效果”决策表（并列 / 先后 / 对比 / 强调 / 因果 / 指标 / 氛围 / 收束）、拍点规则、一次点击写成一拍的 JSON 写法、方向实测表和常见反模式。核心是**语义决定效果**：并列必须同效果、同时长、等间隔；对照阅读可同时呈现两边，分别讲解时才分侧展开。新增结论在证据之后揭示。纯装饰保持静止。
 
 **必须审阅生成的 `motion.json`**：删掉不重要的对象、调整主视觉、把需要讲解停顿的地方改成点击触发。它不是不可修改的成品。详见 [`references/auto-motion-profiles.md`](references/auto-motion-profiles.md)。
 
@@ -329,11 +338,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_
 
 判定办法很简单：先把 `scaffold` 的对象列表按「阅读顺序」抄成一张**拍 → 对象**草表，人工过一遍再写 `effects`；靠几何阈值猜分组，改一版就会发现一批页面「不如上一版」。
 
-### 4.3 写入并验证
+### 4.3 排练、写入并验证
+
+先用 `rehearse` 生成按触发事件分组的排练表。给出计划时，它在临时副本上写入并回读，不改原稿。省略计划时直接读取成稿。组内起止时刻按毫秒显示，已计入反转及重复播放，转场、现场等待和媒体时长另计。若排练表提示有自动换页，检查是否会打断互动。需要保留转场并取消旧计时时，在该页加入 `"transition": {"effect":"preserve","advance_mode":"click"}`。
 
 ```powershell
+& $py -X utf8 $cli lint "out\base.pptx" "out\motion.json"
+& $py -X utf8 $cli rehearse "out\base.pptx" "out\motion.json"
 & $py -X utf8 $cli apply "out\base.pptx" "out\motion.json" `
   "out\final.pptx" --report "out\motion-report.json"
+& $py -X utf8 $cli rehearse "out\final.pptx" --slides 1 --json
 & $py -X utf8 $cli validate "out\final.pptx"
 & $py -X utf8 $cli validate "out\final.pptx" --require-animation
 ```
@@ -355,7 +369,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_
 | `path-as-entrance` | 出现 `path_*` 行 |
 | `emphasis-on-entrance` / `emphasis-overuse` | 同一对象既入场又叠强调；一页超过 2 行强调 |
 | `peer-effect-mismatch` / `peer-duration-mismatch` | 同级对象（`Card N` / `Point N` / `Media N` 等）效果或时长不一致 |
-| `peer-simultaneous` / `peer-gap-mismatch` | 同级对象几乎同时出现，或间隔不等 |
+| `peer-simultaneous` / `peer-gap-mismatch` / `peer-order` | 同一计时起点下，同级对象几乎同时出现、间隔不均或顺序与编号相反。独立点击之间不推算时差 |
 | `beat-count` | 内容拍超过 5 拍（页眉拍不计） |
 | `mixed-effects` | 通用规则对象混用超过 2 种入场效果（语义版式对象各有用法，不计入） |
 | `direction-mismatch` | 竖向对象用 `left`/`right` 擦除、横向对象用 `up`/`down`；或对象从对侧飞入横穿整页 |
@@ -370,6 +384,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_
 & $py -X utf8 $cli inspect "existing.pptx"
 & $py -X utf8 $cli scaffold "existing.pptx" "motion.json" --slides 2,4-6
 # 逐页抄「拍 → 对象」草表并人工确认分组，再编辑 motion.json
+& $py -X utf8 $cli rehearse "existing.pptx" "motion.json" --slides 2,4-6
 & $py -X utf8 $cli apply "existing.pptx" "motion.json" "existing-motion.pptx"
 & $py -X utf8 $cli validate "existing-motion.pptx"
 ```
@@ -417,7 +432,7 @@ edits scaffold
 build
 original list|preview|scaffold|lint|build
 auto-plan
-inspect|scaffold|apply|validate
+inspect|scaffold|lint|rehearse|apply|validate
 effects|transitions
 ```
 
@@ -425,7 +440,7 @@ effects|transitions
 
 依赖：Python 3.10+、`lxml`、`python-pptx>=1.0`（`templates` / `edits` / `build` / `original` 命令需要 python-pptx；纯动画读取/写入只用 lxml）。
 
-## 7. 必读参考
+## 7. 按任务查阅参考
 
 - 需求沟通与确认：提问原则、需求确认清单与确认卡、三阶段确认门、必须停下来问的硬门、场景话术、交付回访：
   [`references/user-communication.md`](references/user-communication.md)
@@ -462,7 +477,7 @@ effects|transitions
 - **静态交付边界**：用户只要静态成稿时，不自动追加动画；
 - **跑位安全**：`path_up/down/left/right` 等运动路径会把对象留在偏移后的终点，不适合当“上浮落位”；落位用 `entrance_rise_up` / `entrance_fly` / `entrance_zoom` 等真正入场效果，跨页连续变化用 Morph；
 - **强调不叠行**：不要给已有入场的对象随手追加第二行 `emphasis_grow_shrink`（动画窗格会出现同名重复行，看起来像退出）；只在需要呼吸/聚焦节奏且不抢拍时才加；
-- **配套组件随文本**：给一段文本加入场动画前，先看它**周围的配套组件**——卡片底板、圆角色块、序号圆牌、图标、引号、装饰线框。这些组件若不跟着一起动，就会出现「其他组件固定在那儿等文本」的观感：框先出来、字几秒后才落进去。凡承载该文本的配套组件，必须与它用同一个 `delay_ms` 同拍入场；只有整屏底图、页脚、页码、纯分隔线才算真装饰。**不要按「有没有文字 / 尺寸大小」过滤对象**：0.08in 的小圆点、0.14in 宽的数字序号都是条目的一部分，被过滤掉就会变成「序号先上屏、文字后到」。`auto-plan` 只编排内容对象，用既有 PPT 做动效时**必须先按配套组件归并一次**：把每段文本与它周围该一起动的组件配成一组，再写 `effects`；
+- **配套组件随文本**：给一段文本加入场动画前，先看它**周围的配套组件**——卡片底板、圆角色块、序号圆牌、图标、引号、装饰线框。这些组件若不跟着一起动，就会出现「其他组件固定在那儿等文本」的观感：框先出来、字几秒后才落进去。凡承载该文本的配套组件，必须与它用同一个触发事件、相同的组内起点同拍入场；只有整屏底图、页脚、页码、纯分隔线才算真装饰。**不要按「有没有文字 / 尺寸大小」过滤对象**：0.08in 的小圆点、0.14in 宽的数字序号都是条目的一部分，被过滤掉就会变成「序号先上屏、文字后到」。`auto-plan` 只编排内容对象，用既有 PPT 做动效时**必须先按配套组件归并一次**：把每段文本与它周围该一起动的组件配成一组，再写 `effects`；
 - **底图判定收紧**：只有**整页出血**（≥75% 面积或四边贴满、无留白）才算「随页面出现」的底图。卡片底板、说明条底板、色块面板哪怕占 15%–30% 面积，也是**配套组件**，必须跟着它上面的文字同拍；把卡片底板当底图会让整页出现「框先亮、字后到」；
 - **并列一致性**：同一组并列条目（目录项、卡片、时间线节点）要么全部有动画、要么全部没有，效果/时长/间隔统一；条目前的序号属于该条目，不能单独固定或单独入场；
 - **整页替换语义**：`effects` 数组重写整页对象 timing，不隐式追加；
@@ -477,9 +492,9 @@ effects|transitions
 交付前最少自检：
 
 1. 原创路线先跑 `original lint "out\deck.json"` 无 `warn`；`build --strict` 或 `original build` 成功，报告无 `_todo`、无未填槽；
-2. **写入动画前**逐页打印「拍 → 对象」表（用 `inspect`/`scaffold` 的对象名即可），确认每拍的成员是同一个意思单元、并列条目无一漏项；宫格、诗词、整卡这三类结构必须逐页人工确认，不能只看汇总行数；
+2. **写入动画前**用 `rehearse` 逐页核对触发事件、起止时刻和对象分组，确认每拍的成员是同一个意思单元、并列条目无一漏项；宫格、诗词、整卡这三类结构必须逐页人工确认，不能只看汇总行数；
 3. 若加动画：`apply` 报告的 `effects_written` 与 spec 相符，`validate` 输出 `OK`；
-4. 用 `inspect final.pptx --slides ...` 抽查关键页的动画行与触发器，确认**每段文本与它周围的配套组件（底板/序号/图标）是同一个 `delay_ms`**、并列条目没有漏项；
+4. 用 `inspect final.pptx --slides ...` 抽查关键页的动画行与触发器，确认**每段文本与它周围的配套组件（底板/序号/图标）是同一个触发事件且起点相同**、并列条目没有漏项；
 5. 在目标 PowerPoint/WPS 中打开并放映验收（结构校验 ≠ 视觉验收）。
 
 ## 9. 快速故障表
@@ -495,7 +510,7 @@ effects|transitions
 | `templates list` 为空 | 仓库不内置模板；加 `--library "<GordenPPTSkill 目录>\templates"` 或设 `MOTION_PPT_TEMPLATE_LIBRARIES`，再或走 `original` / 用户模板 |
 | 自动动画选中了装饰/页脚 | 检查形状名；`Chrome*`/`Decoration*` 会自动跳过，否则从 spec 删除对应行 |
 | 同名形状 | 用 `inspect` 查 `shape_id` |
-| 画面中途跳位 | 同目标的 fade 与 path 使用相同 `delay_ms` |
+| 画面中途跳位 | 查路径终点及重复入口。需要停在原位时去掉路径，改用入场效果 |
 | 点击按钮却翻页 | 检查 `trigger_shape` 与目标不同，且该行 `trigger=on-click` |
 | Morph 只淡化 | 查两端 OOXML 类型、`!!key` 唯一性、PowerPoint 版本 |
 | 有媒体 timing 被拒 | 保留该页原 timing，不写 `effects`，或另行处理媒体 |

@@ -47,7 +47,7 @@ $cli = "<本 SKILL.md 所在目录>\scripts\motion_ppt.py"
 
 - 标题（阅读顺序第一个对象）`entrance_fade` 约 0.45s；
 - 文字/卡片/数据条目 `entrance_fade`，时长取 profile 的 `duration`；
-- 图片、图表、表格等可视对象（`pic` / `graphicFrame`）在 `business` / `teaching` / `commercial` 下用 `entrance_fly`：按对象在版式中的位置选方向（偏左→`right` 从左侧向右飞入，偏右→`left`，居中→`up` 从下方升起），减速 0.45–0.6；
+- 图片、图表、表格等可视对象（`pic` / `graphicFrame`）在 `business` / `teaching` / `commercial` 下用 `entrance_fly`：按对象在版式中的位置选方向（左侧用 `left`，右侧用 `right`，居中用 `down` 从下方升起），减速 0.45–0.6；
 - `showcase` / `commercial` 下最大的内容块作为主对象用 `entrance_zoom`（`direction: in`，0.75s，减速 0.5），其余可视对象在 `showcase` 也用 `entrance_zoom`（0.65s）；
 - 每行 `with-previous`，延迟 = 阅读序号 × `stagger_ms`；全页同一套直线式节拍，不出现“这页从左飞那页从下飞”的混搭。
 

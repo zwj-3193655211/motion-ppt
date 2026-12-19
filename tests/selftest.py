@@ -232,11 +232,53 @@ def main() -> int:
     build_sample_deck(source)
     write_spec(spec)
 
+    before_rehearsal = source.read_bytes()
+    preview = json.loads(run_cli("rehearse", source, spec, "--json").stdout)
+    assert source.read_bytes() == before_rehearsal
+    pages = preview["slides"]
+    assert pages[1]["events"][0]["end_ms"] == 2200  # two reversed cycles + delay
+    assert pages[2]["main_clicks"] == 0
+    auto, button = pages[2]["events"]
+    assert auto["kind"] == "entry" and button["kind"] == "shape"
+    assert [r["start_ms"] for r in button["rows"]] == [100, 250]
+    assert button["end_ms"] == 650
+    assert pages[2]["warnings"] and not pages[0]["warnings"]
+    assert "3000 ms" in run_cli("rehearse", source, spec, "--slides", "3").stdout
+    assert pages[3]["events"] == []
+
+    clicked = OUT / "clicked.json"
+    clicked.write_text(json.dumps({
+        "version": 1, "defaults": {"trigger": "on-click", "duration": 0.4},
+        "slides": [{"slide": 1, "effects": [
+            {"shape": "Title", "effect": "entrance_fade"},
+            {"shape": "Hero", "effect": "entrance_fade", "trigger": "with-previous", "delay_ms": 100},
+            {"shape": "Caption", "effect": "entrance_fade", "trigger": "after-previous", "delay_ms": 50},
+            {"shape": "Hero", "effect": "exit_fade"},
+        ]}],
+    }), encoding="utf-8")
+    cues = json.loads(run_cli("rehearse", source, clicked, "--slides", "1", "--json").stdout)
+    first, second = cues["slides"][0]["events"]
+    assert [r["start_ms"] for r in first["rows"]] == [0, 100, 550]
+    assert first["end_ms"] == 950 and second["end_ms"] == 400
+    assert second["index"] == 2
+
+    def peer_rules(starts):
+        rows = [
+            {"shape": f"Point {i}", "effect": "entrance_fade", "delay_ms": start}
+            for i, start in enumerate(starts, 1)
+        ]
+        return {item["rule"] for item in motion.lint_slide_rows({}, rows)}
+
+    assert "peer-gap-mismatch" in peer_rules([0, 500, 1600])
+    assert "peer-order" in peer_rules([0, 900, 500])
+    assert not peer_rules([0, 500, 1000])
+
     applied = run_cli(
         "apply", source, spec, output, "--report", report_path
     )
     report = json.loads(report_path.read_text(encoding="utf-8"))
     assert report["effects_written"] == 10, report
+    assert json.loads(run_cli("rehearse", output, "--json").stdout) == preview
     assert len(report["morph_pairs"]) == 1
     assert set(report["modified_slides"]) == {1, 2, 3}
     assert "4" not in [str(x) for x in report["modified_slides"]]

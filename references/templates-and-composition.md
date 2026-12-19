@@ -32,6 +32,7 @@ $lib = "<GordenPPTSkill 目录>\templates"     # 例：C:\Users\31936\.agents\sk
 
 选页原则：
 
+- **先让用户挑模板**：从 `templates list` 按题材和风格筛出 3 个候选，每个给出“模板名 + 风格/适用 + 预览图（`preview.png` 路径或渲染结果）”，并明确告诉用户可以“换一批”；没有 `preview.png` 时先 `templates show` 或用 `render_pptx_preview.ps1` 渲染首页。用户选定后才开始 `edits scaffold`；用户明确说“你决定”时，在交付说明里写明选择理由；
 - 先看 `page_roles` 与 `use_for`，按大纲选页；
 - 模板有封面/目录/章节页/结束页才使用对应角色，不拿内容页硬充封面；
 - 选 `skip_pages` 之外的页面；`editable: false` 的装饰序号通常不改；

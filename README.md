@@ -63,7 +63,8 @@ $lib = "<GordenPPTSkill 目录>\templates"               # 例：C:\Users\31936\
 ```powershell
 & $py -X utf8 $cli original list
 & $py -X utf8 $cli original scaffold "out\deck.json" --theme editorial
-# 按大纲替换 deck.json 内容，删除顶层 _todo
+# 按大纲替换 deck.json 内容，删除顶层 _todo，然后先做内容预检
+& $py -X utf8 $cli original lint "out\deck.json"
 & $py -X utf8 $cli original build "out\deck.json" "out\base.pptx"
 & $py -X utf8 $cli auto-plan "out\base.pptx" "out\motion.json" --profile showcase
 & $py -X utf8 $cli apply "out\base.pptx" "out\motion.json" "out\final.pptx"
@@ -76,12 +77,22 @@ $lib = "<GordenPPTSkill 目录>\templates"               # 例：C:\Users\31936\
 - 版式：`cover`、`agenda`、`section`、`bullets`、`cards`、`two-column`、`metrics`、`timeline`、`comparison`、`statement`、`quote`、`closing`，以及配图版式 `hero-image`、`image-split`、`gallery`、`theme-gallery`；
 - 配图：顶层 `assets` 清单（`path` / `caption` / `credit` / `fit`），来源与流程见 [`references/visual-assets.md`](references/visual-assets.md)；
 - 讲稿与容量：每页可选 `notes` 写进备注页；`original build` 估算文本容量与画布边界，报告里给 `fit_warnings`，`--fail-on-overflow` 直接拒绝出框的稿子；
+- 内容预检：`original lint "out\deck.json"` 在构建前检查占位词、标签式标题、过长/重复标题、过密文案与缺失素材（`warn` 返回码 1，`info` 不阻断），规则与叙事方法见 [`references/content-and-narrative.md`](references/content-and-narrative.md)；
 - 语义化动效（语义决定效果，见 [`references/semantic-motion.md`](references/semantic-motion.md)）：页眉永远第一拍；`timeline` 轴线从左向右生长、节点依次落位；`hero-image` 整幅淡入；`gallery` 逐张缩放；`image-split` 按所在半区飞入；`agenda` / `bullets` / `cards` / `metrics` 一拍一个条目、结论单独收尾；`two-column` / `comparison` 左右从各自边缘展开再出分隔线与 VS；`theme-gallery` 每套主题同拍入场（详见 [`references/auto-motion-profiles.md`](references/auto-motion-profiles.md)）；
 - 动效档位：`calm / business / teaching / showcase / commercial / cinematic`；前五档按对象类型选入场（文字淡入、图片/图表按所在侧飞入、主对象缩放），全部回到版式原位、不写保持位移的路径；`cinematic` 按横向 band 整组慢淡入；
 - 跨页轮播：相邻页复制 + 同名 `!!key` 对象 + Morph（byObject，1.2–1.5s）即可做时间轴轮播/转盘，无需逐项路径与退出（配方见 [`references/motion-cookbook.md`](references/motion-cookbook.md)）；
 - 可直接修改的示例 spec：[`templates/original-deck-example.json`](templates/original-deck-example.json)；
 - 已生成动画的示例：[`templates/demo-original-motion.pptx`](templates/demo-original-motion.pptx)；
-- 本技能的自我介绍稿（19 页，原创 azure 主题 + 原生动画）：`skill intro.pptx`（仓库根目录）。
+- 根目录的 `skill intro.pptx` 共 20 页。第 7–13 页演示三拍入场、计时与单击揭晓、跨页放大、点缩略图轮播 C 位、运动路径和排练表。第 14–17 页给出新稿、模板、局部动效与仅改转场的用法。参见 [动效设计与排练](references/motion-direction.md)。
+
+## 按讲稿排练
+
+```powershell
+& $py -X utf8 $cli rehearse "out\base.pptx" "out\motion.json"
+& $py -X utf8 $cli rehearse "$skill\skill intro.pptx" --slides 7-13
+```
+
+提供计划时在临时副本上试写，省略计划时直接读取成稿。排练表分开列出入页、普通单击和点选对象，显示相对起止毫秒。它能帮你找出同一组部件错开、长循环挡住后续步骤等问题。最终位置和实际手感仍需放映确认。
 
 ## 路线 2：已有 PPT 只加动画
 
@@ -97,13 +108,15 @@ $lib = "<GordenPPTSkill 目录>\templates"               # 例：C:\Users\31936\
 ## 能力
 
 - 模板成稿：外部模板库（`--library` / `MOTION_PPT_TEMPLATE_LIBRARIES`）与用户自带模板；选页、换字、容量提示、占位检查、原生图表数据替换；仓库不内置模板素材；
-- 原创成稿：6 主题（必须由用户确认）、16 版式（含 4 种配图版式）、语义化形状命名、页脚/装饰自动排除、素材清单与来源标注；
+- 原创成稿：6 主题（必须由用户确认）、16 版式（含 4 种配图版式）、语义化形状命名、页脚/装饰自动排除、素材清单与来源标注；`original lint` 做内容与叙事预检；
+- 内容与叙事：五种叙事骨架（结论先行/故事线/教学/展示/简报）、沟通契约、素材→大纲、页数节奏与版式映射、讲稿与拍点、设计黄金法则与交付前质检，见 [`references/content-and-narrative.md`](references/content-and-narrative.md)；
+- 需求沟通：先问清再做——提问原则（一次 3–5 题带选项）、需求确认清单与确认卡、三阶段确认门（需求→大纲→视觉方向→动效）、必须停下来问的硬门、场景话术与交付回访，见 [`references/user-communication.md`](references/user-communication.md)；
 - 动画编排：203 个原生对象预设（53 入口 / 33 强调 / 64 路径 / 53 退出）、48 个转场（含 Morph）；
 - 自动动画：`auto-plan` 支持 `calm / business / teaching / showcase / commercial / cinematic`，输出可编辑 JSON；文字淡入、图片/图表按侧飞入、主对象缩放（`showcase`/`commercial`），全部为回到版式原位的入场效果；`cinematic` 为电影感档位，按横向 band 整组慢淡入；`--transition morph` 可自动配对相邻页标题/眉题并生成 Morph 平滑转场；
 - 手工动画：错峰、after/with/click、点击某形状触发、循环、自动反转、缓动、bounce-end、Morph 配对；
 - 拍点与自检：`auto-plan --beats click` 把每一拍写成一次点击；`lint` 按语义规则检查计划（同级一致、拍数、方向、页眉/结论顺序、强调与路径误用、讲稿句数），`auto-plan` 摘要里自带同一套检查；
 - 安全：只改指定内容/页面、媒体 timing 保护、形状快照检查、语义回读、ZIP/XML 校验与原子写出；
-- 自检：`doctor` 检查 Python、lxml、python-pptx、203 预设、48 转场、模板库（可缺失）与示例 spec；`--version` 输出版本号（当前 1.6.0）。
+- 自检：`doctor` 检查 Python、lxml、python-pptx、203 预设、48 转场、模板库（可缺失）与示例 spec；`--version` 输出版本号（当前 1.8.0）。
 
 ## 验证
 
@@ -114,7 +127,7 @@ C:\Python313\python.exe -X utf8 tests\test_deck_workflow.py
 C:\Python313\python.exe -X utf8 tests\test_skill_assets.py
 ```
 
-第一套验证 203 预设、Morph/MCE、触发器、循环、未改页字节保持；本机存在 Gorden 模板库时还会验证其动画保真。第二套验证模板换字与版式保持（模板来自内置库或本机 Gorden 模板库，均缺失时自动跳过这几段）、自动动画、用户模板直用与打包、图表更新、原创 16 版式几何与动画链路、主题必填与每页主题混排、`original preview` 样张、语义化时间轴（轴线方向、节点顺序、步骤延迟）。第三套验证文档链接、文档中列出的子命令、模板包文件完整性（如有）、效果/转场注册表数字与 `doctor` 输出。
+第一套验证 203 预设、Morph/MCE、触发器、循环、未改页字节保持；本机存在 Gorden 模板库时还会验证其动画保真。第二套验证模板换字与版式保持（模板来自内置库或本机 Gorden 模板库，均缺失时自动跳过这几段）、自动动画、用户模板直用与打包、图表更新、原创 16 版式几何与动画链路、主题必填与每页主题混排、`original preview` 样张、语义化时间轴（轴线方向、节点顺序、步骤延迟）、内容预检 `original lint` 的好/坏样例。第三套验证文档链接、文档中列出的子命令、模板包文件完整性（如有）、效果/转场注册表数字与 `doctor` 输出。
 
 结构测试不能替代最终视觉放映。目标环境若有 PowerPoint COM，应导出 PDF/PNG 检查换行、字体、留白与版式；交付前再检查动画窗格和目标播放器节奏。
 
@@ -136,7 +149,9 @@ templates/original-deck-example.json   原创 deck.json 示例
 templates/motion-recipes.json          动画编排配方数据
 templates/demo-original-motion.pptx    原创模式 + 自动动画示例
 templates/demo-native-motion.pptx      动画结构示例
-skill intro.pptx                       motion-ppt 自我介绍稿（19 页示例）
+skill intro.pptx                       motion-ppt 自我介绍与原生动效演示
+references/user-communication.md
+references/content-and-narrative.md
 references/templates-and-composition.md
 references/original-design.md
 references/visual-assets.md
@@ -158,6 +173,7 @@ tests/test_skill_assets.py
 - motion-ppt 自己的编排、模板构建与原创设计代码为本项目代码；
 - `pptx_animations.py`、`pptx_transitions.py`、`pptx_sounds.py`、`pptx_animation_presets.json` 来自 MIT 许可的 `hugohe3/ppt-master` 7.2.0；
 - 模板写回与容量方法参考/改造自 MIT 许可的 `GordenPPTSkill` 源码；
+- 内容与叙事方法（Logic First 五种叙事与两阶段确认）参考 MIT 许可的 `hugohe3/ppt-master` 文档理念；设计黄金法则与沟通契约提炼自本机 MiniMax 技能「PPT 大王」的 prompt 规则；两者均为文档层改写，不涉及代码复制；
 - 仓库**不随附** Gorden 模板素材；本地加载的 `GordenPPTSkill/templates` 仍受其“仅供个人学习研究、禁止商业使用与二次分发”约束，请从上游仓库自行获取。
 
 详见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)、`LICENSE-ppt-master.txt`、`LICENSE-GordenPPTSkill.txt`。

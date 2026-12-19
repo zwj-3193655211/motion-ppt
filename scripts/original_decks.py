@@ -15,6 +15,7 @@ import math
 import os
 import re
 import time
+import unicodedata
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -2540,6 +2541,355 @@ def _slide_asset_refs(data: Mapping[str, Any]) -> list[Any]:
     if isinstance(images, list):
         refs.extend(images)
     return refs
+
+
+# ---------------------------------------------------------------------------
+# Content / narrative lint for deck.json (semantic rules, not geometry)
+# ---------------------------------------------------------------------------
+
+_GENERIC_TITLES = {
+    "背景介绍", "情况说明", "内容介绍", "项目介绍", "文档标题", "演示标题",
+    "主要内容", "汇报内容", "概述", "简介", "无标题", "Untitled", "Presentation",
+}
+_GENERIC_AGENDA_TITLES = {"目录", "议程", "CONTENTS", "AGENDA"}
+_PLACEHOLDER_PATTERNS = (
+    "在此填写", "占位", "待补充", "待填写", "请输入", "点击输入",
+    "TODO", "TBD", "Lorem ipsum",
+)
+_TITLE_LIMITS: dict[str, float] = {
+    "cover": 22.0,
+    "closing": 22.0,
+    "statement": 34.0,
+    "section": 16.0,
+}
+_DEFAULT_TITLE_LIMIT = 26.0
+_TEXT_ITEM_LIMIT = 42.0
+_METRIC_NOTE_LIMIT = 22.0
+_LONG_LINE_LIMIT = 48.0
+_NOTES_SENTENCE_LIMIT = 5
+_LAYOUT_RUN_LIMIT = 3
+
+
+def _display_width(text: str) -> float:
+    """Approximate visual width in em: CJK/fullwidth = 1, ASCII = 0.5."""
+    width = 0.0
+    for char in text:
+        if char.isspace():
+            width += 0.5
+        elif unicodedata.east_asian_width(char) in {"W", "F"}:
+            width += 1.0
+        else:
+            width += 0.5
+    return width
+
+
+def _notes_sentences(value: Any) -> list[str]:
+    if value is None:
+        return []
+    chunks = (
+        [str(item) for item in value]
+        if isinstance(value, (list, tuple))
+        else [str(value)]
+    )
+    sentences: list[str] = []
+    for chunk in chunks:
+        for part in re.split(r"[。！？!?；;\n]+", chunk):
+            part = part.strip()
+            if part:
+                sentences.append(part)
+    return sentences
+
+
+def _slide_text_fields(slide: Mapping[str, Any]) -> list[tuple[str, str]]:
+    """Yield (field label, text) for copy that ends up on the slide."""
+    fields: list[tuple[str, str]] = []
+
+    def add(name: str, value: Any) -> None:
+        if isinstance(value, str) and value.strip():
+            fields.append((name, value.strip()))
+
+    for key in (
+        "kicker", "title", "subtitle", "body", "quote", "attribution",
+        "meta", "takeaway",
+    ):
+        add(key, slide.get(key))
+    items = slide.get("items")
+    if isinstance(items, list):
+        for index, item in enumerate(items, start=1):
+            if isinstance(item, Mapping):
+                add(f"items[{index}].title", item.get("title"))
+                add(f"items[{index}].subtitle", item.get("subtitle"))
+                add(f"items[{index}].text", item.get("text"))
+            else:
+                add(f"items[{index}]", item)
+    for key, subkeys in (
+        ("cards", ("tag", "title", "text")),
+        ("steps", ("title", "text")),
+        ("metrics", ("value", "label", "note")),
+    ):
+        group = slide.get(key)
+        if isinstance(group, list):
+            for index, item in enumerate(group, start=1):
+                if isinstance(item, Mapping):
+                    for sub in subkeys:
+                        add(f"{key}[{index}].{sub}", item.get(sub))
+    for side, title_key, items_key in (
+        ("left", "left_title", "left_items"),
+        ("right", "right_title", "right_items"),
+    ):
+        block = slide.get(side)
+        if isinstance(block, Mapping):
+            add(f"{side}.heading", block.get("heading") or block.get("title"))
+            side_items = block.get("items") or block.get("bullets") or block.get("text")
+        elif isinstance(block, list):
+            side_items = block
+        else:
+            side_items = slide.get(items_key)
+            add(title_key, slide.get(title_key))
+        if isinstance(side_items, str):
+            add(f"{side}.items", side_items)
+        elif isinstance(side_items, list):
+            for index, item in enumerate(side_items, start=1):
+                add(f"{side}.items[{index}]", item)
+    accents = slide.get("accents")
+    if isinstance(accents, list):
+        for index, item in enumerate(accents, start=1):
+            if isinstance(item, Mapping):
+                add(f"accents[{index}].label", item.get("label"))
+                add(f"accents[{index}].text", item.get("text"))
+    notes = slide.get("notes")
+    if isinstance(notes, (list, tuple)):
+        for index, item in enumerate(notes, start=1):
+            add(f"notes[{index}]", item)
+    else:
+        add("notes", notes)
+    return fields
+
+
+def _dense_text_candidates(
+    slide: Mapping[str, Any],
+) -> list[tuple[str, str, float, str]]:
+    """Yield (field label, text, em limit, guidance) for density checks."""
+    layout = str(slide.get("layout") or "")
+    candidates: list[tuple[str, str, float, str]] = []
+
+    def add_text(name: str, value: Any, limit: float, guidance: str) -> None:
+        if isinstance(value, str) and value.strip():
+            candidates.append((name, value.strip(), limit, guidance))
+
+    if layout in {"bullets", "cards"}:
+        group_key = "items" if layout == "bullets" else "cards"
+        group = slide.get(group_key)
+        if isinstance(group, list):
+            for index, item in enumerate(group, start=1):
+                if isinstance(item, Mapping):
+                    add_text(
+                        f"{group_key}[{index}].text",
+                        item.get("text"),
+                        _TEXT_ITEM_LIMIT,
+                        "单条正文",
+                    )
+    if layout == "timeline":
+        steps = slide.get("steps")
+        if isinstance(steps, list):
+            for index, step in enumerate(steps, start=1):
+                if isinstance(step, Mapping):
+                    add_text(
+                        f"steps[{index}].text",
+                        step.get("text"),
+                        _TEXT_ITEM_LIMIT,
+                        "步骤说明",
+                    )
+    if layout in {"two-column", "comparison"}:
+        for side in ("left", "right"):
+            raw_side = slide.get(side)
+            if raw_side is None:
+                raw_side = slide.get(f"{side}_items")
+            _, items = _normalise_side(
+                raw_side, str(slide.get(f"{side}_title") or "")
+            )
+            for index, item in enumerate(items, start=1):
+                add_text(
+                    f"{side}.items[{index}]",
+                    item,
+                    _TEXT_ITEM_LIMIT,
+                    "栏内条目",
+                )
+    if layout == "metrics":
+        metrics = slide.get("metrics")
+        if isinstance(metrics, list):
+            for index, metric in enumerate(metrics, start=1):
+                if isinstance(metric, Mapping):
+                    add_text(
+                        f"metrics[{index}].note",
+                        metric.get("note"),
+                        _METRIC_NOTE_LIMIT,
+                        "指标注释",
+                    )
+    add_text("takeaway", slide.get("takeaway"), _LONG_LINE_LIMIT, "结论句")
+    add_text("body", slide.get("body"), _LONG_LINE_LIMIT, "正文")
+    return candidates
+
+
+def lint_original_deck(
+    spec: Mapping[str, Any], spec_path: Path | None = None
+) -> dict[str, Any]:
+    """Heuristic content and narrative checks for an original deck spec.
+
+    Structural problems (missing slides, unknown layout, missing theme) still
+    raise OriginalDeckError; editorial problems are returned as findings so an
+    agent can fix the copy before building. Any ``warn`` makes ``ok`` false.
+    """
+    if not isinstance(spec, Mapping):
+        raise OriginalDeckError("deck spec root must be an object")
+    _, slides = _validate_spec(spec, allow_placeholders=True)
+    base_dir = (
+        Path(spec_path).expanduser().resolve().parent
+        if spec_path is not None
+        else None
+    )
+    findings: list[dict[str, Any]] = []
+
+    def add(slide: int | None, severity: str, rule: str, detail: str) -> None:
+        findings.append(
+            {"slide": slide, "severity": severity, "rule": rule, "detail": detail}
+        )
+
+    for marker_path in _scan_todo(spec):
+        add(
+            None,
+            "warn",
+            "todo-marker",
+            f"spec 仍有占位标记 {marker_path}；替换内容后删除 _todo",
+        )
+
+    title_seen: dict[str, int] = {}
+    last_layout = ""
+    layout_run = 0
+    for index, slide in enumerate(slides, start=1):
+        layout = str(slide.get("layout") or "")
+        for name, text in _slide_text_fields(slide):
+            folded = text.casefold()
+            for pattern in _PLACEHOLDER_PATTERNS:
+                if pattern.casefold() in folded:
+                    add(
+                        index,
+                        "warn",
+                        "placeholder-text",
+                        f"{name} 疑似占位文案（命中 {pattern!r}）：{text[:24]!r}",
+                    )
+                    break
+
+        title = str(slide.get("title") or "").strip()
+        if title:
+            # `agenda` 的「目录 / AGENDA」是合法标签，不放宽 _GENERIC_TITLES 本身
+            if title in _GENERIC_TITLES and not (
+                layout == "agenda" and title.upper() in _GENERIC_AGENDA_TITLES
+            ):
+                add(
+                    index,
+                    "warn",
+                    "generic-title",
+                    f"标题 {title!r} 是标签式标题；改写成这一页的结论或问题",
+                )
+            limit = _TITLE_LIMITS.get(layout, _DEFAULT_TITLE_LIMIT)
+            width = _display_width(title)
+            if width > limit:
+                add(
+                    index,
+                    "warn",
+                    "title-too-long",
+                    f"标题约 {width:.1f}em，超过 {layout or '默认'} 版式上限 "
+                    f"{limit:g}em：{title[:26]!r}",
+                )
+            normalised = re.sub(r"[\s\W_]+", "", title, flags=re.UNICODE).casefold()
+            if normalised:
+                if normalised in title_seen and title_seen[normalised] != index:
+                    add(
+                        index,
+                        "warn",
+                        "duplicate-title",
+                        f"标题与第 {title_seen[normalised]} 页重复：{title!r}",
+                    )
+                else:
+                    title_seen[normalised] = index
+
+        for name, text, limit, guidance in _dense_text_candidates(slide):
+            width = _display_width(text)
+            if width > limit:
+                add(
+                    index,
+                    "warn",
+                    "dense-text",
+                    f"{name} 约 {width:.1f}em，超过{guidance}建议 {limit:g}em；"
+                    f"精简或拆页：{text[:24]!r}",
+                )
+
+        refs = _slide_asset_refs(slide)
+        if layout in IMAGE_LAYOUTS and not refs:
+            add(
+                index,
+                "warn",
+                "missing-asset",
+                f"{layout} 版式缺少 image/images 字段",
+            )
+        for ref in refs:
+            entry = _asset_entry(spec, ref)
+            raw_path = entry.get("path")
+            if not raw_path:
+                add(
+                    index,
+                    "warn",
+                    "missing-asset",
+                    f"图片引用 {ref!r} 没有 path，也没有在 assets 中注册",
+                )
+                continue
+            if base_dir is not None:
+                candidate = Path(str(raw_path)).expanduser()
+                if not candidate.is_absolute():
+                    candidate = base_dir / candidate
+                if not candidate.is_file():
+                    add(
+                        index,
+                        "warn",
+                        "missing-asset",
+                        f"图片文件不存在：{raw_path}",
+                    )
+
+        if layout == last_layout:
+            layout_run += 1
+        else:
+            last_layout = layout
+            layout_run = 1
+        if layout_run == _LAYOUT_RUN_LIMIT:
+            add(
+                index,
+                "info",
+                "layout-monotony",
+                f"连续 {_LAYOUT_RUN_LIMIT} 页使用 {layout} 版式；考虑换一种页面节奏",
+            )
+
+        notes = slide.get("notes")
+        sentences = _notes_sentences(notes)
+        if len(sentences) > _NOTES_SENTENCE_LIMIT:
+            add(
+                index,
+                "info",
+                "notes-beats",
+                f"讲稿有 {len(sentences)} 句，超过 {_NOTES_SENTENCE_LIMIT} 句；"
+                "--beats click 会把每句写成一拍，建议合并或拆页",
+            )
+
+    warn_count = sum(1 for item in findings if item["severity"] == "warn")
+    info_count = sum(1 for item in findings if item["severity"] == "info")
+    return {
+        "ok": warn_count == 0,
+        "spec": str(spec_path) if spec_path is not None else None,
+        "slides_checked": len(slides),
+        "warn_count": warn_count,
+        "info_count": info_count,
+        "findings": findings,
+    }
 
 
 def theme_preview_spec() -> dict[str, Any]:

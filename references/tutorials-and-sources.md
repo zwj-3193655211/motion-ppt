@@ -139,6 +139,13 @@
   - 将模式 C 扩展成 `original_decks.py`：6 主题（须由用户选定）、16 版式（含 4 种配图版式），生成可直接接原生动画的语义化形状；
   - 新增 `auto-plan`、动画写入/回读与 Gorden 动画保真测试。
 
+## 4.2 内容与设计方法来源（文档层，不涉及代码）
+
+- **ppt-master 7.3.x 的 Logic First 文档**：五种叙事模式（`pyramid` / `narrative` / `instructional` / `showcase` / `briefing`）、audience jobs（按听众确定每一页要完成的任务）、两阶段确认门（先确认内容与叙事，再进入版面与制作）。本技能吸收为 [`content-and-narrative.md`](content-and-narrative.md) 的叙事骨架与沟通契约；其 SVG → DrawingML、图标库、原生图表/公式/旁白等重资产不在本轮范围内，未引入。
+- **本机 MiniMax 技能「PPT 大王」**（`<activeDataDir>\skills\ppt`，`_meta.json` 中 name 为 `ppt-master`，与 GitHub 的 `hugohe3/ppt-master` 无关；纯 prompt，无脚本）：需求确认、资料→大纲拆分、设计黄金法则（对齐/亲密性/重复/对比、配色 60-30-10、字号梯度、图表选型、图片要求、场景适配）。本技能提炼为内容规范里的文案规则、视觉速查与 `original lint` 阈值。
+- **GordenPPTSkill 的模板选择与编辑铁律**：3 候选 + 预览 + 换一批的模板推荐方式、只换字不改版式、`max_chars` 软提示禁止省略号截断、同级标题同字号——落地在 [`templates-and-composition.md`](templates-and-composition.md) 与 `original lint` 的 `dense-text` / `title-too-long` 规则里。
+- **沟通习惯**：把上述需求确认（PPT 大王）、模板候选与预览、两阶段确认门（ppt-master）整合成 [`user-communication.md`](user-communication.md) 的需求确认卡、三阶段确认门与硬门规则，并写进 `SKILL.md` 第 0 节作为动手前的固定流程。
+
 ## 5. 从教程到实现的对照
 
 | 学到的规则 | 落到哪里 |

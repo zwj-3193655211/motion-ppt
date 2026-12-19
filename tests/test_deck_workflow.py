@@ -1191,6 +1191,78 @@ def main() -> int:
     ):
         assert expected_rule in bad_rules, (expected_rule, sorted(bad_rules))
 
+    # Content/narrative lint for original deck specs
+    lint_example_path = ROOT / "templates" / "original-deck-example.json"
+    lint_good = original.lint_original_deck(
+        json.loads(lint_example_path.read_text(encoding="utf-8")),
+        spec_path=lint_example_path,
+    )
+    assert lint_good["ok"], lint_good
+    lint_good_cli = run_cli("original", "lint", lint_example_path)
+    assert "OK:" in lint_good_cli.stdout
+
+    lint_bad_deck = {
+        "version": 1,
+        "theme": "editorial",
+        "slides": [
+            {
+                "layout": "cover",
+                "title": "在此填写演示主标题",
+                "subtitle": "用一句话说明主题",
+                "_todo": True,
+            },
+            {
+                "layout": "cards",
+                "title": "背景介绍",
+                "cards": [
+                    {"title": "A", "text": "这是一段明显过长的正文" * 6},
+                    {"title": "B", "text": "短"},
+                    {"title": "C", "text": "短"},
+                ],
+            },
+            {
+                "layout": "cards",
+                "title": "背景介绍",
+                "cards": [{"title": "A", "text": "短"}],
+            },
+            {
+                "layout": "cards",
+                "title": "这是一个非常非常长的卡片页标题用来触发标题过长的检查规则",
+                "cards": [{"title": "A", "text": "短"}],
+            },
+            {
+                "layout": "hero-image",
+                "title": "主视觉页",
+                "image": "missing_asset",
+                "notes": ["一。", "二。", "三。", "四。", "五。", "六。"],
+            },
+        ],
+    }
+    lint_bad_path = OUT / "original_lint_bad.json"
+    lint_bad_path.write_text(
+        json.dumps(lint_bad_deck, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    lint_bad_cli = run_cli("original", "lint", lint_bad_path, "--json", expect=1)
+    lint_bad = json.loads(lint_bad_cli.stdout)
+    assert not lint_bad["ok"]
+    bad_content_rules = {finding["rule"] for finding in lint_bad["findings"]}
+    for expected_rule in (
+        "todo-marker",
+        "placeholder-text",
+        "generic-title",
+        "title-too-long",
+        "duplicate-title",
+        "dense-text",
+        "missing-asset",
+        "layout-monotony",
+        "notes-beats",
+    ):
+        assert expected_rule in bad_content_rules, (
+            expected_rule,
+            sorted(bad_content_rules),
+        )
+
     summary = {
         "ok": True,
         "bundled_templates": len(bundled_slugs),
@@ -1231,6 +1303,11 @@ def main() -> int:
             "auto_plan_clean": original_plan["lint"]["warn_count"] == 0,
             "click_plan_clean": click_plan["lint"]["warn_count"] == 0,
             "bad_spec_rules": sorted(bad_rules),
+        },
+        "content_lint": {
+            "example_clean": lint_good["ok"],
+            "bad_rules": sorted(bad_content_rules),
+            "cli_exit_code": lint_bad_cli.returncode,
         },
         "validation_scope": (
             "Template composition, text/chart replacement, slide pruning, "

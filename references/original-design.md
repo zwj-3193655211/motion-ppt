@@ -56,6 +56,7 @@ $cli = "$skill\scripts\motion_ppt.py"
 # 渲染样张给用户看，确认主题后再继续
 & $py -X utf8 $cli original scaffold "out\deck.json" --theme editorial
 # 编辑 deck.json：替换占位内容并删除顶层 "_todo": true
+& $py -X utf8 $cli original lint "out\deck.json"
 & $py -X utf8 $cli original build "out\deck.json" "out\base.pptx" `
   --report "out\original-report.json"
 
@@ -66,6 +67,8 @@ $cli = "$skill\scripts\motion_ppt.py"
 ```
 
 `scaffold` 给出一个 8 页可编辑示例（主题由 `--theme` 决定）。AI 也可以直接按下面的 schema 写 `deck.json`，不必从脚手架的示例页开始。
+
+`original lint "out\deck.json"` 是构建前的内容预检（有 `warn` 返回码为 1，`info` 不阻断）：`todo-marker`、`placeholder-text`、`generic-title`、`title-too-long`、`duplicate-title`、`dense-text`、`missing-asset`，以及 `layout-monotony`、`notes-beats`（info）。它只读 spec，不渲染文件；阈值与修法见 [`content-and-narrative.md`](content-and-narrative.md) 第 3、7 节。加 `--json` 输出 `findings`、`warn_count`、`info_count`、`slides_checked`。
 
 ## 5. `deck.json` 结构
 
@@ -187,6 +190,7 @@ $cli = "$skill\scripts\motion_ppt.py"
 自动测试已检查：
 
 - 6 个主题与 16 个版式都能成功生成，配图版式会校验素材文件是否存在；
+- `original lint` 对示例 spec 无告警，对含占位词、标签式标题、过长/重复标题、过密文案、缺失素材、连续同版式和超长讲稿的坏样例能给出对应规则；
 - 所有顶层形状几何位于 16:9 画布内；
 - 生成稿可继续 `auto-plan → apply → validate`；
 - 讲稿会写进备注页并能读回；超长文案会被容量检查报警，`--fail-on-overflow` 会拒绝出框的稿子；

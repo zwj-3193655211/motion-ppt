@@ -17,6 +17,7 @@ import posixpath
 import re
 import shutil
 import sys
+import tempfile
 import zipfile
 from collections import Counter
 from pathlib import Path
@@ -27,7 +28,7 @@ from lxml import etree
 import pptx_animations as anim
 import pptx_transitions as trans
 
-SKILL_VERSION = "1.6.0"
+SKILL_VERSION = "1.8.0"
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -615,6 +616,91 @@ def inspect_deck(
         "slide_size": slide_size,
         "slides": slides,
     }
+
+
+def rehearsal_slide(slide: Mapping[str, Any]) -> dict[str, Any]:
+    """Group read-back rows by the event that starts their local clock."""
+    events: dict[tuple[str, int], dict[str, Any]] = {}
+    clicks = 0
+    warnings = [slide["reader_warning"]] if slide.get("reader_warning") else []
+    if slide.get("media_timing"):
+        warnings.append("媒体或命令的播放时间不计入对象动画。")
+    for row in slide["rows"]:
+        if row.get("fallback_parse"):
+            continue  # No reliable timing; keep the reader warning instead.
+        button = row["trigger_shape_id"]
+        if button is not None:
+            key = ("shape", button)
+            label = f"点选 {row['trigger_shape_name']} (#{button})"
+        else:
+            if row["trigger"] == "on-click":
+                clicks += 1
+            key = ("click" if clicks else "entry", clicks)
+            label = f"单击 {clicks}" if clicks else "入页自动"
+        event = events.setdefault(key, {
+            "kind": key[0], "index": key[1], "label": label,
+            "end_ms": 0, "rows": [],
+        })
+        start = row["offset_ms"]
+        span = row["playback_duration_ms"]
+        end = start + span if span is not None else None
+        event["rows"].append({
+            "start_ms": start, "end_ms": end, "shape_id": row["shape_id"],
+            "shape": row["shape_name"], "effect": row["effect"],
+        })
+        if end is None or event["end_ms"] is None:
+            event["end_ms"] = None
+        else:
+            event["end_ms"] = max(event["end_ms"], end)
+    for event in events.values():
+        event["rows"].sort(key=lambda item: item["start_ms"])
+    transition = slide["transition"]
+    if transition.get("parse_warning"):
+        warnings.append(transition["parse_warning"])
+    if transition.get("advance_after_ms") is not None and (
+        clicks or any(kind == "shape" for kind, _ in events)
+    ):
+        warnings.append("本页同时有互动和自动换页，现场讲解前请核对计时。")
+    return {
+        "slide": slide["slide"], "transition": slide["transition"],
+        "main_clicks": clicks, "events": list(events.values()), "warnings": warnings,
+    }
+
+
+def rehearse_deck(
+    path: Path, spec_path: Path | None = None, slide_numbers: list[int] | None = None
+) -> dict[str, Any]:
+    """Dry-run the actual writer on a disposable copy, or review a saved deck."""
+    if spec_path is None:
+        inspected = inspect_deck(path, slide_numbers)
+    else:
+        with tempfile.TemporaryDirectory(prefix="motion-ppt-") as tmp:
+            preview = Path(tmp) / "rehearsal.pptx"
+            apply_motion_spec(path, spec_path, preview)
+            inspected = inspect_deck(preview, slide_numbers)
+    return {"slides": [rehearsal_slide(slide) for slide in inspected["slides"]]}
+
+
+def print_rehearsal(report: Mapping[str, Any]) -> None:
+    print("时间相对各自触发点，单位 ms。转场、等待点击和阅读时间另计。")
+    for slide in report["slides"]:
+        settings = slide["transition"]
+        transition = settings.get("effect") or "无"
+        advance = "可单击换页" if settings.get("advance_on_click") is not False else "禁用单击换页"
+        after = settings.get("advance_after_ms")
+        if after is not None:
+            advance += f"，自动换页 {after} ms"
+        if settings.get("parse_warning"):
+            advance = "换页设置未能解析"
+        print(f"\n第 {slide['slide']} 页  转场 {transition}  主序列单击 {slide['main_clicks']} 次  {advance}")
+        for warning in slide["warnings"]:
+            print(f"  注意  {warning}")
+        for event in slide["events"]:
+            print(f"  {event['label']}")
+            for row in event["rows"]:
+                end = row["end_ms"] if row["end_ms"] is not None else "?"
+                print(f"    {row['start_ms']:>5}–{end:<5}  {row['shape']} "
+                      f"(#{row['shape_id']})  {row['effect'] or '?'}")
 
 
 def scaffold_spec(path: Path, slide_numbers: list[int]) -> dict[str, Any]:
@@ -2527,14 +2613,20 @@ def lint_slide_rows(
                 f"{prefix} N 的时长不一致：{sorted(durations)}",
                 f"{prefix} N",
             )
-        # Beat index dominates, so the same rule works for an automatic
-        # timeline (delays) and for click mode (one click per beat).
-        starts = [
-            row_beat.get(id(member[1]), 0) * 100_000 + _row_delay(member[1])
-            for member in members
-        ]
+        # Automatic offsets share a clock. Padding them with a large synthetic
+        # beat index masked uneven gaps (e.g. 500 ms followed by 1100 ms).
+        # Independent clicks have no comparable wall-clock time.
+        if not auto_mode and len({row_beat[id(m[1])] for m in members}) > 1:
+            continue
+        starts = [_row_delay(member[1]) for member in members]
         gaps = [b - a for a, b in zip(starts, starts[1:])]
-        if gaps and min(gaps) < 60:
+        if gaps and min(gaps) < 0:
+            add(
+                "peer-order", "warn",
+                f"{prefix} N 的播放顺序与编号相反，起点为 {starts}ms",
+                f"{prefix} N",
+            )
+        elif gaps and min(gaps) < 60:
             add(
                 "peer-simultaneous",
                 "warn",
@@ -2670,7 +2762,19 @@ def lint_motion_spec(
         if slide_data is None:
             continue
         checked += 1
-        for finding in lint_slide_rows(slide_data, rows, slide_size=slide_size):
+        # Inherit the same slide and deck defaults as apply_motion_spec.
+        defaults = spec.get("defaults", {})
+        effective = []
+        for row in rows:
+            trigger = entry.get("trigger", defaults.get("trigger", "with-previous"))
+            if "trigger_shape" in row or "trigger_shape_id" in row:
+                trigger = "on-click"
+            effective.append({
+                "trigger": trigger,
+                "duration": entry.get("duration", defaults.get("duration", 0.6)),
+                **row,
+            })
+        for finding in lint_slide_rows(slide_data, effective, slide_size=slide_size):
             findings.append({"slide": number, **finding})
     warn_count = sum(1 for item in findings if item["severity"] == "warn")
     return {
@@ -3060,6 +3164,36 @@ def _run_deck_command(args: argparse.Namespace) -> int:
                 )
                 print(json.dumps(report, ensure_ascii=False, indent=2))
                 return 0
+            if args.original_command == "lint":
+                try:
+                    spec = json.loads(args.spec.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError) as exc:
+                    raise MotionError(
+                        f"cannot read deck spec {args.spec}: {exc}"
+                    ) from exc
+                if not isinstance(spec, dict):
+                    raise MotionError("deck spec root must be an object")
+                result = original.lint_original_deck(spec, spec_path=args.spec)
+                if args.as_json:
+                    print(json.dumps(result, ensure_ascii=False, indent=2))
+                else:
+                    print(
+                        f"{'OK' if result['ok'] else 'WARN'}: "
+                        f"{result['slides_checked']} slides linted, "
+                        f"{result['warn_count']} warning(s), "
+                        f"{result['info_count']} note(s)"
+                    )
+                    for finding in result["findings"]:
+                        where = (
+                            f"slide {finding['slide']}"
+                            if finding.get("slide") is not None
+                            else "deck"
+                        )
+                        print(
+                            f"  {where} [{finding['severity']}] "
+                            f"{finding['rule']}: {finding['detail']}"
+                        )
+                return 0 if result["ok"] else 1
             if args.original_command == "build":
                 report = original.build_original_deck(
                     args.spec,
@@ -3330,6 +3464,14 @@ def build_parser() -> argparse.ArgumentParser:
     lint_parser.add_argument("--slides", help="optional 1-based slide list/ranges")
     lint_parser.add_argument("--json", action="store_true", dest="as_json")
 
+    rehearsal = sub.add_parser(
+        "rehearse", help="show playback cues by slide entry, presenter click and shape trigger"
+    )
+    rehearsal.add_argument("pptx", type=Path)
+    rehearsal.add_argument("spec", type=Path, nargs="?", help="optional plan to apply on a temporary copy")
+    rehearsal.add_argument("--slides", help="limit displayed slides (the full plan is checked)")
+    rehearsal.add_argument("--json", action="store_true", dest="as_json")
+
     effects_parser = sub.add_parser(
         "effects", help="list or describe the 203 native object-animation presets"
     )
@@ -3507,6 +3649,13 @@ def build_parser() -> argparse.ArgumentParser:
     original_preview.add_argument("--report", type=Path)
     original_preview.add_argument("--overwrite", action="store_true")
 
+    original_lint = original_sub.add_parser(
+        "lint",
+        help="pre-flight content checks for deck.json (placeholders, titles, density)",
+    )
+    original_lint.add_argument("spec", type=Path)
+    original_lint.add_argument("--json", action="store_true", dest="as_json")
+
     original_build = original_sub.add_parser(
         "build", help="render a deck.json into a polished 16:9 original PPTX"
     )
@@ -3566,6 +3715,18 @@ def main(argv: list[str] | None = None) -> int:
             )
             summary["output"] = str(args.output)
             print(json.dumps(summary, ensure_ascii=False, indent=2))
+            return 0
+
+        if args.command == "rehearse":
+            numbers = (
+                parse_slide_numbers(args.slides, deck_slide_count(args.pptx))
+                if args.slides else None
+            )
+            result = rehearse_deck(args.pptx, args.spec, numbers)
+            if args.as_json:
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+            else:
+                print_rehearsal(result)
             return 0
 
         if args.command == "inspect":

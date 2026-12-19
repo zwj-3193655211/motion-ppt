@@ -39,7 +39,7 @@
 
 主样本的延迟常见值：0、50、100、150、200、250、300、400、500、750、1000、1250、1500ms。不要机械地以 50ms 递增贯穿整页；通常只需三到四个清晰拍点。
 
-## 3. 配方 A：克制的标题—内容—结论
+## 3. 配方 A：标题与三个并列条目
 
 适用于报告、答辩、复盘等普通内容页。
 
@@ -51,15 +51,14 @@
   "effects": [
     {"shape": "Title", "effect": "entrance_fade", "delay_ms": 0, "duration": 0.45},
     {"shape": "Subtitle", "effect": "entrance_fade", "delay_ms": 120, "duration": 0.45},
-    {"shape": "Content", "effect": "entrance_fade", "delay_ms": 260, "duration": 0.65, "decelerate": 0.4},
-    {"shape": "Card 1", "effect": "entrance_fade", "delay_ms": 330, "duration": 0.55},
-    {"shape": "Card 2", "effect": "entrance_fade", "delay_ms": 430, "duration": 0.55},
-    {"shape": "Card 3", "effect": "entrance_fade", "delay_ms": 530, "duration": 0.55}
+    {"shape": "Card 1", "effect": "entrance_rise_up", "delay_ms": 600, "duration": 0.45},
+    {"shape": "Card 2", "effect": "entrance_rise_up", "delay_ms": 1200, "duration": 0.45},
+    {"shape": "Card 3", "effect": "entrance_rise_up", "delay_ms": 1800, "duration": 0.45}
   ]
 }
 ```
 
-要点：全页同一 beat，靠 `delay_ms` 错峰；同组卡片等步长；不把所有东西用不同方向飞进来。
+标题在入页时先显示，三个条目从 600 ms 起等间隔入场。若观众需要提问，把三个条目的触发分别改成 `on-click`，延迟都归零。
 
 ## 4. 配方 B：文字淡入 + 视觉飞入（500 页模板的节奏，去掉路径落位）
 
@@ -78,7 +77,7 @@
     {
       "shape": "Chart",
       "effect": "entrance_fly",
-      "effect_options": {"direction": "up"},
+      "effect_options": {"direction": "down"},
       "delay_ms": 300,
       "duration": 0.75,
       "decelerate": 0.6
@@ -95,7 +94,7 @@
 }
 ```
 
-要点：同一行节拍内只错峰一次；`entrance_fly` 的 `direction` 是“运动朝哪边走”（居中视觉用 `up` 从下方升起，左侧对象用 `right`，右侧对象用 `left`）；只有最大的内容块才用 `entrance_zoom`。确实需要对象**最终停在别处**时才手写 `path_*`，并确认终点位置就是设计意图。
+同组内只错峰一次。`entrance_fly` 的 `direction` 指来源边，居中视觉用 `down` 从下方升起，左侧用 `left`，右侧用 `right`。只有最大的内容块才用 `entrance_zoom`。确实需要对象**最终停在别处**时才手写 `path_*`，并确认终点位置就是设计意图。
 
 ## 5. 配方 C：主视觉聚焦（约 1.2–1.5 秒）
 
@@ -159,7 +158,7 @@
 }
 ```
 
-`direction` 的方向语义是“运动朝哪边走”：`right` 即从左侧进入并向右侧移动。先运行 `effects --describe entrance_fly` 看当前版本的选项枚举。
+`entrance_fly` 和 `entrance_wipe` 都按来源边命名。`right` 表示从右边缘进入，向左展开。先运行 `effects --describe entrance_fly` 看当前版本的选项枚举。
 
 ## 7. 配方 E：自动时间轴（with 与 after 混用）
 
@@ -222,7 +221,7 @@ SS29 的 804 个 `afterEffect` 与 611 个 `withEffect` 正是这种“接续 + 
 }
 ```
 
-`trigger_shape` 才决定由谁触发。两行都指向同一个 `Question Card`，并用不同 `delay_ms` 形成错峰；写入器会为每个带 `trigger_shape_id` 的动画行建立 `interactiveSeq`，两次点击事件都由同一按钮触发。注意把按钮和答案设为不同形状；带 `trigger_shape` 的行必须用 `trigger: "on-click"`，不能用 `with-previous` 或 `after-previous`。
+`trigger_shape` 才决定由谁触发。两行都指向同一个 `Question Card`，并用不同 `delay_ms` 形成错峰；写入器会为每个带 `trigger_shape_id` 的动画行建立 `interactiveSeq`，同一次点选可启动两条独立时间线，需在目标播放器试点。注意把按钮和答案设为不同形状；带 `trigger_shape` 的行必须用 `trigger: "on-click"`，不能用 `with-previous` 或 `after-previous`。
 
 普通点击式讲解（不指定按钮）则写 `"trigger": "on-click"`，每行成为主序列的一步。
 
