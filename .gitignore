@@ -9,3 +9,7 @@ tests/output_assets_summary.json
 tests/_*.txt
 .pytest_cache/
 .workbuddy/
+
+# large local artifacts (not part of the distributed skill)
+references/animation-library/corpus/
+backup/

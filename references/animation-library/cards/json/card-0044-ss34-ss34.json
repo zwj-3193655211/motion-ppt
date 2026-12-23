@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "slide": 1,
+      "effects": [
+        {
+          "shape": "矩形: 圆角 1028",
+          "effect": "entrance_ascend",
+          "trigger": "after-previous",
+          "delay_ms": 350,
+          "duration": 1.0
+        },
+        {
+          "shape": "文本框 43",
+          "effect": "entrance_ascend",
+          "trigger": "with-previous",
+          "delay_ms": 700,
+          "duration": 1.0
+        },
+        {
+          "shape": "文本框 27",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.5,
+          "effect_options": {
+            "direction": "down"
+          }
+        }
+      ]
+    }
+  ]
+}

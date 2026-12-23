@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "slide": 85,
+      "effects": [
+        {
+          "shape": "Oval 34",
+          "effect": "entrance_faded_zoom",
+          "trigger": "after-previous",
+          "delay_ms": 0,
+          "duration": 0.5,
+          "effect_options": {
+            "direction": "in"
+          }
+        },
+        {
+          "shape": "Straight Connector 33",
+          "effect": "entrance_wipe",
+          "trigger": "after-previous",
+          "delay_ms": 350,
+          "duration": 0.5,
+          "effect_options": {
+            "direction": "left"
+          }
+        },
+        {
+          "shape": "Oval 32",
+          "effect": "entrance_faded_zoom",
+          "trigger": "after-previous",
+          "delay_ms": 700,
+          "duration": 0.5,
+          "effect_options": {
+            "direction": "in"
+          }
+        },
+        {
+          "shape": "Group 80",
+          "effect": "entrance_faded_zoom",
+          "trigger": "after-previous",
+          "delay_ms": 1050,
+          "duration": 0.5,
+          "effect_options": {
+            "direction": "in"
+          }
+        },
+        {
+          "shape": "Group 71",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 1050,
+          "duration": 0.5,
+          "effect_options": {
+            "direction": "down"
+          }
+        },
+        {
+          "shape": "Group 29",
+          "effect": "entrance_fly",
+          "trigger": "after-previous",
+          "delay_ms": 1400,
+          "duration": 0.5,
+          "effect_options": {
+            "direction": "left"
+          }
+        }
+      ]
+    }
+  ]
+}

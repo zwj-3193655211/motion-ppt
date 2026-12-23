@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "slide": 17,
+      "effects": [
+        {
+          "shape": "图片 35",
+          "effect": "entrance_zoom",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.9,
+          "effect_options": {
+            "direction": "in"
+          }
+        },
+        {
+          "shape": "图片 38",
+          "effect": "entrance_zoom",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.9,
+          "effect_options": {
+            "direction": "in"
+          }
+        },
+        {
+          "shape": "矩形: 圆角 14",
+          "effect": "entrance_zoom",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.9,
+          "effect_options": {
+            "direction": "in"
+          }
+        },
+        {
+          "shape": "矩形 6",
+          "effect": "entrance_zoom",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.9,
+          "effect_options": {
+            "direction": "in"
+          }
+        },
+        {
+          "shape": "图片 28",
+          "effect": "entrance_zoom",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.9,
+          "effect_options": {
+            "direction": "in"
+          }
+        },
+        {
+          "shape": "图片 31",
+          "effect": "entrance_zoom",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.9,
+          "effect_options": {
+            "direction": "in"
+          }
+        }
+      ]
+    }
+  ]
+}

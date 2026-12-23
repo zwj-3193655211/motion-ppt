@@ -1925,6 +1925,55 @@ def _resolve_asset(
     return path, entry
 
 
+def _is_pending_asset(entry: Mapping[str, Any]) -> bool:
+    return str(entry.get("status") or "").lower() == "pending" or entry.get("pending") is True
+
+
+def _add_asset_media(
+    slide: Any,
+    theme: Mapping[str, str],
+    spec: Mapping[str, Any],
+    ref: Any,
+    base_dir: Path,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    *,
+    name: str,
+    fit: str,
+    alt: str,
+    pending_sink: list[str] | None = None,
+) -> dict[str, Any]:
+    """Insert a real picture, or an honest editable placeholder for pending assets."""
+    entry = _asset_entry(spec, ref)
+    raw_path = entry.get("path")
+    candidate = Path(str(raw_path)).expanduser() if raw_path else None
+    resolved = None
+    if candidate is not None:
+        resolved = candidate if candidate.is_absolute() else (base_dir / candidate).resolve()
+    if _is_pending_asset(entry) and (resolved is None or not resolved.is_file()):
+        if pending_sink is not None:
+            pending_sink.append(str(entry.get("caption") or alt or name))
+        add_rect(
+            slide, x, y, w, h,
+            fill=theme["soft"], name=f"{name} Placeholder",
+            line=theme["muted"],
+        )
+        label = str(entry.get("caption") or alt or "待补配图")
+        add_text(
+            slide, theme, f"待补配图：{label}",
+            x + 0.16, y + h / 2 - 0.28, w - 0.32, 0.56,
+            size=13, color=theme["muted"], name=f"{name} Placeholder Text",
+            valign=MSO_ANCHOR.MIDDLE,
+        )
+        return entry
+    if resolved is None or not resolved.is_file():
+        raise OriginalDeckError(f"image file not found: {resolved or ref!r}")
+    add_picture(slide, resolved, x, y, w, h, name=name, fit=fit, alt=alt)
+    return entry
+
+
 def _media_caption(entry: Mapping[str, Any], data: Mapping[str, Any]) -> str:
     caption = str(data.get("caption") or entry.get("caption") or "").strip()
     credit = str(data.get("credit") or entry.get("credit") or "").strip()
@@ -1938,17 +1987,14 @@ def _render_hero_image(
     data: Mapping[str, Any],
     ctx: Mapping[str, Any],
 ) -> None:
-    path, entry = _resolve_asset(ctx["spec"], data.get("image"), ctx["base_dir"])
-    add_picture(
-        slide,
-        path,
-        0.0,
-        0.0,
-        SLIDE_W,
-        SLIDE_H,
+    entry = _asset_entry(ctx["spec"], data.get("image"))
+    entry = _add_asset_media(
+        slide, theme, ctx["spec"], data.get("image"), ctx["base_dir"],
+        0.0, 0.0, SLIDE_W, SLIDE_H,
         name="Media Hero",
         fit=str(data.get("fit") or entry.get("fit") or "cover"),
         alt=str(entry.get("alt") or _media_caption(entry, data) or data.get("title") or ""),
+        pending_sink=ctx.get("pending_assets"),
     )
     overlay = add_rect(
         slide,
@@ -2067,7 +2113,7 @@ def _render_image_split(
     ctx: Mapping[str, Any],
 ) -> None:
     top = _header(slide, theme, theme_key, data)
-    path, entry = _resolve_asset(ctx["spec"], data.get("image"), ctx["base_dir"])
+    entry = _asset_entry(ctx["spec"], data.get("image"))
     position = str(data.get("image_position") or "right").lower()
     image_w = 5.92
     image_h = 4.32
@@ -2079,16 +2125,13 @@ def _render_image_split(
         text_x = MARGIN_X
         image_x = SLIDE_W - MARGIN_X - image_w
     image_y = top + 0.14
-    add_picture(
-        slide,
-        path,
-        image_x,
-        image_y,
-        image_w,
-        image_h,
+    entry = _add_asset_media(
+        slide, theme, ctx["spec"], data.get("image"), ctx["base_dir"],
+        image_x, image_y, image_w, image_h,
         name="Media Split",
         fit=str(data.get("fit") or entry.get("fit") or "cover"),
         alt=str(entry.get("alt") or _media_caption(entry, data) or data.get("title") or ""),
+        pending_sink=ctx.get("pending_assets"),
     )
     caption = _media_caption(entry, data)
     if caption:
@@ -2196,17 +2239,14 @@ def _render_gallery(
         row, column = divmod(index, columns)
         x = MARGIN_X + column * (box_w + gap)
         y = start_y + row * (box_h + caption_h + gap)
-        path, entry = _resolve_asset(ctx["spec"], ref, ctx["base_dir"])
-        add_picture(
-            slide,
-            path,
-            x,
-            y,
-            box_w,
-            box_h,
+        entry = _asset_entry(ctx["spec"], ref)
+        entry = _add_asset_media(
+            slide, theme, ctx["spec"], ref, ctx["base_dir"],
+            x, y, box_w, box_h,
             name=f"Media {index + 1}",
             fit=str(data.get("fit") or entry.get("fit") or "cover"),
             alt=str(entry.get("alt") or entry.get("caption") or ""),
+            pending_sink=ctx.get("pending_assets"),
         )
         caption = _media_caption(entry, data if index == 0 else {})
         if not caption:
@@ -2836,6 +2876,20 @@ def lint_original_deck(
         for ref in refs:
             entry = _asset_entry(spec, ref)
             raw_path = entry.get("path")
+            if _is_pending_asset(entry) and (
+                not raw_path
+                or (base_dir is not None and not (
+                    (Path(str(raw_path)).expanduser() if Path(str(raw_path)).is_absolute()
+                     else base_dir / str(raw_path)).is_file()
+                ))
+            ):
+                add(
+                    index,
+                    "info",
+                    "pending-asset",
+                    f"图片引用 {ref!r} 标记为后期补充，构建时会生成可见占位框",
+                )
+                continue
             if not raw_path:
                 add(
                     index,
@@ -2995,7 +3049,7 @@ def build_original_deck(
     theme_key, slides = _validate_spec(spec, allow_placeholders)
     deck_title = str(spec.get("title") or slides[0].get("title") or "Presentation")
     base_dir = spec_path.parent
-    ctx = {"spec": spec, "base_dir": base_dir}
+    ctx = {"spec": spec, "base_dir": base_dir, "pending_assets": []}
 
     presentation = Presentation()
     presentation.slide_width = Inches(SLIDE_W)
@@ -3127,6 +3181,7 @@ def build_original_deck(
         "slides_written": len(slides),
         "layouts": layout_counts,
         "assets_used": assets_used,
+        "pending_assets": list(ctx.get("pending_assets") or []),
         "notes_written": notes_written,
         "fit_warnings": fit_warnings,
         "text_overflow_count": sum(

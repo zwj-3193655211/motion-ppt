@@ -1,0 +1,753 @@
+{
+  "version": 1,
+  "generated_by": "scripts/build_animation_library.py",
+  "corpus": {
+    "slide_path_count": 3750,
+    "canonical_slide_count": 3740,
+    "file_path_count": 64,
+    "unique_hash_count": 62,
+    "morph_edges": 203,
+    "excluded_file_paths": 3
+  },
+  "coverage": {
+    "version": 1,
+    "source_roots": [
+      {
+        "source": "ss",
+        "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板"
+      },
+      {
+        "source": "smooth",
+        "path": "templates/library/高级感多图旋转平滑切换效果展示动画公司时间轴目录动态ppt模板"
+      },
+      {
+        "source": "deck500",
+        "path": "templates/library/最新500页全动画PPT模板"
+      }
+    ],
+    "file_path_count": 64,
+    "unique_hash_count": 62,
+    "duplicate_path_count": 2,
+    "excluded_path_count": 3,
+    "slide_path_count": 3750,
+    "canonical_slide_count": 3740,
+    "morph_edge_count": 203,
+    "parse_status": {
+      "parsed": 64
+    },
+    "engine_slide_counts": {
+      "media": 10,
+      "morph": 260,
+      "static": 363,
+      "timing": 3127,
+      "transition": 330
+    },
+    "cluster_counts": {
+      "page_exact": 761,
+      "page_family": 739,
+      "timing_exact": 567,
+      "timing_family": 545,
+      "morph_edges": 135
+    },
+    "files": {
+      "path": "files.jsonl",
+      "records": 64
+    },
+    "slides": {
+      "path": "slides.jsonl",
+      "records": 3750
+    },
+    "morph_edges": {
+      "path": "morph-edges.jsonl",
+      "records": 203
+    },
+    "excluded": {
+      "path": "excluded.jsonl",
+      "records": 3
+    },
+    "clusters": {
+      "path": "clusters.json"
+    }
+  },
+  "statuses": {
+    "classified": 3380,
+    "excluded": 370
+  },
+  "canonical_statuses": {
+    "classified": 3374,
+    "excluded": 366
+  },
+  "needs_review": 0,
+  "review_queue": "review-queue.jsonl",
+  "generated_pattern_counts": {
+    "entrance-sequence": 43,
+    "media": 3,
+    "morph-state": 15,
+    "timing-grammar": 7,
+    "transition": 12
+  },
+  "patterns": {
+    "chain-emphasis-grow-shrink": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 26,
+      "doc": "references/animation-library/patterns/chain-emphasis-grow-shrink.md"
+    },
+    "chain-emphasis-spin-emphasis-spin-emphasis-spin-emphas-c36d5612": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 2,
+      "doc": "references/animation-library/patterns/chain-emphasis-spin-emphasis-spin-emphasis-spin-emphas-c36d5612.md"
+    },
+    "chain-entrance-ascend": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 47,
+      "doc": "references/animation-library/patterns/chain-entrance-ascend.md"
+    },
+    "chain-entrance-ascend-exit-fade": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 1,
+      "doc": "references/animation-library/patterns/chain-entrance-ascend-exit-fade.md"
+    },
+    "chain-entrance-blinds": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 1,
+      "doc": "references/animation-library/patterns/chain-entrance-blinds.md"
+    },
+    "chain-entrance-custom-micro-slide-fade": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 150,
+      "doc": "references/animation-library/patterns/chain-entrance-custom-micro-slide-fade.md"
+    },
+    "chain-entrance-custom-shrink-fade": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 240,
+      "doc": "references/animation-library/patterns/chain-entrance-custom-shrink-fade.md"
+    },
+    "chain-entrance-descend": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 8,
+      "doc": "references/animation-library/patterns/chain-entrance-descend.md"
+    },
+    "chain-entrance-fade": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 291,
+      "doc": "references/animation-library/patterns/chain-entrance-fade.md"
+    },
+    "chain-entrance-fade-entrance-fade": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 5,
+      "doc": "references/animation-library/patterns/chain-entrance-fade-entrance-fade.md"
+    },
+    "chain-entrance-fade-entrance-wipe-entrance-wipe-entran-960efdd5": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 5,
+      "doc": "references/animation-library/patterns/chain-entrance-fade-entrance-wipe-entrance-wipe-entran-960efdd5.md"
+    },
+    "chain-entrance-fade-path-arc-down-emphasis-grow-shrink": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 10,
+      "doc": "references/animation-library/patterns/chain-entrance-fade-path-arc-down-emphasis-grow-shrink.md"
+    },
+    "chain-entrance-fade-path-down": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 740,
+      "doc": "references/animation-library/patterns/chain-entrance-fade-path-down.md"
+    },
+    "chain-entrance-fade-path-left": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 430,
+      "doc": "references/animation-library/patterns/chain-entrance-fade-path-left.md"
+    },
+    "chain-entrance-fade-path-right": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 330,
+      "doc": "references/animation-library/patterns/chain-entrance-fade-path-right.md"
+    },
+    "chain-entrance-fade-path-right-emphasis-grow-shrink": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 105,
+      "doc": "references/animation-library/patterns/chain-entrance-fade-path-right-emphasis-grow-shrink.md"
+    },
+    "chain-entrance-fade-path-right-emphasis-grow-shrink-em-a770cb78": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 5,
+      "doc": "references/animation-library/patterns/chain-entrance-fade-path-right-emphasis-grow-shrink-em-a770cb78.md"
+    },
+    "chain-entrance-fade-path-up": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 545,
+      "doc": "references/animation-library/patterns/chain-entrance-fade-path-up.md"
+    },
+    "chain-entrance-faded-zoom": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 59,
+      "doc": "references/animation-library/patterns/chain-entrance-faded-zoom.md"
+    },
+    "chain-entrance-fly": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 1471,
+      "doc": "references/animation-library/patterns/chain-entrance-fly.md"
+    },
+    "chain-entrance-fly-entrance-fade-emphasis-grow-shrink-67e926d6": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 40,
+      "doc": "references/animation-library/patterns/chain-entrance-fly-entrance-fade-emphasis-grow-shrink-67e926d6.md"
+    },
+    "chain-entrance-grow-and-turn": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 1,
+      "doc": "references/animation-library/patterns/chain-entrance-grow-and-turn.md"
+    },
+    "chain-entrance-peek": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 8,
+      "doc": "references/animation-library/patterns/chain-entrance-peek.md"
+    },
+    "chain-entrance-random-bars": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 2,
+      "doc": "references/animation-library/patterns/chain-entrance-random-bars.md"
+    },
+    "chain-entrance-random-effects": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 1,
+      "doc": "references/animation-library/patterns/chain-entrance-random-effects.md"
+    },
+    "chain-entrance-spinner": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 5,
+      "doc": "references/animation-library/patterns/chain-entrance-spinner.md"
+    },
+    "chain-entrance-spinner-path-right": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 5,
+      "doc": "references/animation-library/patterns/chain-entrance-spinner-path-right.md"
+    },
+    "chain-entrance-split": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 53,
+      "doc": "references/animation-library/patterns/chain-entrance-split.md"
+    },
+    "chain-entrance-stretch": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 15,
+      "doc": "references/animation-library/patterns/chain-entrance-stretch.md"
+    },
+    "chain-entrance-strips": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 1,
+      "doc": "references/animation-library/patterns/chain-entrance-strips.md"
+    },
+    "chain-entrance-wheel-emphasis-spin": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 20,
+      "doc": "references/animation-library/patterns/chain-entrance-wheel-emphasis-spin.md"
+    },
+    "chain-entrance-wipe": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 309,
+      "doc": "references/animation-library/patterns/chain-entrance-wipe.md"
+    },
+    "chain-entrance-wipe-exit-wipe": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 1,
+      "doc": "references/animation-library/patterns/chain-entrance-wipe-exit-wipe.md"
+    },
+    "chain-entrance-zoom": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 1216,
+      "doc": "references/animation-library/patterns/chain-entrance-zoom.md"
+    },
+    "chain-entrance-zoom-emphasis-spin": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 15,
+      "doc": "references/animation-library/patterns/chain-entrance-zoom-emphasis-spin.md"
+    },
+    "chain-exit-fly": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 1,
+      "doc": "references/animation-library/patterns/chain-exit-fly.md"
+    },
+    "chain-exit-wipe": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 1,
+      "doc": "references/animation-library/patterns/chain-exit-wipe.md"
+    },
+    "chain-path-custom-right": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 2,
+      "doc": "references/animation-library/patterns/chain-path-custom-right.md"
+    },
+    "chain-path-down": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 8,
+      "doc": "references/animation-library/patterns/chain-path-down.md"
+    },
+    "chain-path-left": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 45,
+      "doc": "references/animation-library/patterns/chain-path-left.md"
+    },
+    "chain-path-right": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 7,
+      "doc": "references/animation-library/patterns/chain-path-right.md"
+    },
+    "chain-path-up": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 1,
+      "doc": "references/animation-library/patterns/chain-path-up.md"
+    },
+    "chain-path-up-exit-descend-emphasis-grow-shrink": {
+      "category": "entrance-sequence",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 2,
+      "doc": "references/animation-library/patterns/chain-path-up-exit-descend-emphasis-grow-shrink.md"
+    },
+    "media-audio-command-bed": {
+      "category": "media",
+      "engines": [
+        "media"
+      ],
+      "path_pages": 3,
+      "doc": "references/animation-library/patterns/media-audio-command-bed.md"
+    },
+    "media-motion-composition": {
+      "category": "media",
+      "engines": [
+        "media"
+      ],
+      "path_pages": 2,
+      "doc": "references/animation-library/patterns/media-motion-composition.md"
+    },
+    "media-video-playback-commands": {
+      "category": "media",
+      "engines": [
+        "media"
+      ],
+      "path_pages": 3,
+      "doc": "references/animation-library/patterns/media-video-playback-commands.md"
+    },
+    "morph-character-pose": {
+      "category": "morph-state",
+      "engines": [
+        "morph"
+      ],
+      "path_pages": 6,
+      "doc": "references/animation-library/patterns/morph-character-pose.md"
+    },
+    "morph-circle-aperture": {
+      "category": "morph-state",
+      "engines": [
+        "morph"
+      ],
+      "path_pages": 8,
+      "doc": "references/animation-library/patterns/morph-circle-aperture.md"
+    },
+    "morph-depth-stack-carousel": {
+      "category": "morph-state",
+      "engines": [
+        "morph"
+      ],
+      "path_pages": 10,
+      "doc": "references/animation-library/patterns/morph-depth-stack-carousel.md"
+    },
+    "morph-directional-section-reveal": {
+      "category": "morph-state",
+      "engines": [
+        "morph"
+      ],
+      "path_pages": 2,
+      "doc": "references/animation-library/patterns/morph-directional-section-reveal.md"
+    },
+    "morph-directory-navigation": {
+      "category": "morph-state",
+      "engines": [
+        "morph"
+      ],
+      "path_pages": 14,
+      "doc": "references/animation-library/patterns/morph-directory-navigation.md"
+    },
+    "morph-drawer-directory": {
+      "category": "morph-state",
+      "engines": [
+        "morph"
+      ],
+      "path_pages": 10,
+      "doc": "references/animation-library/patterns/morph-drawer-directory.md"
+    },
+    "morph-editorial-sequence": {
+      "category": "morph-state",
+      "engines": [
+        "morph"
+      ],
+      "path_pages": 8,
+      "doc": "references/animation-library/patterns/morph-editorial-sequence.md"
+    },
+    "morph-image-replacement-carousel": {
+      "category": "morph-state",
+      "engines": [
+        "morph"
+      ],
+      "path_pages": 24,
+      "doc": "references/animation-library/patterns/morph-image-replacement-carousel.md"
+    },
+    "morph-ink-story-state": {
+      "category": "morph-state",
+      "engines": [
+        "morph"
+      ],
+      "path_pages": 22,
+      "doc": "references/animation-library/patterns/morph-ink-story-state.md"
+    },
+    "morph-masked-section-transition": {
+      "category": "morph-state",
+      "engines": [
+        "morph"
+      ],
+      "path_pages": 18,
+      "doc": "references/animation-library/patterns/morph-masked-section-transition.md"
+    },
+    "morph-orbit-timeline": {
+      "category": "morph-state",
+      "engines": [
+        "morph"
+      ],
+      "path_pages": 10,
+      "doc": "references/animation-library/patterns/morph-orbit-timeline.md"
+    },
+    "morph-segmented-wheel": {
+      "category": "morph-state",
+      "engines": [
+        "morph"
+      ],
+      "path_pages": 8,
+      "doc": "references/animation-library/patterns/morph-segmented-wheel.md"
+    },
+    "morph-strip-gallery": {
+      "category": "morph-state",
+      "engines": [
+        "morph"
+      ],
+      "path_pages": 39,
+      "doc": "references/animation-library/patterns/morph-strip-gallery.md"
+    },
+    "morph-turntable-navigation": {
+      "category": "morph-state",
+      "engines": [
+        "morph"
+      ],
+      "path_pages": 75,
+      "doc": "references/animation-library/patterns/morph-turntable-navigation.md"
+    },
+    "morph-windmill-state": {
+      "category": "morph-state",
+      "engines": [
+        "morph"
+      ],
+      "path_pages": 4,
+      "doc": "references/animation-library/patterns/morph-windmill-state.md"
+    },
+    "timing-after-previous-sequence": {
+      "category": "timing-grammar",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 78,
+      "doc": "references/animation-library/patterns/timing-after-previous-sequence.md"
+    },
+    "timing-click-state-machine": {
+      "category": "timing-grammar",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 18,
+      "doc": "references/animation-library/patterns/timing-click-state-machine.md"
+    },
+    "timing-equal-stagger": {
+      "category": "timing-grammar",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 1565,
+      "doc": "references/animation-library/patterns/timing-equal-stagger.md"
+    },
+    "timing-irregular-stagger": {
+      "category": "timing-grammar",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 637,
+      "doc": "references/animation-library/patterns/timing-irregular-stagger.md"
+    },
+    "timing-mixed-auto-and-click": {
+      "category": "timing-grammar",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 8,
+      "doc": "references/animation-library/patterns/timing-mixed-auto-and-click.md"
+    },
+    "timing-repeat-autoreverse": {
+      "category": "timing-grammar",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 11,
+      "doc": "references/animation-library/patterns/timing-repeat-autoreverse.md"
+    },
+    "timing-simultaneous-entry": {
+      "category": "timing-grammar",
+      "engines": [
+        "timing"
+      ],
+      "path_pages": 814,
+      "doc": "references/animation-library/patterns/timing-simultaneous-entry.md"
+    },
+    "transition-cut": {
+      "category": "transition",
+      "engines": [
+        "transition"
+      ],
+      "path_pages": 1,
+      "doc": "references/animation-library/patterns/transition-cut.md"
+    },
+    "transition-dissolve": {
+      "category": "transition",
+      "engines": [
+        "transition"
+      ],
+      "path_pages": 1,
+      "doc": "references/animation-library/patterns/transition-dissolve.md"
+    },
+    "transition-fade": {
+      "category": "transition",
+      "engines": [
+        "transition"
+      ],
+      "path_pages": 11,
+      "doc": "references/animation-library/patterns/transition-fade.md"
+    },
+    "transition-gallery": {
+      "category": "transition",
+      "engines": [
+        "transition"
+      ],
+      "path_pages": 1,
+      "doc": "references/animation-library/patterns/transition-gallery.md"
+    },
+    "transition-morph": {
+      "category": "transition",
+      "engines": [
+        "transition"
+      ],
+      "path_pages": 213,
+      "doc": "references/animation-library/patterns/transition-morph.md"
+    },
+    "transition-peel-off": {
+      "category": "transition",
+      "engines": [
+        "transition"
+      ],
+      "path_pages": 2,
+      "doc": "references/animation-library/patterns/transition-peel-off.md"
+    },
+    "transition-prism": {
+      "category": "transition",
+      "engines": [
+        "transition"
+      ],
+      "path_pages": 1,
+      "doc": "references/animation-library/patterns/transition-prism.md"
+    },
+    "transition-push": {
+      "category": "transition",
+      "engines": [
+        "transition"
+      ],
+      "path_pages": 14,
+      "doc": "references/animation-library/patterns/transition-push.md"
+    },
+    "transition-random": {
+      "category": "transition",
+      "engines": [
+        "transition"
+      ],
+      "path_pages": 81,
+      "doc": "references/animation-library/patterns/transition-random.md"
+    },
+    "transition-shape": {
+      "category": "transition",
+      "engines": [
+        "transition"
+      ],
+      "path_pages": 1,
+      "doc": "references/animation-library/patterns/transition-shape.md"
+    },
+    "transition-switch": {
+      "category": "transition",
+      "engines": [
+        "transition"
+      ],
+      "path_pages": 1,
+      "doc": "references/animation-library/patterns/transition-switch.md"
+    },
+    "transition-wipe": {
+      "category": "transition",
+      "engines": [
+        "transition"
+      ],
+      "path_pages": 3,
+      "doc": "references/animation-library/patterns/transition-wipe.md"
+    }
+  },
+  "mapping_invariants": {
+    "every_path_page_has_status": true,
+    "no_needs_review": true,
+    "every_classified_page_has_pattern": true,
+    "every_pattern_has_doc": true,
+    "every_pattern_is_in_catalog": true
+  },
+  "learning_loop": {
+    "passes": 1,
+    "history": [
+      {
+        "pass": 1,
+        "path_pages": 3750,
+        "unresolved": 0
+      }
+    ],
+    "fixed_point_reached": true
+  },
+  "accessibility": {
+    "pages_with_reader_warning": 538,
+    "pages_parsed_in_tolerant_or_fallback_mode": 542
+  }
+}

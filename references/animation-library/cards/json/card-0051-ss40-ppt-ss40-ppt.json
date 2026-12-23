@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "slide": 7,
+      "effects": [
+        {
+          "shape": "文本框 33",
+          "effect": "entrance_wipe",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.5,
+          "effect_options": {
+            "direction": "right"
+          }
+        },
+        {
+          "shape": "文本框 32",
+          "effect": "entrance_wipe",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.5,
+          "effect_options": {
+            "direction": "right"
+          }
+        },
+        {
+          "shape": "文本框 31",
+          "effect": "entrance_wipe",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.5,
+          "effect_options": {
+            "direction": "right"
+          }
+        },
+        {
+          "shape": "文本框 30",
+          "effect": "entrance_wipe",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.5,
+          "effect_options": {
+            "direction": "right"
+          }
+        },
+        {
+          "shape": "文本框 27",
+          "effect": "entrance_wipe",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.5,
+          "effect_options": {
+            "direction": "left"
+          }
+        },
+        {
+          "shape": "文本框 20",
+          "effect": "entrance_wipe",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.5,
+          "effect_options": {
+            "direction": "left"
+          }
+        }
+      ]
+    }
+  ]
+}

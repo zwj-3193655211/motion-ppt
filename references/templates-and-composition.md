@@ -185,6 +185,10 @@ Gorden 的完整 21 套模板可以直接作为外部库（仓库不随附）：
   --library "<GordenPPTSkill 目录>\templates"
 ```
 
+### 5.3 需要「先解析再模仿」时走路线 A2
+
+如果用户给的是一份**需要被模仿的 PPT**，而不只是换字的模板，先跑 `imitate analyze` 读出结构、图层关系、动画效果与逻辑流，再按模仿蓝图决定选页与改法；要直接在原稿上改时必须先备份（`imitate backup` 或 `imitate build --in-place`，SHA256 校验通过才写回）。详见 [`reference-imitation.md`](reference-imitation.md)。
+
 ## 6. 边界
 
 - 当前不支持同一模板页在 `selected_slides` 中重复克隆；

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "slide": 1,
+      "effects": [
+        {
+          "shape": "文本框 39",
+          "effect": "entrance_ascend",
+          "trigger": "on-click",
+          "delay_ms": 0,
+          "duration": 1.0
+        }
+      ]
+    }
+  ]
+}

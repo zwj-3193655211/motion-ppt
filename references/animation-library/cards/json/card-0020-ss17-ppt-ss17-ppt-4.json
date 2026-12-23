@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "slide": 3,
+      "transition": {
+        "effect": "morph",
+        "duration": 1.5,
+        "effect_options": {
+          "morph_by": "object"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "slide": 2,
+      "effects": [
+        {
+          "shape": "组合 6",
+          "effect": "entrance_fade",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "slide": 1,
+      "effects": [
+        {
+          "shape": "文本框 1",
+          "effect": "entrance_fade",
+          "trigger": "on-click",
+          "delay_ms": 0,
+          "duration": 0.5
+        },
+        {
+          "shape": "文本框 2",
+          "effect": "entrance_fade",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.5
+        }
+      ]
+    }
+  ]
+}

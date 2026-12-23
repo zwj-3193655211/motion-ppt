@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "slide": 3,
+      "effects": [
+        {
+          "shape": "组合 34",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.8,
+          "effect_options": {
+            "direction": "right"
+          }
+        },
+        {
+          "shape": "弧形 40",
+          "effect": "entrance_wipe",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.5,
+          "effect_options": {
+            "direction": "up"
+          }
+        },
+        {
+          "shape": "弧形 39",
+          "effect": "entrance_wipe",
+          "trigger": "with-previous",
+          "delay_ms": 350,
+          "duration": 0.5,
+          "effect_options": {
+            "direction": "down"
+          }
+        }
+      ]
+    }
+  ]
+}

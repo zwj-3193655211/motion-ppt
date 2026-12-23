@@ -1,0 +1,2639 @@
+[
+  {
+    "id": "card-0007-500-ppt-500-ppt",
+    "layer": "card",
+    "name": "【动画版】500页创意图文排版PPT模板（500页全动画）",
+    "summary": "【动画版】500页创意图文排版PPT模板（500页全动画） 以 淡入 + 飞入 + 缩放进入 组成页内动画链，共 6534 行，时长 1–2000 ms（中位 900 ms）；按触发组逐拍揭示，含 1753 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "0.00-2.00s",
+    "doc": "references/animation-library/cards/card-0007-500-ppt-500-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0007-500-ppt-500-ppt.json",
+    "aliases": [
+      "【动画版】500页创意图文排版PPT模板-深蓝版",
+      "最新500页全动画PPT模板（【动画版】500页创意图文排版PPT模板-深蓝版）",
+      "最新500页全动画PPT模板",
+      "F0007",
+      "500页全动画",
+      "500页模板",
+      "创意图文排版"
+    ],
+    "engines": [
+      "timing"
+    ],
+    "tags": [
+      "最新 500 页全动画 PPT 模板"
+    ],
+    "best_for": [
+      "需要按讲述节奏逐项揭示的内容页"
+    ],
+    "avoid_when": [
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点",
+      "直接照搬自定义 OOXML 效果：203 个原生预设里没有对应项"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0007",
+        "slides": [
+          7,
+          8,
+          9,
+          17
+        ]
+      },
+      {
+        "source": "f0008",
+        "slides": [
+          17
+        ]
+      },
+      {
+        "source": "f0009",
+        "slides": [
+          17
+        ]
+      },
+      {
+        "source": "f0010",
+        "slides": [
+          17
+        ]
+      },
+      {
+        "source": "f0011",
+        "slides": [
+          17
+        ]
+      }
+    ],
+    "source_path": "templates/library/最新500页全动画PPT模板/【动画版】500页创意图文排版PPT模板-深蓝版.pptx",
+    "generated": true,
+    "top_effects": [
+      "entrance_fade",
+      "entrance_fly",
+      "entrance_zoom",
+      "path_down"
+    ]
+  },
+  {
+    "id": "card-0012-ss1-30-ss1-ppt-30",
+    "layer": "card",
+    "unparsed": true,
+    "name": "SS1【一页PPT模板】照片汇聚爱心拼图动画(可放30张照片)",
+    "summary": "SS1【一页PPT模板】照片汇聚爱心拼图动画(可放30张照片) 的页内动画链尚未从 OOXML 完整解析（no-representative-page）；不凭文件名推断效果，需打开源 PPTX 在 PowerPoint 中放映后人工补写制作文档。",
+    "category": "entrance-sequence",
+    "duration": "未解析",
+    "doc": "references/animation-library/cards/card-0012-ss1-30-ss1-ppt-30.md",
+    "aliases": [
+      "SS1【一页PPT模板】照片汇聚爱心拼图动画(可放30张照片)",
+      "SS1 照片汇聚爱心拼图动画(可放30张照片)",
+      "F0012",
+      "爱心拼图",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "media",
+      "timing",
+      "transition"
+    ],
+    "tags": [
+      "爱心拼图"
+    ],
+    "best_for": [
+      "按文件名定位源样张供人工精学"
+    ],
+    "avoid_when": [
+      "直接作为自动复刻配方"
+    ],
+    "difficulty": 3,
+    "evidence": [
+      {
+        "source": "f0012",
+        "slides": [
+          1
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS1 照片汇聚爱心拼图动画(可放30张照片)/SS1【一页PPT模板】照片汇聚爱心拼图动画(可放30张照片).pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0013-ss10-ss10",
+    "layer": "card",
+    "name": "SS10 目录页",
+    "summary": "SS10 目录页 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 15 个、新进入 4 个、退出 4 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0013-ss10-ss10.md",
+    "recipe": "references/animation-library/cards/json/card-0013-ss10-ss10.json",
+    "aliases": [
+      "SS10 目录页",
+      "F0013",
+      "目录",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "目录"
+    ],
+    "best_for": [
+      "章节导航、目录揭示与章节间丝滑过渡",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0013",
+        "slides": [
+          1,
+          2
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS10 目录页/SS10 目录页.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0014-ss11-ppt-4-ss11-ppt-4",
+    "layer": "card",
+    "name": "SS11 图片墙ppt动画动态模板多图轮播走马灯人物团队产品企业介绍曲面4",
+    "summary": "SS11 图片墙ppt动画动态模板多图轮播走马灯人物团队产品企业介绍曲面4 以 上升进入 + 淡出 + 向左路径 组成页内动画链，共 13 行，时长 500–30000 ms（中位 2000 ms）；按触发组逐拍揭示，含 1 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "0.50-30.00s",
+    "doc": "references/animation-library/cards/card-0014-ss11-ppt-4-ss11-ppt-4.md",
+    "recipe": "references/animation-library/cards/json/card-0014-ss11-ppt-4-ss11-ppt-4.json",
+    "aliases": [
+      "SS11 图片墙ppt动画动态模板多图轮播走马灯人物团队产品企业介绍曲面4",
+      "F0014",
+      "轮播",
+      "图片墙",
+      "走马灯",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "timing"
+    ],
+    "tags": [
+      "轮播",
+      "图片墙",
+      "走马灯"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播"
+    ],
+    "avoid_when": [
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0014",
+        "slides": [
+          1
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS11 图片墙ppt动画动态模板多图轮播走马灯人物团队产品企业介绍曲面4/SS11 图片墙ppt动画动态模板多图轮播走马灯人物团队产品企业介绍曲面4.pptx",
+    "generated": true,
+    "top_effects": [
+      "entrance_ascend",
+      "exit_fade",
+      "path_left"
+    ]
+  },
+  {
+    "id": "card-0015-ss12-ppt20-ss12-ppt20",
+    "layer": "card",
+    "name": "SS12 PPT20图轮播模板",
+    "summary": "SS12 PPT20图轮播模板 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 143 个、位移 4 个、缩放 4 个、换图 89 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0015-ss12-ppt20-ss12-ppt20.md",
+    "recipe": "references/animation-library/cards/json/card-0015-ss12-ppt20-ss12-ppt20.json",
+    "aliases": [
+      "SS12 PPT20图轮播模板",
+      "F0015",
+      "轮播",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "轮播"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0015",
+        "slides": [
+          1,
+          2,
+          3,
+          18
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS12 PPT20图轮播模板/SS12 PPT20图轮播模板.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0016-ss13-ppt-ss13-ppt",
+    "layer": "card",
+    "name": "SS13 ppt模板聚光灯效果高级感效果动态课件工作汇报",
+    "summary": "SS13 ppt模板聚光灯效果高级感效果动态课件工作汇报 通过页面级 morph 转场完成状态交接。",
+    "category": "transition",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0016-ss13-ppt-ss13-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0016-ss13-ppt-ss13-ppt.json",
+    "aliases": [
+      "SS13 ppt模板聚光灯效果高级感效果动态课件工作汇报",
+      "F0016",
+      "聚光灯",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "transition"
+    ],
+    "tags": [
+      "聚光灯"
+    ],
+    "best_for": [
+      "需要按讲述节奏逐项揭示的内容页"
+    ],
+    "avoid_when": [
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0016",
+        "slides": [
+          1
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS13 ppt模板聚光灯效果高级感效果动态课件工作汇报/SS13 ppt模板聚光灯效果高级感效果动态课件工作汇报.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0017-ss14-ppt-1111-ss14-ppt",
+    "layer": "card",
+    "name": "SS14 PPT不规则大气高级动态封面开场-乘风破浪踏浪前行 1111",
+    "summary": "SS14 PPT不规则大气高级动态封面开场-乘风破浪踏浪前行 1111 以 向左路径 + 放大/缩小强调 + 淡入 组成页内动画链，共 48 行，时长 500–3000 ms（中位 2000 ms）；按触发组逐拍揭示，含 36 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "0.50-3.00s",
+    "doc": "references/animation-library/cards/card-0017-ss14-ppt-1111-ss14-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0017-ss14-ppt-1111-ss14-ppt.json",
+    "aliases": [
+      "SS14 PPT不规则大气高级动态封面开场-乘风破浪踏浪前行",
+      "SS14 PPT不规则大气高级动态封面开场-乘风破浪踏浪前行 1111",
+      "F0017",
+      "封面",
+      "开场",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "timing"
+    ],
+    "tags": [
+      "封面",
+      "开场"
+    ],
+    "best_for": [
+      "开场定调、章节封面与收束致谢"
+    ],
+    "avoid_when": [
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0017",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS14 PPT不规则大气高级动态封面开场-乘风破浪踏浪前行     1111/SS14 PPT不规则大气高级动态封面开场-乘风破浪踏浪前行.pptx",
+    "generated": true,
+    "top_effects": [
+      "path_left",
+      "emphasis_grow_shrink",
+      "entrance_fade"
+    ]
+  },
+  {
+    "id": "card-0018-ss15-ppt-ss15-ppt",
+    "layer": "card",
+    "name": "SS15 PPT大气动态开场封面模板-道阻且长行则将至",
+    "summary": "SS15 PPT大气动态开场封面模板-道阻且长行则将至 以 向右路径 + 向左路径 + 淡入 组成页内动画链，共 35 行，时长 1000–2000 ms（中位 2000 ms）；按触发组逐拍揭示，含 30 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "1.00-2.00s",
+    "doc": "references/animation-library/cards/card-0018-ss15-ppt-ss15-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0018-ss15-ppt-ss15-ppt.json",
+    "aliases": [
+      "SS15 PPT大气动态开场封面模板-道阻且长行则将至",
+      "F0018",
+      "封面",
+      "开场",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "timing"
+    ],
+    "tags": [
+      "封面",
+      "开场"
+    ],
+    "best_for": [
+      "开场定调、章节封面与收束致谢"
+    ],
+    "avoid_when": [
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0018",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS15 PPT大气动态开场封面模板-道阻且长行则将至/SS15 PPT大气动态开场封面模板-道阻且长行则将至.pptx",
+    "generated": true,
+    "top_effects": [
+      "path_right",
+      "path_left",
+      "entrance_fade"
+    ]
+  },
+  {
+    "id": "card-0019-ss16-ppt-ss16-ppt",
+    "layer": "card",
+    "name": "SS16 PPT动态创意丝滑切换过渡页模板",
+    "summary": "SS16 PPT动态创意丝滑切换过渡页模板 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 11 个、位移 8 个、缩放 8 个、新进入 67 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0019-ss16-ppt-ss16-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0019-ss16-ppt-ss16-ppt.json",
+    "aliases": [
+      "SS16 PPT动态创意丝滑切换过渡页模板",
+      "F0019",
+      "过渡",
+      "丝滑",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "过渡",
+      "丝滑"
+    ],
+    "best_for": [
+      "章节导航、目录揭示与章节间丝滑过渡",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0019",
+        "slides": [
+          1,
+          2,
+          3,
+          5
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS16 PPT动态创意丝滑切换过渡页模板/SS16 PPT动态创意丝滑切换过渡页模板.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0020-ss17-ppt-ss17-ppt-4",
+    "layer": "card",
+    "name": "SS17 PPT动态多图片放大展示模板 作品效果4张图",
+    "summary": "SS17 PPT动态多图片放大展示模板 作品效果4张图 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 15 个、位移 6 个、缩放 6 个、新进入 14 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0020-ss17-ppt-ss17-ppt-4.md",
+    "recipe": "references/animation-library/cards/json/card-0020-ss17-ppt-ss17-ppt-4.json",
+    "aliases": [
+      "SS17 PPT动态多图片放大展示模板 作品效果4张图",
+      "SS17 PPT动态多图片放大展示模板",
+      "F0020",
+      "放大",
+      "多图片",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "放大",
+      "多图片"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0020",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS17 PPT动态多图片放大展示模板/SS17 PPT动态多图片放大展示模板 作品效果4张图.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0021-ss17-ppt-ss17-ppt-5",
+    "layer": "card",
+    "name": "SS17 PPT动态多图片放大展示模板 作品效果5张图",
+    "summary": "SS17 PPT动态多图片放大展示模板 作品效果5张图 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 35 个、位移 16 个、缩放 15 个、换图 1 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0021-ss17-ppt-ss17-ppt-5.md",
+    "recipe": "references/animation-library/cards/json/card-0021-ss17-ppt-ss17-ppt-5.json",
+    "aliases": [
+      "SS17 PPT动态多图片放大展示模板 作品效果5张图",
+      "SS17 PPT动态多图片放大展示模板",
+      "F0021",
+      "放大",
+      "多图片",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "放大",
+      "多图片"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0021",
+        "slides": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS17 PPT动态多图片放大展示模板/SS17 PPT动态多图片放大展示模板 作品效果5张图.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0022-ss18-ppt-1-1111-ss18-ppt",
+    "layer": "card",
+    "name": "SS18 PPT结尾-愿你我更上一层楼 1结尾用1111",
+    "summary": "SS18 PPT结尾-愿你我更上一层楼 1结尾用1111 以 淡入 + exit_fly + 飞入 组成页内动画链，共 13 行，时长 1000–3000 ms（中位 1000 ms）；按触发组逐拍揭示，对象最终回到静态版式原位。",
+    "category": "entrance-sequence",
+    "duration": "1.00-3.00s",
+    "doc": "references/animation-library/cards/card-0022-ss18-ppt-1-1111-ss18-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0022-ss18-ppt-1-1111-ss18-ppt.json",
+    "aliases": [
+      "SS18 PPT结尾-愿你我更上一层楼",
+      "SS18 PPT结尾-愿你我更上一层楼 1结尾用1111",
+      "F0022",
+      "结尾",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "media",
+      "timing"
+    ],
+    "tags": [
+      "结尾"
+    ],
+    "best_for": [
+      "开场定调、章节封面与收束致谢"
+    ],
+    "avoid_when": [
+      "用 motion spec 覆盖带媒体 timing 的页（需要先保留原媒体节点）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0022",
+        "slides": [
+          1
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS18 PPT结尾-愿你我更上一层楼   1结尾用1111/SS18 PPT结尾-愿你我更上一层楼.pptx",
+    "generated": true,
+    "top_effects": [
+      "entrance_fade",
+      "exit_fly",
+      "entrance_fly"
+    ]
+  },
+  {
+    "id": "card-0023-ss19-ppt-8-1111-ss19-ppt-8",
+    "layer": "card",
+    "name": "SS19 PPT丨仅8张图圆环旋转滚动轮播照片动画模板素材 1111",
+    "summary": "SS19 PPT丨仅8张图圆环旋转滚动轮播照片动画模板素材 1111 以 旋转强调 组成页内动画链，共 16 行，时长 800–800 ms（中位 800 ms）；按触发组逐拍揭示，对象最终回到静态版式原位。",
+    "category": "entrance-sequence",
+    "duration": "0.80-0.80s",
+    "doc": "references/animation-library/cards/card-0023-ss19-ppt-8-1111-ss19-ppt-8.md",
+    "recipe": "references/animation-library/cards/json/card-0023-ss19-ppt-8-1111-ss19-ppt-8.json",
+    "aliases": [
+      "SS19 PPT丨仅8张图圆环旋转滚动轮播照片动画模板素材",
+      "SS19 PPT丨仅8张图圆环旋转滚动轮播照片动画模板素材 1111",
+      "F0023",
+      "轮播",
+      "旋转",
+      "圆环",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "timing"
+    ],
+    "tags": [
+      "轮播",
+      "旋转",
+      "圆环"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播"
+    ],
+    "avoid_when": [
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0023",
+        "slides": [
+          1,
+          2
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS19 PPT丨仅8张图圆环旋转滚动轮播照片动画模板素材 1111/SS19 PPT丨仅8张图圆环旋转滚动轮播照片动画模板素材.pptx",
+    "generated": true,
+    "top_effects": [
+      "emphasis_spin"
+    ]
+  },
+  {
+    "id": "card-0024-ss2-ppt-ss2-ppt",
+    "layer": "card",
+    "name": "SS2 PPT自动旋转目录",
+    "summary": "SS2 PPT自动旋转目录 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 83 个、位移 4 个、缩放 1 个、旋转 3 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0024-ss2-ppt-ss2-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0024-ss2-ppt-ss2-ppt.json",
+    "aliases": [
+      "SS2 PPT自动旋转目录",
+      "F0024",
+      "目录",
+      "旋转",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "目录",
+      "旋转"
+    ],
+    "best_for": [
+      "章节导航、目录揭示与章节间丝滑过渡",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0024",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS2 PPT自动旋转目录/SS2 PPT自动旋转目录.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0025-ss20-ppt-ss20-ppt",
+    "layer": "card",
+    "name": "SS20 PPT四点内容抽拉展示排版模板",
+    "summary": "SS20 PPT四点内容抽拉展示排版模板 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 98 个、位移 19 个、缩放 7 个、换图 14 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0025-ss20-ppt-ss20-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0025-ss20-ppt-ss20-ppt.json",
+    "aliases": [
+      "SS20 PPT四点内容抽拉展示排版模板",
+      "F0025",
+      "抽拉",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "抽拉"
+    ],
+    "best_for": [
+      "章节导航、目录揭示与章节间丝滑过渡",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0025",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS20 PPT四点内容抽拉展示排版模板/SS20 PPT四点内容抽拉展示排版模板.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0026-ss21-21",
+    "layer": "card",
+    "name": "SS21 圖片輪播",
+    "summary": "SS21 圖片輪播 以 向左路径 组成页内动画链，共 2 行，时长 20000–20000 ms（中位 20000 ms）；按触发组逐拍揭示，含 2 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "20.00-20.00s",
+    "doc": "references/animation-library/cards/card-0026-ss21-21.md",
+    "recipe": "references/animation-library/cards/json/card-0026-ss21-21.json",
+    "aliases": [
+      "21圖片輪播",
+      "SS21 圖片輪播",
+      "F0026",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "timing"
+    ],
+    "tags": [
+      "高端动态快闪年终总结模板（SS 60 套）"
+    ],
+    "best_for": [
+      "需要按讲述节奏逐项揭示的内容页"
+    ],
+    "avoid_when": [
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0026",
+        "slides": [
+          1,
+          2
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS21 圖片輪播/21圖片輪播.pptx",
+    "generated": true,
+    "top_effects": [
+      "path_left"
+    ]
+  },
+  {
+    "id": "card-0027-ss22-ss22",
+    "layer": "card",
+    "name": "SS22 祁厅长团支书竞选班长红色版（动画版）",
+    "summary": "SS22 祁厅长团支书竞选班长红色版（动画版） 以 飞入 + entrance_random_effects + entrance_blinds 组成页内动画链，共 74 行，时长 1–500 ms（中位 500 ms）；按触发组逐拍揭示，对象最终回到静态版式原位。",
+    "category": "entrance-sequence",
+    "duration": "0.00-0.50s",
+    "doc": "references/animation-library/cards/card-0027-ss22-ss22.md",
+    "recipe": "references/animation-library/cards/json/card-0027-ss22-ss22.json",
+    "aliases": [
+      "SS22 祁厅长团支书竞选班长红色版（动画版）",
+      "F0027",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "timing",
+      "transition"
+    ],
+    "tags": [
+      "高端动态快闪年终总结模板（SS 60 套）"
+    ],
+    "best_for": [
+      "需要按讲述节奏逐项揭示的内容页"
+    ],
+    "avoid_when": [
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0027",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS22 祁厅长团支书竞选班长红色版（动画版）/SS22 祁厅长团支书竞选班长红色版（动画版）.pptx",
+    "generated": true,
+    "top_effects": [
+      "entrance_fly",
+      "entrance_random_effects",
+      "entrance_blinds"
+    ]
+  },
+  {
+    "id": "card-0028-ss23-pptx-ss23",
+    "layer": "card",
+    "name": "SS23 大学生职业规划 .pptx",
+    "summary": "SS23 大学生职业规划 .pptx 以 path_custom_right + exit_wipe + 飞入 组成页内动画链，共 11 行，时长 500–2000 ms（中位 1000 ms）；按触发组逐拍揭示，含 5 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "0.50-2.00s",
+    "doc": "references/animation-library/cards/card-0028-ss23-pptx-ss23.md",
+    "recipe": "references/animation-library/cards/json/card-0028-ss23-pptx-ss23.json",
+    "aliases": [
+      "SS23 大学生职业规划",
+      "SS23 大学生职业规划 .pptx",
+      "F0028",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "timing",
+      "transition"
+    ],
+    "tags": [
+      "高端动态快闪年终总结模板（SS 60 套）"
+    ],
+    "best_for": [
+      "需要按讲述节奏逐项揭示的内容页",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点"
+    ],
+    "difficulty": 2,
+    "evidence": [
+      {
+        "source": "f0028",
+        "slides": [
+          1,
+          2,
+          21
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS23 大学生职业规划 .pptx/SS23 大学生职业规划 .pptx",
+    "generated": true,
+    "top_effects": [
+      "path_custom_right",
+      "exit_wipe",
+      "entrance_fly",
+      "entrance_zoom"
+    ]
+  },
+  {
+    "id": "card-0029-ss24-ppt-6-1111-ss24-ppt-6",
+    "layer": "card",
+    "name": "SS24 PPT转盘旋转过渡 内容页版本（6点） 中间段1111",
+    "summary": "SS24 PPT转盘旋转过渡 内容页版本（6点） 中间段1111 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 65 个、位移 15 个、缩放 10 个、旋转 5 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0029-ss24-ppt-6-1111-ss24-ppt-6.md",
+    "recipe": "references/animation-library/cards/json/card-0029-ss24-ppt-6-1111-ss24-ppt-6.json",
+    "aliases": [
+      "SS24 PPT转盘旋转过渡 内容页版本（6点）",
+      "SS24 PPT转盘旋转过渡 内容页版本（6点） 中间段1111",
+      "F0029",
+      "转盘",
+      "过渡",
+      "旋转",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "转盘",
+      "过渡",
+      "旋转"
+    ],
+    "best_for": [
+      "章节导航、目录揭示与章节间丝滑过渡",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0029",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS24 PPT转盘旋转过渡 内容页版本（6点）     中间段1111/SS24 PPT转盘旋转过渡 内容页版本（6点）.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0030-ss24-ppt-6-1111-6-0",
+    "layer": "card",
+    "name": "SS24 PPT转盘旋转过渡 内容页版本（6点） 中间段1111（过渡页专用版本）",
+    "summary": "SS24 PPT转盘旋转过渡 内容页版本（6点） 中间段1111（过渡页专用版本） 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 23 个、位移 2 个、旋转 6 个、新进入 25 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0030-ss24-ppt-6-1111-6-0.md",
+    "recipe": "references/animation-library/cards/json/card-0030-ss24-ppt-6-1111-6-0.json",
+    "aliases": [
+      "过渡页专用版本（6点0",
+      "SS24 PPT转盘旋转过渡 内容页版本（6点） 中间段1111（过渡页专用版本）",
+      "SS24 PPT转盘旋转过渡 内容页版本（6点） 中间段1111",
+      "F0030",
+      "转盘",
+      "过渡",
+      "旋转",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "转盘",
+      "过渡",
+      "旋转"
+    ],
+    "best_for": [
+      "章节导航、目录揭示与章节间丝滑过渡",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0030",
+        "slides": [
+          1,
+          2,
+          4,
+          7
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS24 PPT转盘旋转过渡 内容页版本（6点）     中间段1111/过渡页专用版本（6点0.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0031-ss25-ppt-pptx-ss25-ppt",
+    "layer": "card",
+    "name": "SS25 PPT转盘平滑套装.pptx",
+    "summary": "SS25 PPT转盘平滑套装.pptx 以 淡入 + 擦除进入 + 飞入 组成页内动画链，共 23 行，时长 500–1000 ms（中位 500 ms）；按触发组逐拍揭示，对象最终回到静态版式原位。",
+    "category": "entrance-sequence",
+    "duration": "0.50-1.00s",
+    "doc": "references/animation-library/cards/card-0031-ss25-ppt-pptx-ss25-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0031-ss25-ppt-pptx-ss25-ppt.json",
+    "aliases": [
+      "SS25 PPT转盘平滑套装",
+      "SS25 PPT转盘平滑套装.pptx",
+      "F0031",
+      "转盘",
+      "平滑",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "timing",
+      "transition"
+    ],
+    "tags": [
+      "转盘",
+      "平滑"
+    ],
+    "best_for": [
+      "多章节环形导航、要点均分展示与中心聚焦切换",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 2,
+    "evidence": [
+      {
+        "source": "f0031",
+        "slides": [
+          7,
+          11,
+          15
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS25 PPT转盘平滑套装.pptx/SS25 PPT转盘平滑套装.pptx",
+    "generated": true,
+    "top_effects": [
+      "entrance_fade",
+      "entrance_wipe",
+      "entrance_fly"
+    ]
+  },
+  {
+    "id": "card-0033-ss26-ppt-4-ss26-ppt-4",
+    "layer": "card",
+    "name": "SS26 PPT多图片放大轮播 作品效果4张图",
+    "summary": "SS26 PPT多图片放大轮播 作品效果4张图 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 15 个、位移 6 个、缩放 6 个、新进入 14 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0033-ss26-ppt-4-ss26-ppt-4.md",
+    "recipe": "references/animation-library/cards/json/card-0033-ss26-ppt-4-ss26-ppt-4.json",
+    "aliases": [
+      "SS26 PPT多图片放大轮播 作品效果4张图",
+      "F0033",
+      "轮播",
+      "放大",
+      "多图片",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "轮播",
+      "放大",
+      "多图片"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0033",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS26 PPT多图片放大轮播 作品效果4张图/SS26 PPT多图片放大轮播 作品效果4张图.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0034-ss26-ppt-4-5",
+    "layer": "card",
+    "name": "SS26 PPT多图片放大轮播（作品效果5张图）",
+    "summary": "SS26 PPT多图片放大轮播（作品效果5张图） 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 35 个、位移 16 个、缩放 15 个、换图 1 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0034-ss26-ppt-4-5.md",
+    "recipe": "references/animation-library/cards/json/card-0034-ss26-ppt-4-5.json",
+    "aliases": [
+      "作品效果5张图",
+      "SS26 PPT多图片放大轮播（作品效果5张图）",
+      "SS26 PPT多图片放大轮播 作品效果4张图",
+      "F0034",
+      "轮播",
+      "放大",
+      "多图片",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "轮播",
+      "放大",
+      "多图片"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0034",
+        "slides": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS26 PPT多图片放大轮播 作品效果4张图/作品效果5张图.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0035-ss27-ppt-ss27-ppt",
+    "layer": "card",
+    "unparsed": true,
+    "name": "SS27 撕纸剪贴报PPT",
+    "summary": "SS27 撕纸剪贴报PPT 的页内动画链尚未从 OOXML 完整解析（no-readable-motion）；不凭文件名推断效果，需打开源 PPTX 在 PowerPoint 中放映后人工补写制作文档。",
+    "category": "entrance-sequence",
+    "duration": "未解析",
+    "doc": "references/animation-library/cards/card-0035-ss27-ppt-ss27-ppt.md",
+    "aliases": [
+      "SS27 撕纸剪贴报PPT",
+      "F0035",
+      "撕纸",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "transition"
+    ],
+    "tags": [
+      "撕纸"
+    ],
+    "best_for": [
+      "按文件名定位源样张供人工精学"
+    ],
+    "avoid_when": [
+      "直接作为自动复刻配方"
+    ],
+    "difficulty": 3,
+    "evidence": [
+      {
+        "source": "f0035",
+        "slides": [
+          1
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS27 撕纸剪贴报PPT/SS27 撕纸剪贴报PPT.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0036-ss28-ss28",
+    "layer": "card",
+    "name": "SS28 时间轴平滑移动",
+    "summary": "SS28 时间轴平滑移动 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 64 个、位移 44 个、缩放 13 个、旋转 3 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0036-ss28-ss28.md",
+    "recipe": "references/animation-library/cards/json/card-0036-ss28-ss28.json",
+    "aliases": [
+      "SS28 时间轴平滑移动",
+      "F0036",
+      "时间轴",
+      "平滑",
+      "平滑移动",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "时间轴",
+      "平滑",
+      "平滑移动"
+    ],
+    "best_for": [
+      "发展历程、年度复盘、项目里程碑与阶段推进",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0036",
+        "slides": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS28 时间轴平滑移动/SS28 时间轴平滑移动.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0037-ss29-ss29",
+    "layer": "card",
+    "name": "SS29 蓝色时间轴原创超酷发展历程时间轴",
+    "summary": "SS29 蓝色时间轴原创超酷发展历程时间轴 以 entrance_faded_zoom + 飞入 + 擦除进入 组成页内动画链，共 1417 行，时长 200–1000 ms（中位 500 ms）；按触发组逐拍揭示，对象最终回到静态版式原位。",
+    "category": "entrance-sequence",
+    "duration": "0.20-1.00s",
+    "doc": "references/animation-library/cards/card-0037-ss29-ss29.md",
+    "recipe": "references/animation-library/cards/json/card-0037-ss29-ss29.json",
+    "aliases": [
+      "SS29 蓝色时间轴原创超酷发展历程时间轴",
+      "F0037",
+      "时间轴",
+      "发展",
+      "历程",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "timing",
+      "transition"
+    ],
+    "tags": [
+      "时间轴",
+      "发展",
+      "历程"
+    ],
+    "best_for": [
+      "发展历程、年度复盘、项目里程碑与阶段推进"
+    ],
+    "avoid_when": [
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0037",
+        "slides": [
+          1,
+          2,
+          4,
+          85
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS29 蓝色时间轴原创超酷发展历程时间轴/SS29 蓝色时间轴原创超酷发展历程时间轴.pptx",
+    "generated": true,
+    "top_effects": [
+      "entrance_faded_zoom",
+      "entrance_fly",
+      "entrance_wipe",
+      "entrance_ascend"
+    ]
+  },
+  {
+    "id": "card-0038-ss3-ppt-ss3-ppt",
+    "layer": "card",
+    "name": "SS3 PPT图片轮播-多图片轮播-风景",
+    "summary": "SS3 PPT图片轮播-多图片轮播-风景 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 16 个、位移 13 个、缩放 5 个、新进入 11 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0038-ss3-ppt-ss3-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0038-ss3-ppt-ss3-ppt.json",
+    "aliases": [
+      "SS3 PPT图片轮播-多图片轮播-风景",
+      "F0038",
+      "轮播",
+      "多图片",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "轮播",
+      "多图片"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0038",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS3 PPT图片轮播-多图片轮播-风景/SS3 PPT图片轮播-多图片轮播-风景.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0039-ss30-ppt-ss30-ppt",
+    "layer": "card",
+    "name": "SS30 PPT过渡-圆圈过渡页",
+    "summary": "SS30 PPT过渡-圆圈过渡页 以 淡入 组成页内动画链，共 4 行，时长 500–500 ms（中位 500 ms）；按触发组逐拍揭示，对象最终回到静态版式原位。",
+    "category": "entrance-sequence",
+    "duration": "0.50-0.50s",
+    "doc": "references/animation-library/cards/card-0039-ss30-ppt-ss30-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0039-ss30-ppt-ss30-ppt.json",
+    "aliases": [
+      "SS30 PPT过渡-圆圈过渡页",
+      "F0039",
+      "过渡",
+      "圆圈",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "timing",
+      "transition"
+    ],
+    "tags": [
+      "过渡",
+      "圆圈"
+    ],
+    "best_for": [
+      "章节导航、目录揭示与章节间丝滑过渡",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 2,
+    "evidence": [
+      {
+        "source": "f0039",
+        "slides": [
+          2,
+          4,
+          6
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS30 PPT过渡-圆圈过渡页/SS30 PPT过渡-圆圈过渡页.pptx",
+    "generated": true,
+    "top_effects": [
+      "entrance_fade"
+    ]
+  },
+  {
+    "id": "card-0040-ss31-ss31",
+    "layer": "card",
+    "name": "SS31 图片轮播效果 升级版",
+    "summary": "SS31 图片轮播效果 升级版 以 向下路径 + 向左路径 组成页内动画链，共 4 行，时长 20000–20000 ms（中位 20000 ms）；按触发组逐拍揭示，含 4 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "20.00-20.00s",
+    "doc": "references/animation-library/cards/card-0040-ss31-ss31.md",
+    "recipe": "references/animation-library/cards/json/card-0040-ss31-ss31.json",
+    "aliases": [
+      "SS31 图片轮播效果  升级版",
+      "SS31 图片轮播效果 升级版",
+      "F0040",
+      "轮播",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "timing",
+      "transition"
+    ],
+    "tags": [
+      "轮播"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点"
+    ],
+    "difficulty": 2,
+    "evidence": [
+      {
+        "source": "f0040",
+        "slides": [
+          5,
+          6,
+          7
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS31 图片轮播效果  升级版/SS31 图片轮播效果  升级版.pptx",
+    "generated": true,
+    "top_effects": [
+      "path_down",
+      "path_left"
+    ]
+  },
+  {
+    "id": "card-0041-ss32-10-ss32-10",
+    "layer": "card",
+    "name": "SS32 10张图片以下可用轮播逐个依次放大展示动画模板素材（逐个放大展示效果）",
+    "summary": "SS32 10张图片以下可用轮播逐个依次放大展示动画模板素材（逐个放大展示效果） 以 向上路径 + exit_descend + 放大/缩小强调 组成页内动画链，共 60 行，时长 1000–1500 ms（中位 1000 ms）；按触发组逐拍揭示，含 20 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "1.00-1.50s",
+    "doc": "references/animation-library/cards/card-0041-ss32-10-ss32-10.md",
+    "recipe": "references/animation-library/cards/json/card-0041-ss32-10-ss32-10.json",
+    "aliases": [
+      "SS32  10张图逐个放大展示效果",
+      "SS32 10张图片以下可用轮播逐个依次放大展示动画模板素材（逐个放大展示效果）",
+      "SS32 10张图片以下可用轮播逐个依次放大展示动画模板素材",
+      "F0041",
+      "轮播",
+      "放大",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "timing"
+    ],
+    "tags": [
+      "轮播",
+      "放大"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播"
+    ],
+    "avoid_when": [
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0041",
+        "slides": [
+          1,
+          2
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS32 10张图片以下可用轮播逐个依次放大展示动画模板素材/SS32  10张图逐个放大展示效果.pptx",
+    "generated": true,
+    "top_effects": [
+      "path_up",
+      "exit_descend",
+      "emphasis_grow_shrink"
+    ]
+  },
+  {
+    "id": "card-0042-ss33-ppt-6",
+    "layer": "card",
+    "name": "SS33 PPT旋转目录（6点平滑目录页）",
+    "summary": "SS33 PPT旋转目录（6点平滑目录页） 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 280 个、位移 15 个、旋转 5 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0042-ss33-ppt-6.md",
+    "recipe": "references/animation-library/cards/json/card-0042-ss33-ppt-6.json",
+    "aliases": [
+      "6点平滑目录页",
+      "SS33 PPT旋转目录（6点平滑目录页）",
+      "SS33 PPT旋转目录",
+      "F0042",
+      "目录",
+      "旋转",
+      "平滑",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "目录",
+      "旋转",
+      "平滑"
+    ],
+    "best_for": [
+      "章节导航、目录揭示与章节间丝滑过渡",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0042",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS33 PPT旋转目录/6点平滑目录页.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0043-ss33-ppt-ss33-ppt-4",
+    "layer": "card",
+    "name": "SS33 PPT旋转目录 4点平滑目录页",
+    "summary": "SS33 PPT旋转目录 4点平滑目录页 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 120 个、位移 17 个、旋转 3 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0043-ss33-ppt-ss33-ppt-4.md",
+    "recipe": "references/animation-library/cards/json/card-0043-ss33-ppt-ss33-ppt-4.json",
+    "aliases": [
+      "SS33 PPT旋转目录 4点平滑目录页",
+      "SS33 PPT旋转目录",
+      "F0043",
+      "目录",
+      "旋转",
+      "平滑",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "目录",
+      "旋转",
+      "平滑"
+    ],
+    "best_for": [
+      "章节导航、目录揭示与章节间丝滑过渡",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0043",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS33 PPT旋转目录/SS33 PPT旋转目录 4点平滑目录页.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0044-ss34-ss34",
+    "layer": "card",
+    "name": "SS34 夯大力",
+    "summary": "SS34 夯大力 以 上升进入 + 飞入 组成页内动画链，共 4 行，时长 500–1000 ms（中位 750 ms）；按触发组逐拍揭示，对象最终回到静态版式原位。",
+    "category": "entrance-sequence",
+    "duration": "0.50-1.00s",
+    "doc": "references/animation-library/cards/card-0044-ss34-ss34.md",
+    "recipe": "references/animation-library/cards/json/card-0044-ss34-ss34.json",
+    "aliases": [
+      "SS34 夯大力",
+      "F0044",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "timing",
+      "transition"
+    ],
+    "tags": [
+      "高端动态快闪年终总结模板（SS 60 套）"
+    ],
+    "best_for": [
+      "需要按讲述节奏逐项揭示的内容页",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 2,
+    "evidence": [
+      {
+        "source": "f0044",
+        "slides": [
+          1,
+          2
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS34 夯大力/SS34 夯大力.pptx",
+    "generated": true,
+    "top_effects": [
+      "entrance_ascend",
+      "entrance_fly"
+    ]
+  },
+  {
+    "id": "card-0045-ss35-ppt-thanks-ss35-ppt-thanks",
+    "layer": "card",
+    "name": "SS35 PPT结尾-thanks上下闭合结尾",
+    "summary": "SS35 PPT结尾-thanks上下闭合结尾 以 向下路径 + 向上路径 组成页内动画链，共 2 行，时长 2000–2000 ms（中位 2000 ms）；按触发组逐拍揭示，含 2 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "2.00-2.00s",
+    "doc": "references/animation-library/cards/card-0045-ss35-ppt-thanks-ss35-ppt-thanks.md",
+    "recipe": "references/animation-library/cards/json/card-0045-ss35-ppt-thanks-ss35-ppt-thanks.json",
+    "aliases": [
+      "SS35 PPT结尾-thanks上下闭合结尾",
+      "F0045",
+      "结尾",
+      "上下闭合",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "media",
+      "timing"
+    ],
+    "tags": [
+      "结尾",
+      "上下闭合"
+    ],
+    "best_for": [
+      "开场定调、章节封面与收束致谢"
+    ],
+    "avoid_when": [
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点",
+      "用 motion spec 覆盖带媒体 timing 的页（需要先保留原媒体节点）"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0045",
+        "slides": [
+          1
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS35 PPT结尾-thanks上下闭合结尾/SS35 PPT结尾-thanks上下闭合结尾.pptx",
+    "generated": true,
+    "top_effects": [
+      "path_down",
+      "path_up"
+    ]
+  },
+  {
+    "id": "card-0046-ss36-ppt-ppt-ss36-ppt-ppt",
+    "layer": "card",
+    "name": "SS36 多图排版模板PPT平滑轮播照片ppt图片轮播滚动播放效果素材",
+    "summary": "SS36 多图排版模板PPT平滑轮播照片ppt图片轮播滚动播放效果素材 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 31 个、位移 3 个、换图 20 个、新进入 9 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0046-ss36-ppt-ppt-ss36-ppt-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0046-ss36-ppt-ppt-ss36-ppt-ppt.json",
+    "aliases": [
+      "SS36 多图排版模板PPT平滑轮播照片ppt图片轮播滚动播放效果素材",
+      "F0046",
+      "轮播",
+      "平滑",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "轮播",
+      "平滑"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0046",
+        "slides": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS36 多图排版模板PPT平滑轮播照片ppt图片轮播滚动播放效果素材/SS36 多图排版模板PPT平滑轮播照片ppt图片轮播滚动播放效果素材.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0047-ss37-ppt-ss37-11-18-ppt",
+    "layer": "card",
+    "name": "SS37 11.18风车ppt",
+    "summary": "SS37 11.18风车ppt 以 上升进入 组成页内动画链，共 4 行，时长 1000–1000 ms（中位 1000 ms）；按触发组逐拍揭示，对象最终回到静态版式原位。",
+    "category": "entrance-sequence",
+    "duration": "1.00-1.00s",
+    "doc": "references/animation-library/cards/card-0047-ss37-ppt-ss37-11-18-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0047-ss37-ppt-ss37-11-18-ppt.json",
+    "aliases": [
+      "SS37    11.18风车ppt",
+      "SS37 11.18风车ppt",
+      "SS37 风车ppt",
+      "F0047",
+      "风车",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "timing",
+      "transition"
+    ],
+    "tags": [
+      "风车"
+    ],
+    "best_for": [
+      "多章节环形导航、要点均分展示与中心聚焦切换",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 2,
+    "evidence": [
+      {
+        "source": "f0047",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS37   风车ppt/SS37    11.18风车ppt.pptx",
+    "generated": true,
+    "top_effects": [
+      "entrance_ascend"
+    ]
+  },
+  {
+    "id": "card-0048-ss38-ppt-ss38-ppt-ppt",
+    "layer": "card",
+    "name": "SS38 PPT封面镂空形状 PPT回顾过去开启新征程",
+    "summary": "SS38 PPT封面镂空形状 PPT回顾过去开启新征程 以 淡入 组成页内动画链，共 12 行，时长 1000–1000 ms（中位 1000 ms）；按触发组逐拍揭示，对象最终回到静态版式原位。",
+    "category": "entrance-sequence",
+    "duration": "1.00-1.00s",
+    "doc": "references/animation-library/cards/card-0048-ss38-ppt-ss38-ppt-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0048-ss38-ppt-ss38-ppt-ppt.json",
+    "aliases": [
+      "SS38 PPT封面镂空形状 PPT回顾过去开启新征程",
+      "SS38 PPT封面镂空形状",
+      "F0048",
+      "封面",
+      "镂空",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "media",
+      "timing"
+    ],
+    "tags": [
+      "封面",
+      "镂空"
+    ],
+    "best_for": [
+      "开场定调、章节封面与收束致谢"
+    ],
+    "avoid_when": [
+      "用 motion spec 覆盖带媒体 timing 的页（需要先保留原媒体节点）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0048",
+        "slides": [
+          1
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS38 PPT封面镂空形状/SS38 PPT封面镂空形状 PPT回顾过去开启新征程.pptx",
+    "generated": true,
+    "top_effects": [
+      "entrance_fade"
+    ]
+  },
+  {
+    "id": "card-0049-ss39-ss39",
+    "layer": "card",
+    "name": "SS39 平面设计师",
+    "summary": "SS39 平面设计师 以 淡入 + 向左路径 组成页内动画链，共 3 行，时长 500–2000 ms（中位 500 ms）；按触发组逐拍揭示，含 1 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "0.50-2.00s",
+    "doc": "references/animation-library/cards/card-0049-ss39-ss39.md",
+    "recipe": "references/animation-library/cards/json/card-0049-ss39-ss39.json",
+    "aliases": [
+      "SS39 平面设计师",
+      "F0049",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "timing",
+      "transition"
+    ],
+    "tags": [
+      "高端动态快闪年终总结模板（SS 60 套）"
+    ],
+    "best_for": [
+      "需要按讲述节奏逐项揭示的内容页",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点"
+    ],
+    "difficulty": 2,
+    "evidence": [
+      {
+        "source": "f0049",
+        "slides": [
+          1,
+          9
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS39 平面设计师/SS39 平面设计师.pptx",
+    "generated": true,
+    "top_effects": [
+      "entrance_fade",
+      "path_left"
+    ]
+  },
+  {
+    "id": "card-0050-ss4-ppt-11111-ss4-ppt",
+    "layer": "card",
+    "name": "SS4 ppt模板高级感丝滑动画动态课件工作汇报 11111",
+    "summary": "SS4 ppt模板高级感丝滑动画动态课件工作汇报 11111 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 132 个、位移 50 个、缩放 20 个、旋转 49 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0050-ss4-ppt-11111-ss4-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0050-ss4-ppt-11111-ss4-ppt.json",
+    "aliases": [
+      "SS4 ppt模板高级感丝滑动画动态课件工作汇报",
+      "SS4 ppt模板高级感丝滑动画动态课件工作汇报 11111",
+      "F0050",
+      "丝滑",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "丝滑"
+    ],
+    "best_for": [
+      "需要按讲述节奏逐项揭示的内容页",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0050",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS4 ppt模板高级感丝滑动画动态课件工作汇报        11111/SS4 ppt模板高级感丝滑动画动态课件工作汇报.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0051-ss40-ppt-ss40-ppt",
+    "layer": "card",
+    "name": "SS40 PPT转盘丝滑旋转套装模板",
+    "summary": "SS40 PPT转盘丝滑旋转套装模板 以 淡入 + 擦除进入 + 飞入 组成页内动画链，共 23 行，时长 500–1000 ms（中位 500 ms）；按触发组逐拍揭示，对象最终回到静态版式原位。",
+    "category": "entrance-sequence",
+    "duration": "0.50-1.00s",
+    "doc": "references/animation-library/cards/card-0051-ss40-ppt-ss40-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0051-ss40-ppt-ss40-ppt.json",
+    "aliases": [
+      "SS40 PPT转盘丝滑旋转套装模板",
+      "F0051",
+      "转盘",
+      "旋转",
+      "丝滑",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "timing",
+      "transition"
+    ],
+    "tags": [
+      "转盘",
+      "旋转",
+      "丝滑"
+    ],
+    "best_for": [
+      "多章节环形导航、要点均分展示与中心聚焦切换",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 2,
+    "evidence": [
+      {
+        "source": "f0051",
+        "slides": [
+          7,
+          11,
+          15
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS40 PPT转盘丝滑旋转套装模板/SS40 PPT转盘丝滑旋转套装模板.pptx",
+    "generated": true,
+    "top_effects": [
+      "entrance_fade",
+      "entrance_wipe",
+      "entrance_fly"
+    ]
+  },
+  {
+    "id": "card-0053-ss5-ss5",
+    "layer": "card",
+    "name": "SS5 屏幕中央图片轮播",
+    "summary": "SS5 屏幕中央图片轮播 以 向左路径 组成页内动画链，共 1 行，时长 15000–15000 ms（中位 15000 ms）；按触发组逐拍揭示，含 1 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "15.00-15.00s",
+    "doc": "references/animation-library/cards/card-0053-ss5-ss5.md",
+    "recipe": "references/animation-library/cards/json/card-0053-ss5-ss5.json",
+    "aliases": [
+      "SS5 屏幕中央图片轮播",
+      "F0053",
+      "轮播",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "timing"
+    ],
+    "tags": [
+      "轮播"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播"
+    ],
+    "avoid_when": [
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0053",
+        "slides": [
+          1
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS5 屏幕中央图片轮播/SS5 屏幕中央图片轮播.pptx",
+    "generated": true,
+    "top_effects": [
+      "path_left"
+    ]
+  },
+  {
+    "id": "card-0054-ss6-ss6",
+    "layer": "card",
+    "name": "SS6 创意趣味课堂教学课件模板【图片轮播效果】可导入希沃白板使用",
+    "summary": "SS6 创意趣味课堂教学课件模板【图片轮播效果】可导入希沃白板使用 以 向下路径 + 向左路径 组成页内动画链，共 4 行，时长 20000–20000 ms（中位 20000 ms）；按触发组逐拍揭示，含 4 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "20.00-20.00s",
+    "doc": "references/animation-library/cards/card-0054-ss6-ss6.md",
+    "recipe": "references/animation-library/cards/json/card-0054-ss6-ss6.json",
+    "aliases": [
+      "SS6 创意趣味课堂教学课件模板【图片轮播效果】可导入希沃白板使用",
+      "F0054",
+      "轮播",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "media",
+      "morph",
+      "timing",
+      "transition"
+    ],
+    "tags": [
+      "轮播"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点"
+    ],
+    "difficulty": 2,
+    "evidence": [
+      {
+        "source": "f0054",
+        "slides": [
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS6 创意趣味课堂教学课件模板【图片轮播效果】可导入希沃白板使用/SS6 创意趣味课堂教学课件模板【图片轮播效果】可导入希沃白板使用.pptx",
+    "generated": true,
+    "top_effects": [
+      "path_down",
+      "path_left"
+    ]
+  },
+  {
+    "id": "card-0055-ss7-ss7",
+    "layer": "card",
+    "name": "SS7 多图片轮播",
+    "summary": "SS7 多图片轮播 以 向左路径 + 擦除进入 + exit_wipe 组成页内动画链，共 19 行，时长 500–15000 ms（中位 10000 ms）；按触发组逐拍揭示，含 15 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "0.50-15.00s",
+    "doc": "references/animation-library/cards/card-0055-ss7-ss7.md",
+    "recipe": "references/animation-library/cards/json/card-0055-ss7-ss7.json",
+    "aliases": [
+      "SS7 多图片轮播",
+      "F0055",
+      "轮播",
+      "多图片",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "timing"
+    ],
+    "tags": [
+      "轮播",
+      "多图片"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播"
+    ],
+    "avoid_when": [
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0055",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS7 多图片轮播/SS7 多图片轮播.pptx",
+    "generated": true,
+    "top_effects": [
+      "path_left",
+      "entrance_wipe",
+      "exit_wipe",
+      "path_right"
+    ]
+  },
+  {
+    "id": "card-0056-ss8-ss8",
+    "layer": "card",
+    "name": "SS8 多图片循环轮播",
+    "summary": "SS8 多图片循环轮播 以 向下路径 组成页内动画链，共 2 行，时长 5000–5000 ms（中位 5000 ms）；按触发组逐拍揭示，含 2 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "5.00-5.00s",
+    "doc": "references/animation-library/cards/card-0056-ss8-ss8.md",
+    "recipe": "references/animation-library/cards/json/card-0056-ss8-ss8.json",
+    "aliases": [
+      "SS8 多图片循环轮播",
+      "F0056",
+      "轮播",
+      "多图片",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "timing"
+    ],
+    "tags": [
+      "轮播",
+      "多图片"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播"
+    ],
+    "avoid_when": [
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0056",
+        "slides": [
+          1
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS8 多图片循环轮播/SS8 多图片循环轮播.pptx",
+    "generated": true,
+    "top_effects": [
+      "path_down"
+    ]
+  },
+  {
+    "id": "card-0057-ss9-ss9",
+    "layer": "card",
+    "name": "SS9 多文字分点展示",
+    "summary": "SS9 多文字分点展示 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 61 个、位移 13 个、缩放 9 个、旋转 4 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0057-ss9-ss9.md",
+    "recipe": "references/animation-library/cards/json/card-0057-ss9-ss9.json",
+    "aliases": [
+      "SS9 多文字分点展示",
+      "F0057",
+      "文字分点",
+      "快闪",
+      "年终总结",
+      "屎盆子镶金边",
+      "SS 合集"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "文字分点"
+    ],
+    "best_for": [
+      "需要按讲述节奏逐项揭示的内容页",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0057",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS9 多文字分点展示/SS9 多文字分点展示.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0058-1-10-10",
+    "layer": "card",
+    "name": "10张图片以下可用轮播逐个依次放大动画（逐个放大展示效果）",
+    "summary": "10张图片以下可用轮播逐个依次放大动画（逐个放大展示效果） 以 向上路径 + exit_descend + 放大/缩小强调 组成页内动画链，共 90 行，时长 1000–1500 ms（中位 1000 ms）；按触发组逐拍揭示，含 30 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "1.00-1.50s",
+    "doc": "references/animation-library/cards/card-0058-1-10-10.md",
+    "recipe": "references/animation-library/cards/json/card-0058-1-10-10.json",
+    "aliases": [
+      "10张图逐个放大展示效果",
+      "10张图片以下可用轮播逐个依次放大动画（逐个放大展示效果）",
+      "10张图片以下可用轮播逐个依次放大动画",
+      "F0058",
+      "轮播",
+      "放大",
+      "平滑切换",
+      "多图旋转",
+      "时间轴目录"
+    ],
+    "engines": [
+      "timing"
+    ],
+    "tags": [
+      "轮播",
+      "放大"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播"
+    ],
+    "avoid_when": [
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0058",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高级感多图旋转平滑切换效果展示动画公司时间轴目录动态ppt模板/0-【精选4款】/1-10张图片以下可用轮播逐个依次放大动画/10张图逐个放大展示效果.pptx",
+    "generated": true,
+    "top_effects": [
+      "path_up",
+      "exit_descend",
+      "emphasis_grow_shrink"
+    ]
+  },
+  {
+    "id": "card-0059-2-25",
+    "layer": "card",
+    "name": "立体多图片平滑轮播（限25张以内）（圖片輪播）",
+    "summary": "立体多图片平滑轮播（限25张以内）（圖片輪播） 以 向左路径 组成页内动画链，共 4 行，时长 20000–20000 ms（中位 20000 ms）；按触发组逐拍揭示，含 4 行 path_* 路径（fill=hold 停在偏移终点，复刻时须预偏移或改用真正入场效果）。",
+    "category": "entrance-sequence",
+    "duration": "20.00-20.00s",
+    "doc": "references/animation-library/cards/card-0059-2-25.md",
+    "recipe": "references/animation-library/cards/json/card-0059-2-25.json",
+    "aliases": [
+      "圖片輪播",
+      "立体多图片平滑轮播（限25张以内）（圖片輪播）",
+      "立体多图片平滑轮播（限25张以内）",
+      "F0059",
+      "轮播",
+      "多图片",
+      "平滑",
+      "平滑切换",
+      "多图旋转",
+      "时间轴目录"
+    ],
+    "engines": [
+      "timing"
+    ],
+    "tags": [
+      "轮播",
+      "多图片",
+      "平滑"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播"
+    ],
+    "avoid_when": [
+      "直接照搬 path_* 落位：默认 fill=hold，会停在偏移终点",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0059",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高级感多图旋转平滑切换效果展示动画公司时间轴目录动态ppt模板/0-【精选4款】/2-立体多图片平滑轮播（限25张以内）/圖片輪播.pptx",
+    "generated": true,
+    "top_effects": [
+      "path_left"
+    ]
+  },
+  {
+    "id": "card-0060-3-ppt",
+    "layer": "card",
+    "name": "多图平滑轮播效果PPT",
+    "summary": "多图平滑轮播效果PPT 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 31 个、位移 3 个、换图 20 个、新进入 9 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0060-3-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0060-3-ppt.json",
+    "aliases": [
+      "多图平滑轮播效果",
+      "多图平滑轮播效果PPT",
+      "F0060",
+      "轮播",
+      "平滑",
+      "平滑切换",
+      "多图旋转",
+      "时间轴目录"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "轮播",
+      "平滑"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0060",
+        "slides": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "source_path": "templates/library/高级感多图旋转平滑切换效果展示动画公司时间轴目录动态ppt模板/0-【精选4款】/3-多图平滑轮播效果PPT/多图平滑轮播效果.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0061-4-ppt-ppt",
+    "layer": "card",
+    "name": "PPT转盘轮播套装（平滑套装）",
+    "summary": "PPT转盘轮播套装（平滑套装） 以 淡入 + 擦除进入 + 飞入 组成页内动画链，共 23 行，时长 500–1000 ms（中位 500 ms）；按触发组逐拍揭示，对象最终回到静态版式原位。",
+    "category": "entrance-sequence",
+    "duration": "0.50-1.00s",
+    "doc": "references/animation-library/cards/card-0061-4-ppt-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0061-4-ppt-ppt.json",
+    "aliases": [
+      "PPT转盘平滑套装",
+      "PPT转盘轮播套装（平滑套装）",
+      "PPT转盘轮播套装",
+      "F0061",
+      "轮播",
+      "转盘",
+      "平滑",
+      "平滑切换",
+      "多图旋转",
+      "时间轴目录"
+    ],
+    "engines": [
+      "morph",
+      "timing",
+      "transition"
+    ],
+    "tags": [
+      "轮播",
+      "转盘",
+      "平滑"
+    ],
+    "best_for": [
+      "作品集、团队照片、产品多图展示与案例轮播",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 2,
+    "evidence": [
+      {
+        "source": "f0061",
+        "slides": [
+          7,
+          11,
+          15
+        ]
+      }
+    ],
+    "source_path": "templates/library/高级感多图旋转平滑切换效果展示动画公司时间轴目录动态ppt模板/0-【精选4款】/4-PPT转盘轮播套装/PPT转盘平滑套装.pptx",
+    "generated": true,
+    "top_effects": [
+      "entrance_fade",
+      "entrance_wipe",
+      "entrance_fly"
+    ]
+  },
+  {
+    "id": "card-0063-1-ppt",
+    "layer": "card",
+    "name": "目录抽拉（抽拉效果展示PPT）",
+    "summary": "目录抽拉（抽拉效果展示PPT） 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 98 个、位移 19 个、缩放 7 个、换图 14 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0063-1-ppt.md",
+    "recipe": "references/animation-library/cards/json/card-0063-1-ppt.json",
+    "aliases": [
+      "抽拉效果展示PPT",
+      "目录抽拉（抽拉效果展示PPT）",
+      "目录抽拉",
+      "F0063",
+      "抽拉",
+      "目录",
+      "平滑切换",
+      "多图旋转",
+      "时间轴目录"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "抽拉",
+      "目录"
+    ],
+    "best_for": [
+      "章节导航、目录揭示与章节间丝滑过渡",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0063",
+        "slides": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_path": "templates/library/高级感多图旋转平滑切换效果展示动画公司时间轴目录动态ppt模板/1-目录抽拉/抽拉效果展示PPT.pptx",
+    "generated": true,
+    "top_effects": []
+  },
+  {
+    "id": "card-0064-2",
+    "layer": "card",
+    "name": "圆形平滑旋转时间轴",
+    "summary": "圆形平滑旋转时间轴 靠相邻状态页之间的 Morph 连续插值推进：同名对象匹配 64 个、位移 44 个、缩放 13 个、旋转 3 个；运动由两页同名对象的坐标/尺寸/角度差承担，而非逐对象弹入。",
+    "category": "morph-state",
+    "duration": "1.2-2.0s",
+    "doc": "references/animation-library/cards/card-0064-2.md",
+    "recipe": "references/animation-library/cards/json/card-0064-2.json",
+    "aliases": [
+      "素材",
+      "圆形平滑旋转时间轴",
+      "F0064",
+      "时间轴",
+      "旋转",
+      "平滑",
+      "平滑切换",
+      "多图旋转",
+      "时间轴目录"
+    ],
+    "engines": [
+      "morph",
+      "transition"
+    ],
+    "tags": [
+      "时间轴",
+      "旋转",
+      "平滑"
+    ],
+    "best_for": [
+      "发展历程、年度复盘、项目里程碑与阶段推进",
+      "前后状态共享对象、希望连续位移/缩放/旋转而非闪现的场景"
+    ],
+    "avoid_when": [
+      "相邻页对象类型不同或无法保持同名配对时（会退化为淡化）",
+      "信息量过大的正文页；先精简为一页一个结论再做动效"
+    ],
+    "difficulty": 1,
+    "evidence": [
+      {
+        "source": "f0064",
+        "slides": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "source_path": "templates/library/高级感多图旋转平滑切换效果展示动画公司时间轴目录动态ppt模板/2-圆形平滑旋转时间轴/素材.pptx",
+    "generated": true,
+    "top_effects": []
+  }
+]

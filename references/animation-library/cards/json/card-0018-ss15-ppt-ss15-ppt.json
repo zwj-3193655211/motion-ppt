@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "slide": 1,
+      "effects": [
+        {
+          "shape": "直角三角形 29",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 350,
+          "duration": 1.5,
+          "effect_options": {
+            "direction": "left"
+          }
+        },
+        {
+          "shape": "任意形状 30",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 700,
+          "duration": 1.5,
+          "effect_options": {
+            "direction": "left"
+          }
+        },
+        {
+          "shape": "任意形状 31",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 1.5,
+          "effect_options": {
+            "direction": "left"
+          }
+        },
+        {
+          "shape": "直角三角形 23",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 350,
+          "duration": 1.5,
+          "effect_options": {
+            "direction": "right"
+          }
+        },
+        {
+          "shape": "任意形状 25",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 700,
+          "duration": 1.5,
+          "effect_options": {
+            "direction": "right"
+          }
+        },
+        {
+          "shape": "任意形状 26",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 1.5,
+          "effect_options": {
+            "direction": "right"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "slide": 1,
+      "effects": [
+        {
+          "shape": "矩形 3",
+          "effect": "entrance_fly",
+          "trigger": "on-click",
+          "delay_ms": 0,
+          "duration": 1.5,
+          "effect_options": {
+            "direction": "down"
+          }
+        },
+        {
+          "shape": "矩形 6",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 1.5,
+          "effect_options": {
+            "direction": "down"
+          }
+        },
+        {
+          "shape": "矩形 2",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 1.5,
+          "effect_options": {
+            "direction": "down"
+          }
+        },
+        {
+          "shape": "矩形 7",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 1.5,
+          "effect_options": {
+            "direction": "down"
+          }
+        },
+        {
+          "shape": "矩形 8",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 1.5,
+          "effect_options": {
+            "direction": "down"
+          }
+        },
+        {
+          "shape": "矩形 12",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 1.5,
+          "effect_options": {
+            "direction": "down"
+          }
+        }
+      ]
+    }
+  ]
+}

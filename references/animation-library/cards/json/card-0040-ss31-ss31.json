@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "slide": 7,
+      "effects": [
+        {
+          "shape": "组合 140",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.8,
+          "effect_options": {
+            "direction": "right"
+          }
+        },
+        {
+          "shape": "组合 148",
+          "effect": "entrance_fly",
+          "trigger": "with-previous",
+          "delay_ms": 0,
+          "duration": 0.8,
+          "effect_options": {
+            "direction": "up"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1140 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "file_id": "f0001",
+      "source": "deck500",
+      "path": "templates/library/最新500页全动画PPT模板/15 种金字塔图形-金字塔.pptx",
+      "status": "excluded",
+      "reason": "static-asset-or-instructions",
+      "cards": []
+    },
+    {
+      "file_id": "f0002",
+      "source": "deck500",
+      "path": "templates/library/最新500页全动画PPT模板/19 张年会背景-背景.pptx",
+      "status": "excluded",
+      "reason": "static-asset-or-instructions",
+      "cards": []
+    },
+    {
+      "file_id": "f0003",
+      "source": "deck500",
+      "path": "templates/library/最新500页全动画PPT模板/200 个医疗图标-图标.pptx",
+      "status": "excluded",
+      "reason": "static-asset-or-instructions",
+      "cards": []
+    },
+    {
+      "file_id": "f0004",
+      "source": "deck500",
+      "path": "templates/library/最新500页全动画PPT模板/54 张国风背景-背景.pptx",
+      "status": "excluded",
+      "reason": "static-asset-or-instructions",
+      "cards": []
+    },
+    {
+      "file_id": "f0005",
+      "source": "deck500",
+      "path": "templates/library/最新500页全动画PPT模板/59 张白色背景-背景.pptx",
+      "status": "excluded",
+      "reason": "static-asset-or-instructions",
+      "cards": []
+    },
+    {
+      "file_id": "f0006",
+      "source": "deck500",
+      "path": "templates/library/最新500页全动画PPT模板/63 个3D类箭头-箭头.pptx",
+      "status": "excluded",
+      "reason": "static-asset-or-instructions",
+      "cards": []
+    },
+    {
+      "file_id": "f0007",
+      "source": "deck500",
+      "path": "templates/library/最新500页全动画PPT模板/【动画版】500页创意图文排版PPT模板-深蓝版.pptx",
+      "status": "card",
+      "cards": [
+        "card-0007-500-ppt-500-ppt"
+      ],
+      "representative_slide": 17,
+      "aliases": [
+        "【动画版】500页创意图文排版PPT模板-深蓝版",
+        "最新500页全动画PPT模板（【动画版】500页创意图文排版PPT模板-深蓝版）",
+        "最新500页全动画PPT模板",
+        "F0007",
+        "500页全动画",
+        "500页模板",
+        "创意图文排版"
+      ]
+    },
+    {
+      "file_id": "f0008",
+      "source": "deck500",
+      "path": "templates/library/最新500页全动画PPT模板/【动画版】500页创意图文排版PPT模板-深青版.pptx",
+      "status": "alias",
+      "alias_of": "f0007",
+      "cards": [
+        "card-0007-500-ppt-500-ppt"
+      ],
+      "reason": "color-variant-of-deck500"
+    },
+    {
+      "file_id": "f0009",
+      "source": "deck500",
+      "path": "templates/library/最新500页全动画PPT模板/【动画版】500页创意图文排版PPT模板-紫金版.pptx",
+      "status": "alias",
+      "alias_of": "f0007",
+      "cards": [
+        "card-0007-500-ppt-500-ppt"
+      ],
+      "reason": "color-variant-of-deck500"
+    },
+    {
+      "file_id": "f0010",
+      "source": "deck500",
+      "path": "templates/library/最新500页全动画PPT模板/【动画版】500页创意图文排版PPT模板-红金版.pptx",
+      "status": "alias",
+      "alias_of": "f0007",
+      "cards": [
+        "card-0007-500-ppt-500-ppt"
+      ],
+      "reason": "color-variant-of-deck500"
+    },
+    {
+      "file_id": "f0011",
+      "source": "deck500",
+      "path": "templates/library/最新500页全动画PPT模板/【动画版】500页创意图文排版PPT模板-蓝金版.pptx",
+      "status": "alias",
+      "alias_of": "f0007",
+      "cards": [
+        "card-0007-500-ppt-500-ppt"
+      ],
+      "reason": "color-variant-of-deck500"
+    },
+    {
+      "file_id": "f0012",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS1 照片汇聚爱心拼图动画(可放30张照片)/SS1【一页PPT模板】照片汇聚爱心拼图动画(可放30张照片).pptx",
+      "status": "unparsed",
+      "reason": "no-representative-page",
+      "cards": [
+        "card-0012-ss1-30-ss1-ppt-30"
+      ]
+    },
+    {
+      "file_id": "f0013",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS10 目录页/SS10 目录页.pptx",
+      "status": "card",
+      "cards": [
+        "card-0013-ss10-ss10"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS10 目录页",
+        "F0013",
+        "目录",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0014",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS11 图片墙ppt动画动态模板多图轮播走马灯人物团队产品企业介绍曲面4/SS11 图片墙ppt动画动态模板多图轮播走马灯人物团队产品企业介绍曲面4.pptx",
+      "status": "card",
+      "cards": [
+        "card-0014-ss11-ppt-4-ss11-ppt-4"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS11 图片墙ppt动画动态模板多图轮播走马灯人物团队产品企业介绍曲面4",
+        "F0014",
+        "轮播",
+        "图片墙",
+        "走马灯",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0015",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS12 PPT20图轮播模板/SS12 PPT20图轮播模板.pptx",
+      "status": "card",
+      "cards": [
+        "card-0015-ss12-ppt20-ss12-ppt20"
+      ],
+      "representative_slide": 18,
+      "aliases": [
+        "SS12 PPT20图轮播模板",
+        "F0015",
+        "轮播",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0016",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS13 ppt模板聚光灯效果高级感效果动态课件工作汇报/SS13 ppt模板聚光灯效果高级感效果动态课件工作汇报.pptx",
+      "status": "card",
+      "cards": [
+        "card-0016-ss13-ppt-ss13-ppt"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS13 ppt模板聚光灯效果高级感效果动态课件工作汇报",
+        "F0016",
+        "聚光灯",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0017",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS14 PPT不规则大气高级动态封面开场-乘风破浪踏浪前行     1111/SS14 PPT不规则大气高级动态封面开场-乘风破浪踏浪前行.pptx",
+      "status": "card",
+      "cards": [
+        "card-0017-ss14-ppt-1111-ss14-ppt"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS14 PPT不规则大气高级动态封面开场-乘风破浪踏浪前行",
+        "SS14 PPT不规则大气高级动态封面开场-乘风破浪踏浪前行 1111",
+        "F0017",
+        "封面",
+        "开场",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0018",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS15 PPT大气动态开场封面模板-道阻且长行则将至/SS15 PPT大气动态开场封面模板-道阻且长行则将至.pptx",
+      "status": "card",
+      "cards": [
+        "card-0018-ss15-ppt-ss15-ppt"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS15 PPT大气动态开场封面模板-道阻且长行则将至",
+        "F0018",
+        "封面",
+        "开场",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0019",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS16 PPT动态创意丝滑切换过渡页模板/SS16 PPT动态创意丝滑切换过渡页模板.pptx",
+      "status": "card",
+      "cards": [
+        "card-0019-ss16-ppt-ss16-ppt"
+      ],
+      "representative_slide": 5,
+      "aliases": [
+        "SS16 PPT动态创意丝滑切换过渡页模板",
+        "F0019",
+        "过渡",
+        "丝滑",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0020",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS17 PPT动态多图片放大展示模板/SS17 PPT动态多图片放大展示模板 作品效果4张图.pptx",
+      "status": "card",
+      "cards": [
+        "card-0020-ss17-ppt-ss17-ppt-4"
+      ],
+      "representative_slide": 2,
+      "aliases": [
+        "SS17 PPT动态多图片放大展示模板 作品效果4张图",
+        "SS17 PPT动态多图片放大展示模板",
+        "F0020",
+        "放大",
+        "多图片",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0021",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS17 PPT动态多图片放大展示模板/SS17 PPT动态多图片放大展示模板 作品效果5张图.pptx",
+      "status": "card",
+      "cards": [
+        "card-0021-ss17-ppt-ss17-ppt-5"
+      ],
+      "representative_slide": 4,
+      "aliases": [
+        "SS17 PPT动态多图片放大展示模板 作品效果5张图",
+        "SS17 PPT动态多图片放大展示模板",
+        "F0021",
+        "放大",
+        "多图片",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0022",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS18 PPT结尾-愿你我更上一层楼   1结尾用1111/SS18 PPT结尾-愿你我更上一层楼.pptx",
+      "status": "card",
+      "cards": [
+        "card-0022-ss18-ppt-1-1111-ss18-ppt"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS18 PPT结尾-愿你我更上一层楼",
+        "SS18 PPT结尾-愿你我更上一层楼 1结尾用1111",
+        "F0022",
+        "结尾",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0023",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS19 PPT丨仅8张图圆环旋转滚动轮播照片动画模板素材 1111/SS19 PPT丨仅8张图圆环旋转滚动轮播照片动画模板素材.pptx",
+      "status": "card",
+      "cards": [
+        "card-0023-ss19-ppt-8-1111-ss19-ppt-8"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS19 PPT丨仅8张图圆环旋转滚动轮播照片动画模板素材",
+        "SS19 PPT丨仅8张图圆环旋转滚动轮播照片动画模板素材 1111",
+        "F0023",
+        "轮播",
+        "旋转",
+        "圆环",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0024",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS2 PPT自动旋转目录/SS2 PPT自动旋转目录.pptx",
+      "status": "card",
+      "cards": [
+        "card-0024-ss2-ppt-ss2-ppt"
+      ],
+      "representative_slide": 2,
+      "aliases": [
+        "SS2 PPT自动旋转目录",
+        "F0024",
+        "目录",
+        "旋转",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0025",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS20 PPT四点内容抽拉展示排版模板/SS20 PPT四点内容抽拉展示排版模板.pptx",
+      "status": "card",
+      "cards": [
+        "card-0025-ss20-ppt-ss20-ppt"
+      ],
+      "representative_slide": 2,
+      "aliases": [
+        "SS20 PPT四点内容抽拉展示排版模板",
+        "F0025",
+        "抽拉",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0026",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS21 圖片輪播/21圖片輪播.pptx",
+      "status": "card",
+      "cards": [
+        "card-0026-ss21-21"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "21圖片輪播",
+        "SS21 圖片輪播",
+        "F0026",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0027",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS22 祁厅长团支书竞选班长红色版（动画版）/SS22 祁厅长团支书竞选班长红色版（动画版）.pptx",
+      "status": "card",
+      "cards": [
+        "card-0027-ss22-ss22"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS22 祁厅长团支书竞选班长红色版（动画版）",
+        "F0027",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0028",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS23 大学生职业规划 .pptx/SS23 大学生职业规划 .pptx",
+      "status": "card",
+      "cards": [
+        "card-0028-ss23-pptx-ss23"
+      ],
+      "representative_slide": 2,
+      "aliases": [
+        "SS23 大学生职业规划",
+        "SS23 大学生职业规划 .pptx",
+        "F0028",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0029",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS24 PPT转盘旋转过渡 内容页版本（6点）     中间段1111/SS24 PPT转盘旋转过渡 内容页版本（6点）.pptx",
+      "status": "card",
+      "cards": [
+        "card-0029-ss24-ppt-6-1111-ss24-ppt-6"
+      ],
+      "representative_slide": 2,
+      "aliases": [
+        "SS24 PPT转盘旋转过渡 内容页版本（6点）",
+        "SS24 PPT转盘旋转过渡 内容页版本（6点） 中间段1111",
+        "F0029",
+        "转盘",
+        "过渡",
+        "旋转",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0030",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS24 PPT转盘旋转过渡 内容页版本（6点）     中间段1111/过渡页专用版本（6点0.pptx",
+      "status": "card",
+      "cards": [
+        "card-0030-ss24-ppt-6-1111-6-0"
+      ],
+      "representative_slide": 7,
+      "aliases": [
+        "过渡页专用版本（6点0",
+        "SS24 PPT转盘旋转过渡 内容页版本（6点） 中间段1111（过渡页专用版本）",
+        "SS24 PPT转盘旋转过渡 内容页版本（6点） 中间段1111",
+        "F0030",
+        "转盘",
+        "过渡",
+        "旋转",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0031",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS25 PPT转盘平滑套装.pptx/SS25 PPT转盘平滑套装.pptx",
+      "status": "card",
+      "cards": [
+        "card-0031-ss25-ppt-pptx-ss25-ppt"
+      ],
+      "representative_slide": 7,
+      "aliases": [
+        "SS25 PPT转盘平滑套装",
+        "SS25 PPT转盘平滑套装.pptx",
+        "F0031",
+        "转盘",
+        "平滑",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0032",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS25 PPT转盘平滑套装.pptx/模板修改注意事项（必读）.pptx",
+      "status": "excluded",
+      "reason": "static-asset-or-instructions",
+      "cards": []
+    },
+    {
+      "file_id": "f0033",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS26 PPT多图片放大轮播 作品效果4张图/SS26 PPT多图片放大轮播 作品效果4张图.pptx",
+      "status": "card",
+      "cards": [
+        "card-0033-ss26-ppt-4-ss26-ppt-4"
+      ],
+      "representative_slide": 2,
+      "aliases": [
+        "SS26 PPT多图片放大轮播 作品效果4张图",
+        "F0033",
+        "轮播",
+        "放大",
+        "多图片",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0034",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS26 PPT多图片放大轮播 作品效果4张图/作品效果5张图.pptx",
+      "status": "card",
+      "cards": [
+        "card-0034-ss26-ppt-4-5"
+      ],
+      "representative_slide": 4,
+      "aliases": [
+        "作品效果5张图",
+        "SS26 PPT多图片放大轮播（作品效果5张图）",
+        "SS26 PPT多图片放大轮播 作品效果4张图",
+        "F0034",
+        "轮播",
+        "放大",
+        "多图片",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0035",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS27 撕纸剪贴报PPT/SS27 撕纸剪贴报PPT.pptx",
+      "status": "unparsed",
+      "reason": "no-readable-motion",
+      "cards": [
+        "card-0035-ss27-ppt-ss27-ppt"
+      ]
+    },
+    {
+      "file_id": "f0036",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS28 时间轴平滑移动/SS28 时间轴平滑移动.pptx",
+      "status": "card",
+      "cards": [
+        "card-0036-ss28-ss28"
+      ],
+      "representative_slide": 4,
+      "aliases": [
+        "SS28 时间轴平滑移动",
+        "F0036",
+        "时间轴",
+        "平滑",
+        "平滑移动",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0037",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS29 蓝色时间轴原创超酷发展历程时间轴/SS29 蓝色时间轴原创超酷发展历程时间轴.pptx",
+      "status": "card",
+      "cards": [
+        "card-0037-ss29-ss29"
+      ],
+      "representative_slide": 85,
+      "aliases": [
+        "SS29 蓝色时间轴原创超酷发展历程时间轴",
+        "F0037",
+        "时间轴",
+        "发展",
+        "历程",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0038",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS3 PPT图片轮播-多图片轮播-风景/SS3 PPT图片轮播-多图片轮播-风景.pptx",
+      "status": "card",
+      "cards": [
+        "card-0038-ss3-ppt-ss3-ppt"
+      ],
+      "representative_slide": 3,
+      "aliases": [
+        "SS3 PPT图片轮播-多图片轮播-风景",
+        "F0038",
+        "轮播",
+        "多图片",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0039",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS30 PPT过渡-圆圈过渡页/SS30 PPT过渡-圆圈过渡页.pptx",
+      "status": "card",
+      "cards": [
+        "card-0039-ss30-ppt-ss30-ppt"
+      ],
+      "representative_slide": 2,
+      "aliases": [
+        "SS30 PPT过渡-圆圈过渡页",
+        "F0039",
+        "过渡",
+        "圆圈",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0040",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS31 图片轮播效果  升级版/SS31 图片轮播效果  升级版.pptx",
+      "status": "card",
+      "cards": [
+        "card-0040-ss31-ss31"
+      ],
+      "representative_slide": 7,
+      "aliases": [
+        "SS31 图片轮播效果  升级版",
+        "SS31 图片轮播效果 升级版",
+        "F0040",
+        "轮播",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0041",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS32 10张图片以下可用轮播逐个依次放大展示动画模板素材/SS32  10张图逐个放大展示效果.pptx",
+      "status": "card",
+      "cards": [
+        "card-0041-ss32-10-ss32-10"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS32  10张图逐个放大展示效果",
+        "SS32 10张图片以下可用轮播逐个依次放大展示动画模板素材（逐个放大展示效果）",
+        "SS32 10张图片以下可用轮播逐个依次放大展示动画模板素材",
+        "F0041",
+        "轮播",
+        "放大",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0042",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS33 PPT旋转目录/6点平滑目录页.pptx",
+      "status": "card",
+      "cards": [
+        "card-0042-ss33-ppt-6"
+      ],
+      "representative_slide": 2,
+      "aliases": [
+        "6点平滑目录页",
+        "SS33 PPT旋转目录（6点平滑目录页）",
+        "SS33 PPT旋转目录",
+        "F0042",
+        "目录",
+        "旋转",
+        "平滑",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0043",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS33 PPT旋转目录/SS33 PPT旋转目录 4点平滑目录页.pptx",
+      "status": "card",
+      "cards": [
+        "card-0043-ss33-ppt-ss33-ppt-4"
+      ],
+      "representative_slide": 2,
+      "aliases": [
+        "SS33 PPT旋转目录 4点平滑目录页",
+        "SS33 PPT旋转目录",
+        "F0043",
+        "目录",
+        "旋转",
+        "平滑",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0044",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS34 夯大力/SS34 夯大力.pptx",
+      "status": "card",
+      "cards": [
+        "card-0044-ss34-ss34"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS34 夯大力",
+        "F0044",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0045",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS35 PPT结尾-thanks上下闭合结尾/SS35 PPT结尾-thanks上下闭合结尾.pptx",
+      "status": "card",
+      "cards": [
+        "card-0045-ss35-ppt-thanks-ss35-ppt-thanks"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS35 PPT结尾-thanks上下闭合结尾",
+        "F0045",
+        "结尾",
+        "上下闭合",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0046",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS36 多图排版模板PPT平滑轮播照片ppt图片轮播滚动播放效果素材/SS36 多图排版模板PPT平滑轮播照片ppt图片轮播滚动播放效果素材.pptx",
+      "status": "card",
+      "cards": [
+        "card-0046-ss36-ppt-ppt-ss36-ppt-ppt"
+      ],
+      "representative_slide": 4,
+      "aliases": [
+        "SS36 多图排版模板PPT平滑轮播照片ppt图片轮播滚动播放效果素材",
+        "F0046",
+        "轮播",
+        "平滑",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0047",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS37   风车ppt/SS37    11.18风车ppt.pptx",
+      "status": "card",
+      "cards": [
+        "card-0047-ss37-ppt-ss37-11-18-ppt"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS37    11.18风车ppt",
+        "SS37 11.18风车ppt",
+        "SS37 风车ppt",
+        "F0047",
+        "风车",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0048",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS38 PPT封面镂空形状/SS38 PPT封面镂空形状 PPT回顾过去开启新征程.pptx",
+      "status": "card",
+      "cards": [
+        "card-0048-ss38-ppt-ss38-ppt-ppt"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS38 PPT封面镂空形状 PPT回顾过去开启新征程",
+        "SS38 PPT封面镂空形状",
+        "F0048",
+        "封面",
+        "镂空",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0049",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS39 平面设计师/SS39 平面设计师.pptx",
+      "status": "card",
+      "cards": [
+        "card-0049-ss39-ss39"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS39 平面设计师",
+        "F0049",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0050",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS4 ppt模板高级感丝滑动画动态课件工作汇报        11111/SS4 ppt模板高级感丝滑动画动态课件工作汇报.pptx",
+      "status": "card",
+      "cards": [
+        "card-0050-ss4-ppt-11111-ss4-ppt"
+      ],
+      "representative_slide": 2,
+      "aliases": [
+        "SS4 ppt模板高级感丝滑动画动态课件工作汇报",
+        "SS4 ppt模板高级感丝滑动画动态课件工作汇报 11111",
+        "F0050",
+        "丝滑",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0051",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS40 PPT转盘丝滑旋转套装模板/SS40 PPT转盘丝滑旋转套装模板.pptx",
+      "status": "card",
+      "cards": [
+        "card-0051-ss40-ppt-ss40-ppt"
+      ],
+      "representative_slide": 7,
+      "aliases": [
+        "SS40 PPT转盘丝滑旋转套装模板",
+        "F0051",
+        "转盘",
+        "旋转",
+        "丝滑",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0052",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS40 PPT转盘丝滑旋转套装模板/模板修改注意事项（必读）.pptx",
+      "status": "excluded",
+      "reason": "static-asset-or-instructions",
+      "cards": []
+    },
+    {
+      "file_id": "f0053",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS5 屏幕中央图片轮播/SS5 屏幕中央图片轮播.pptx",
+      "status": "card",
+      "cards": [
+        "card-0053-ss5-ss5"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS5 屏幕中央图片轮播",
+        "F0053",
+        "轮播",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0054",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS6 创意趣味课堂教学课件模板【图片轮播效果】可导入希沃白板使用/SS6 创意趣味课堂教学课件模板【图片轮播效果】可导入希沃白板使用.pptx",
+      "status": "card",
+      "cards": [
+        "card-0054-ss6-ss6"
+      ],
+      "representative_slide": 5,
+      "aliases": [
+        "SS6 创意趣味课堂教学课件模板【图片轮播效果】可导入希沃白板使用",
+        "F0054",
+        "轮播",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0055",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS7 多图片轮播/SS7 多图片轮播.pptx",
+      "status": "card",
+      "cards": [
+        "card-0055-ss7-ss7"
+      ],
+      "representative_slide": 3,
+      "aliases": [
+        "SS7 多图片轮播",
+        "F0055",
+        "轮播",
+        "多图片",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0056",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS8 多图片循环轮播/SS8 多图片循环轮播.pptx",
+      "status": "card",
+      "cards": [
+        "card-0056-ss8-ss8"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "SS8 多图片循环轮播",
+        "F0056",
+        "轮播",
+        "多图片",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0057",
+      "source": "ss",
+      "path": "templates/library/高端ppt模板屎盆子镶金边PPT素材高端动态快闪年终总结模板/SS 屎盆子镶金边ppt合集60套/SS9 多文字分点展示/SS9 多文字分点展示.pptx",
+      "status": "card",
+      "cards": [
+        "card-0057-ss9-ss9"
+      ],
+      "representative_slide": 3,
+      "aliases": [
+        "SS9 多文字分点展示",
+        "F0057",
+        "文字分点",
+        "快闪",
+        "年终总结",
+        "屎盆子镶金边",
+        "SS 合集"
+      ]
+    },
+    {
+      "file_id": "f0058",
+      "source": "smooth",
+      "path": "templates/library/高级感多图旋转平滑切换效果展示动画公司时间轴目录动态ppt模板/0-【精选4款】/1-10张图片以下可用轮播逐个依次放大动画/10张图逐个放大展示效果.pptx",
+      "status": "card",
+      "cards": [
+        "card-0058-1-10-10"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "10张图逐个放大展示效果",
+        "10张图片以下可用轮播逐个依次放大动画（逐个放大展示效果）",
+        "10张图片以下可用轮播逐个依次放大动画",
+        "F0058",
+        "轮播",
+        "放大",
+        "平滑切换",
+        "多图旋转",
+        "时间轴目录"
+      ]
+    },
+    {
+      "file_id": "f0059",
+      "source": "smooth",
+      "path": "templates/library/高级感多图旋转平滑切换效果展示动画公司时间轴目录动态ppt模板/0-【精选4款】/2-立体多图片平滑轮播（限25张以内）/圖片輪播.pptx",
+      "status": "card",
+      "cards": [
+        "card-0059-2-25"
+      ],
+      "representative_slide": 1,
+      "aliases": [
+        "圖片輪播",
+        "立体多图片平滑轮播（限25张以内）（圖片輪播）",
+        "立体多图片平滑轮播（限25张以内）",
+        "F0059",
+        "轮播",
+        "多图片",
+        "平滑",
+        "平滑切换",
+        "多图旋转",
+        "时间轴目录"
+      ]
+    },
+    {
+      "file_id": "f0060",
+      "source": "smooth",
+      "path": "templates/library/高级感多图旋转平滑切换效果展示动画公司时间轴目录动态ppt模板/0-【精选4款】/3-多图平滑轮播效果PPT/多图平滑轮播效果.pptx",
+      "status": "card",
+      "cards": [
+        "card-0060-3-ppt"
+      ],
+      "representative_slide": 4,
+      "aliases": [
+        "多图平滑轮播效果",
+        "多图平滑轮播效果PPT",
+        "F0060",
+        "轮播",
+        "平滑",
+        "平滑切换",
+        "多图旋转",
+        "时间轴目录"
+      ]
+    },
+    {
+      "file_id": "f0061",
+      "source": "smooth",
+      "path": "templates/library/高级感多图旋转平滑切换效果展示动画公司时间轴目录动态ppt模板/0-【精选4款】/4-PPT转盘轮播套装/PPT转盘平滑套装.pptx",
+      "status": "card",
+      "cards": [
+        "card-0061-4-ppt-ppt"
+      ],
+      "representative_slide": 7,
+      "aliases": [
+        "PPT转盘平滑套装",
+        "PPT转盘轮播套装（平滑套装）",
+        "PPT转盘轮播套装",
+        "F0061",
+        "轮播",
+        "转盘",
+        "平滑",
+        "平滑切换",
+        "多图旋转",
+        "时间轴目录"
+      ]
+    },
+    {
+      "file_id": "f0062",
+      "source": "smooth",
+      "path": "templates/library/高级感多图旋转平滑切换效果展示动画公司时间轴目录动态ppt模板/0-【精选4款】/4-PPT转盘轮播套装/模板修改注意事项（必读）.pptx",
+      "status": "excluded",
+      "reason": "static-asset-or-instructions",
+      "cards": []
+    },
+    {
+      "file_id": "f0063",
+      "source": "smooth",
+      "path": "templates/library/高级感多图旋转平滑切换效果展示动画公司时间轴目录动态ppt模板/1-目录抽拉/抽拉效果展示PPT.pptx",
+      "status": "card",
+      "cards": [
+        "card-0063-1-ppt"
+      ],
+      "representative_slide": 2,
+      "aliases": [
+        "抽拉效果展示PPT",
+        "目录抽拉（抽拉效果展示PPT）",
+        "目录抽拉",
+        "F0063",
+        "抽拉",
+        "目录",
+        "平滑切换",
+        "多图旋转",
+        "时间轴目录"
+      ]
+    },
+    {
+      "file_id": "f0064",
+      "source": "smooth",
+      "path": "templates/library/高级感多图旋转平滑切换效果展示动画公司时间轴目录动态ppt模板/2-圆形平滑旋转时间轴/素材.pptx",
+      "status": "card",
+      "cards": [
+        "card-0064-2"
+      ],
+      "representative_slide": 4,
+      "aliases": [
+        "素材",
+        "圆形平滑旋转时间轴",
+        "F0064",
+        "时间轴",
+        "旋转",
+        "平滑",
+        "平滑切换",
+        "多图旋转",
+        "时间轴目录"
+      ]
+    }
+  ]
+}

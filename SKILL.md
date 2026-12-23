@@ -1,6 +1,6 @@
 ---
 name: motion-ppt
-description: 制作、修改或动效化 PowerPoint 演示文稿（PPT / PPTX）。支持原创排版、按外部模板或用户原稿改字和图表、给已有文件添加可编辑的原生动画。需要按讲稿分拍、点击揭晓、Morph 平滑切换、排练或检查放映节奏时使用。
+description: 制作、修改或动效化 PowerPoint 演示文稿（PPT / PPTX）。支持原创排版、按外部模板或用户原稿改字和图表、给已有文件添加可编辑的原生动画。内置按意图检索的动画制作库，可复用逐项提炼的入场、图库、转盘、时间轴与 Morph 方案。需要按讲稿分拍、点击揭晓、平滑切换、排练或检查放映节奏时使用。
 ---
 
 # motion-ppt
@@ -9,7 +9,7 @@ description: 制作、修改或动效化 PowerPoint 演示文稿（PPT / PPTX）
 
 核心路线：
 
-**确定内容结构 → 选模板 / 原创设计 → 生成静态成稿 → 检查文字与版式 →（仅当用户要动画/动效时）编排动画 → 写入 timing/转场 → 语义回读 → PowerPoint 放映验收**
+**确定内容结构 → 选模板 / 原创设计 → 生成静态成稿 → 检查文字与版式 →（仅当用户要动画/动效时）查动画索引并读命中的制作文档 → 改写对象/计划 → 写入 timing/转场 → 语义回读 → PowerPoint 放映验收**
 
 ## 0. 先沟通，再定内容与叙事
 
@@ -26,6 +26,7 @@ description: 制作、修改或动效化 PowerPoint 演示文稿（PPT / PPTX）
 | 用户情况 | 路线 |
 |---|---|
 | 指定了模板 slug、模板库、模板文件或“用我给的模板” | **A. 模板成稿** |
+| 给了一份被模仿的 PPT / 参考稿，要求看懂结构、图层、动画、逻辑后仿做新稿或直接在原稿上改 | **A2. 参考 PPT 深度模仿（先备份）**，见 2.5 |
 | 没指定模板，要求原创、简洁、按内容设计，或可用模板不合适 | **B. 原创设计** |
 | 已有一份静态 `.pptx`，只要求加/改动画 | **C. 纯动效** |
 | 已有带动画模板，只改转场/Morph 或保留原动画 | `apply` 中只写 `transition`，省略 `effects` |
@@ -131,6 +132,26 @@ $cli = "$skill\scripts\motion_ppt.py"
 
 限制：当前 `selected_slides` 必须唯一，不能克隆同一模板页；表格单元格尚不是可替换 slot；装饰性圆环/箭头不会随文字自动改变比例。
 
+### 2.5 路线 A2：参考 PPT 深度解剖 + 模仿 + 先备份原位改
+
+用户给的是「一份需要被模仿的 PPT + 自己的主题/需求」时，不要直接换字。先解剖，再按蓝图模仿：
+
+```powershell
+& $py -X utf8 $cli imitate analyze "D:\deck\参考稿.pptx" `
+  --report "out\anatomy.md" --out "out\anatomy.json"
+& $py -X utf8 $cli edits scaffold "D:\deck\参考稿.pptx" "out\edits.json" --slides 1,2,4,16
+# 填 new_text、删除 _todo 后，二选一：
+& $py -X utf8 $cli imitate build "D:\deck\参考稿.pptx" "out\edits.json" `
+  --output "out\my-deck.pptx" --strict
+& $py -X utf8 $cli imitate build "D:\deck\参考稿.pptx" "out\edits.json" `
+  --in-place --strict --backup-dir "D:\deck\backup"
+```
+
+- `imitate analyze` 同时解析逻辑流、版式家族、视觉 DNA、OOXML 图层 z-order/组合与遮挡/配套组件、原生动画与转场、媒体 timing 风险，输出可直接执行的「模仿蓝图」；
+- **原位修改硬规则**：`imitate build --in-place` 与 `imitate backup` 都会先生成 SHA256 校验过的备份，校验失败或保留页动画/转场丢失即拒绝写回；失败时源稿字节不变、备份保留；
+- 默认生成新副本，只有用户明确要求「直接在这份 PPT 上改」且已确认允许覆盖时才用 `--in-place`（覆盖已有文件仍需先问用户）；
+- 完整字段说明、三种模仿深度与安全契约见 [`references/reference-imitation.md`](references/reference-imitation.md)。
+
 ## 3. 路线 B：不指定模板，直接用原创设计系统
 
 没有模板也能生成完整、统一、可编辑的 16:9 成稿。原创模式提供 **6 套主题 + 16 种版式**（其中 4 种是配图版式），输出原生文字与形状，不把页面压成图片。视觉语言是开放网格、细规则线、大字号结论、单一视觉锚点和充足留白；卡片/指标/时间轴不套圆角面板。
@@ -209,17 +230,34 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_
 
 完整字段、主题和每种版式的数据格式见 [`references/original-design.md`](references/original-design.md)。
 
-### 3.2 配图：先找素材，再排版
+### 3.2 配图：先探测、再询问、然后才排版
 
-配图不是可选项。内容页只要有一个能配图的观点，就先走一遍素材管线，按可得性依次尝试：
+配图不是可选项，但**来源因用户与 agent 而异**：豆包、Codex 等 agent 自带绘图能力，不需要额外 skill；别的 agent 或别的电脑可能既没有生图 skill 也没有 API。因此**不要假定某个绘图 skill / 密钥一定存在，也不要硬编码本机路径**。动手前先探测：
 
-1. **用户提供的素材**（截图、照片、旧 PPT 导出图）——最优先，直接放进 `assets/`；
-2. **生图模型**（本机有 `faroapi-image-gen` 等生图 skill 时）——先列模型与价格，再按页面用途生成 16:9 或方图；
-3. **网络检索**——只取授权清晰、可署名的图片，并在 `credit` 里写来源；
-4. **代码绘制**（Pillow / matplotlib / SVG 导出 PNG）——流程图、示意图、结构图优先自己画，风格可控；
-5. **其它 skill / MCP**——用户环境里有绘图、截图、图表工具时直接调用。
+```powershell
+& $py -X utf8 $cli asset-sources            # 人读：能力清单 + 发现的本机绘图 skill + 询问话术
+& $py -X utf8 $cli asset-sources --json     # 机器读：capabilities / skills / custom_tools / question
+```
 
-每张图都要登记 `path` / `caption` / `credit`，让页面上的说明文字知道来源；宽图（截图、流程图）在 `gallery` 里用 `"fit": "contain"` 避免被裁掉。详见 [`references/visual-assets.md`](references/visual-assets.md)。
+探测按运行时环境报告：`svg`、`code`（Pillow / matplotlib）、`skill`（扫描 `~/.agents/skills`、`~/.workbuddy/skills` 及 `MOTION_PPT_SKILL_DIRS` 中含绘图关键词的技能与凭据状态）、`custom_tools`（`asset-sources.json` 配置的绘图命令）；`web` 与 `agent-native` 属于 **`agent-dependent`**，CLI 探测不到，必须问当前 agent / 用户。
+
+探测后按当前 agent 能力问用户（每组 2–4 个选项，完整清单见 [`visual-assets.md`](references/visual-assets.md)）：
+
+- **组 A（要不要图、谁出）**：A 不使用配图 / B 用户前期提供素材 / C 先留占位、后期自行补充 / D 由 AI 生成或检索；
+- **组 B（若选 D，走哪条路）**：A 当前 agent 自带绘图（直接用其产物登记 `assets`，无需外部 skill） / B SVG 矢量绘图 / C 代码绘图 / D 联网搜索或调用用户指定的工具 / skill。
+
+选项确定后按来源执行：
+
+1. **用户提供的素材**：复制到 `assets/`，保留原文件名；
+2. **后期自行补充**：在 `assets` 登记 `{"status": "pending", "caption": "..."}`，构建时生成可见的原生占位框并在报告 `pending_assets` 列出，**不谎称已完成配图**；
+3. **SVG 矢量绘图**（流程图、架构图、示意图、图标）：用 `svg diagram` 生成与主题配色一致的 SVG 源 + PNG 渲染双份文件，或用 `svg render` 把已有 SVG（子集）渲染成 PNG，再登记进 `assets`；SVG 作为**资产来源**，幻灯片仍是原生可编辑形状，不把整页压成 SVG；
+4. **代码绘图**（Pillow / matplotlib）：数据图、结构图优先自绘，线宽与配色跟主题一致；
+5. **联网搜索**：只取授权清晰、可署名的图片，`credit` 写来源与作者；
+6. **用户指定的工具 / skill 绘图**：在 `asset-sources.json` 里登记命令模板（`{prompt}` / `{size}` / `{output}`），用 `asset-generate` 调用；本机探测到的技能只是**候选示例**，是否使用由用户决定；
+7. **生图模型付费 API**：先列模型与单价，用户同意后再生成，生成后报告实际张数与花费；
+8. **不使用配图**：退回纯文字/数据版式，不硬塞图。
+
+每张图都要登记 `path` / `caption` / `credit`，SVG 还可附 `svg` 字段保留矢量源；宽图（截图、流程图）在 `gallery` 里用 `"fit": "contain"` 避免被裁掉。详见 [`references/visual-assets.md`](references/visual-assets.md)。
 
 ### 3.3 构建原创静态稿
 
@@ -251,7 +289,25 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_
 
 ### 4.0 先决定观众每一刻看什么
 
-编排前先读 [从讲稿到放映的动效设计](references/motion-direction.md)。为关键页写一句分镜，交代首屏保留什么、讲到哪个词触发、视线移向哪里、末帧留下什么。静态图文先排好，再拆出有讲述意义的对象。需要灵感时可直接放映根目录 `skill intro.pptx` 第 7–13 页。第 14–17 页是新稿、模板、局部动效和仅改转场的请求示例。
+编排前先读 [从讲稿到放映的动效设计](references/motion-direction.md)。为关键页写一句分镜，交代首屏保留什么、讲到哪个词触发、视线移向哪里、末帧留下什么。静态图文先排好，再拆出有讲述意义的对象。需要灵感时直接放映根目录 `skill intro.pptx`：42 页 / 750 行原生动画 / 8 页 Morph / 18 种转场 / 43 行点选触发器。第 5–11 页看拍点与高难入场，第 13–25 页看四组跨页 Morph 连拍，第 27–30 页看四页触发器与揭晓实验（5 键画廊 / 三路舞台 / 双幕 / XML 抽屉），第 33–40 页看工艺、学习库、配图、路线与闸门。
+
+**不要再从 203 个效果名或整套模板里临场猜，也不要把整套模板一次性喂进上下文后指望“记住”。** `references/animation-library/` 现在是**两层结构**：
+
+1. **卡片层 `cards/`（优先查）**：51 张逐模板精学卡，每张对应 `templates/library/` 里一个具体具名动画，写清**原理、制作方法、调用场景、样本证据（源路径/代表页/同类可复核页/效果链/时长/触发/方向/风险参数）、原样本与安全改写、常见误用、验收**，并附一份可直接改名运行的 `cards/json/<id>.json` 配方。未能从 OOXML 完整解析的模板会生成诚实的「待人工精学」卡，不凭文件名编造效果。
+2. **机制层 `patterns/`（回查上位规律）**：13 条人工精编 + 80 条从 3,750 个路径页全量提取的机制文档（对象动画链、时间结构、Morph 状态、转场和媒体），用于把具体卡片抽象成可迁移做法。
+
+调用顺序是**先命中具体卡片，再按需回查机制**：
+
+```powershell
+& $py -X utf8 $cli animations search "图片轮播" --layer card
+& $py -X utf8 $cli animations search "四张卡片 依次出现" --layer pattern
+& $py -X utf8 $cli animations list --engine morph --layer card
+& $py -X utf8 $cli animations show "SS31 图片轮播效果 升级版"
+```
+
+`animations search` 返回 `id + [卡片]/[机制] + 引擎 + 文档路径`；`animations show <id>` 会直接打印对应条目的原理、样张页号、对象准备、可改名的制作步骤、场景、误用与验收。人读入口分别是 [`cards/INDEX.md`](references/animation-library/cards/INDEX.md)（逐模板卡）与 [`INDEX.md`](references/animation-library/INDEX.md)（机制索引）；`cards/by-template.json` 把每个源文件映射到卡片/换色别名/排除原因。**每页最多选一个主条目和一个备选**；不要把整套 `.pptx` 或整个参考目录再次塞进上下文。条目库明确区分单页 timing、跨页 Morph、页面转场与媒体命令，并标出旧模板中依赖终点偏移、声音或特定版式、不能直接照搬的做法。
+
+每张卡的配方都是**安全改写版**：`path_*` 已按运动方向换成 `entrance_fly`、超长轮播时长压到 0.4–1.5s、同一对象的 exit/emphasis 行已去重；把 `shape` 改成目标对象名后直接 `lint → rehearse → apply → validate`。每个条目都来自具体的样张页号和可复核结构；“索引里有文档”本身不等于已经在这台机器上看过放映。全量账本在 [`coverage.json`](references/animation-library/coverage.json)，每个源路径页的归类/排除在 `page-map.jsonl`，待确认队列由脚本生成。按文档制作后仍以本节后面的排练、结构校验和目标放映为准。学习与新增条目的方法见 [`references/animation-library/LEARNING.md`](references/animation-library/LEARNING.md)，样张统计与反例见 [`references/animation-library/AUDIT.md`](references/animation-library/AUDIT.md)。
 
 - **先找静止的参照。** 比较时保留坐标轴、单位和基准。讲解局部时保留全貌。标题已交代判断时直接显示，只有需要推导或猜测的答案才留到最后。
 - **动作服从内容。** 表示顺序时让线抵达节点再出现说明。表示同一物体的状态变化时优先在相邻页配对。一个时刻只让一处需要阅读的新信息抢占视线。
@@ -378,6 +434,26 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_
 
 `auto-plan` 会对自己生成的计划跑同一套检查并写进摘要（`lint.warn_count`），所以生成后先看这一项，再 `apply`。
 
+### 4.5 视觉工艺审计与一键验收
+
+`validate` 查 OOXML 结构、`lint` 查动效语义，但两者都过仍可能出「字挤爆文本框 / 浅底白字 / 卡片贴死 / 细线穿正文」。`visual-audit` 直接读 PPTX 原生形状，按 9 条建议性规则补这一层（规则、阈值与降误报机制见 [`references/visual-audit.md`](references/visual-audit.md)）：
+
+```powershell
+& $py -X utf8 $cli visual-audit "out\final.pptx"
+& $py -X utf8 $cli visual-audit "out\final.pptx" --slides 1,4-6 --strict --json
+```
+
+`quick-verify` 把 `lint → rehearse → apply → validate → visual-audit → 原子发布` 串成一条命令；动效计划先写临时草稿，只有校验全过才发布到 `--output`，覆盖已有终稿前自动备份到 `backup/`。`publish-draft` 则是草稿的发布前把关（只做 `validate` + `visual-audit` + 可选预览 + 原子发布）：
+
+```powershell
+& $py -X utf8 $cli quick-verify "out\base.pptx" --spec "out\motion.json" `
+  "out\final.pptx" --strict --report "out\verify-report.json" `
+  --preview-dir "out\preview"
+& $py -X utf8 $cli publish-draft "out\draft.pptx" "out\final.pptx" --strict --overwrite
+```
+
+`--preview-dir` 仅在 Windows + PowerPoint COM 环境导出 PDF/PNG，否则报告标 `skipped` 不阻断；`--strict` 才把 motion lint 与视觉 warn 变成硬阻断。建议性审计不能替代 PowerPoint 放映验收。
+
 ## 5. 路线 C：已有 PPT 只做动画
 
 ```powershell
@@ -414,13 +490,25 @@ scripts/pptx_animations.py   203 原生对象预设、timing 写入/读回（来
 scripts/pptx_transitions.py  48 原生转场、Morph/MCE（来自 ppt-master，MIT）
 scripts/pptx_sounds.py       音效文件完整性校验（WAV 用标准库，其它格式需 ffprobe；CLI 暂不开放声音写入）
 scripts/pptx_animation_presets.json
+scripts/pptx_visual_audit.py  9 条建议性视觉工艺审计（溢出/对比度/间距/线/字号）
+scripts/animation_library.py 动画制作库的读取、校验、别名与意图搜索
+scripts/animation_corpus.py  全量扫描 PPTX 路径/页面/Morph 边并生成结构账本
+scripts/build_animation_library.py  从全量账本生成逐页映射、机制文档、索引与覆盖率
+scripts/build_animation_cards.py  从语料库生成逐模板精学卡（md + 安全配方 json）并合并索引
+scripts/asset_sources.py     可移植配图来源探测、询问话术与用户自定义绘图工具桥接
+scripts/svg_assets.py        SVG 矢量图示模板与子集渲染（SVG + PNG 双份资产）
+scripts/reference_deck.py    参考 PPT 深度解剖（结构/图层/动画/逻辑）与先备份原位模仿
 templates/library/           可选：自备/外部模板包目录（仓库不内置第三方模板素材）
 templates/original-deck-example.json
 templates/motion-recipes.json
 templates/demo-original-motion.pptx
+references/animation-library/  144 篇制作文档（51 张逐模板卡 + 93 篇机制）、逐页映射、覆盖率、索引、来源审计与学习规范
 tests/selftest.py            动画结构自测
 tests/test_deck_workflow.py  模板/原创/用户模板/自动动画端到端测试
 tests/test_skill_assets.py   文档链接/模板完整性/注册表/doctor 一致性测试
+tests/test_visual_audit.py   视觉审计规则、一键验收、备份发布测试
+tests/test_asset_sources.py  配图来源、SVG 资产与 pending 占位测试
+tests/test_reference_deck.py 参考 PPT 解剖、备份与原位模仿测试
 ```
 
 `motion_ppt.py` 子命令：
@@ -433,7 +521,15 @@ build
 original list|preview|scaffold|lint|build
 auto-plan
 inspect|scaffold|lint|rehearse|apply|validate
+visual-audit|quick-verify|publish-draft
 effects|transitions
+animations list|search|show [--layer card|pattern]
+asset-sources [--json]
+svg presets|diagram|render
+asset-generate <tool_id> <prompt> <output> [--config asset-sources.json]
+imitate analyze <pptx> [--json] [--out JSON] [--report MD]
+imitate backup <pptx> [--backup-dir DIR]
+imitate build <pptx> <edits.json> [--in-place | --output PATH] [--backup-dir DIR] [--strict] [--allow-animation-loss]
 ```
 
 `--version` 打印技能版本号。
@@ -448,6 +544,8 @@ effects|transitions
   [`references/content-and-narrative.md`](references/content-and-narrative.md)
 - 模板选择、换字、容量与用户自带模板：
   [`references/templates-and-composition.md`](references/templates-and-composition.md)
+- 参考 PPT 深度解剖、模仿蓝图与先备份原位修改：
+  [`references/reference-imitation.md`](references/reference-imitation.md)
 - 无模板原创主题、16 版式与 `deck.json`：
   [`references/original-design.md`](references/original-design.md)
 - 配图管线、素材清单与来源标注：
@@ -456,6 +554,12 @@ effects|transitions
   [`references/auto-motion-profiles.md`](references/auto-motion-profiles.md)
 - 素材学习图谱与优先级：
   [`references/animation-atlas.md`](references/animation-atlas.md)
+- 逐模板动画精学卡（优先查：原理、制作方法、调用场景、样本证据、安全配方）：
+  [`references/animation-library/cards/INDEX.md`](references/animation-library/cards/INDEX.md)
+- 上位机制动画库、意图索引、原理与制作步骤：
+  [`references/animation-library/INDEX.md`](references/animation-library/INDEX.md)
+- 视觉工艺审计、排版分布与一键验收/备份发布：
+  [`references/visual-audit.md`](references/visual-audit.md)
 - timing/MCE/Morph XML：
   [`references/animation-anatomy.md`](references/animation-anatomy.md)
 - 编排配方：
@@ -470,10 +574,10 @@ effects|transitions
 ## 8. 重要边界与验收
 
 - **效果库**：203 个对象预设（53 入口 / 33 强调 / 64 路径 / 53 退出）+ 48 个转场（含 Morph）；
-- **环境自检**：`doctor` 一次性检查 Python、lxml、python-pptx、203 预设、48 转场、模板库（可缺失，标 WARN/PASS 说明）与示例 spec，退出码 0 才代表环境就绪；
+- **环境自检**：`doctor` 一次性检查 Python、lxml、python-pptx、203 预设、48 转场、9 条视觉审计规则、动画制作库、配图来源探测、模板库（可缺失，标 WARN/PASS 说明）与示例 spec，退出码 0 才代表环境就绪；
 - **先沟通再动手**：动手前先确认听众、目标、场合与时长、交付形态（是否要动画）、素材、视觉方向与播放环境，并复述「需求确认卡」；主题/模板未选、是否要动画未讲清、缺关键数据、生图付费、覆盖文件时必须停下来问，不要替用户决定；详见 [`references/user-communication.md`](references/user-communication.md)；
 - **主题必须问**：原创路线没有默认主题。先 `original preview` 出六套样张并让用户选，再写 `deck.json`；`original scaffold` 缺 `--theme` 会直接失败，`original build` 遇到无主题 spec 也会报错。全稿混排时每页都要写 `theme`；
-- **配图先于排版**：能配图的页面先走一遍素材管线（用户素材 → 生图模型 → 网络检索 → 代码绘制 → 其它 skill / MCP），每张图登记 `path` / `caption` / `credit`；生图前先确认模型与单价，不要默默花钱；
+- **配图先探测、先询问、再排版**：`asset-sources` 探测当前环境，按 agent 是否自带绘图能力问用户来源（不使用 / 用户前期提供 / 后期自行补充 / SVG 矢量绘图 / 代码绘图 / 联网搜索 / 指定工具或 skill / agent 自带）；每张图登记 `path` / `caption` / `credit`，SVG 附 `svg` 源路径；付费生图前先确认模型与单价，绝不硬编码某个用户的 skill/API 路径；
 - **静态交付边界**：用户只要静态成稿时，不自动追加动画；
 - **跑位安全**：`path_up/down/left/right` 等运动路径会把对象留在偏移后的终点，不适合当“上浮落位”；落位用 `entrance_rise_up` / `entrance_fly` / `entrance_zoom` 等真正入场效果，跨页连续变化用 Morph；
 - **强调不叠行**：不要给已有入场的对象随手追加第二行 `emphasis_grow_shrink`（动画窗格会出现同名重复行，看起来像退出）；只在需要呼吸/聚焦节奏且不抢拍时才加；
@@ -487,6 +591,7 @@ effects|transitions
 - **无重复模板页**：`selected_slides` 每页最多一次；
 - **Morph 版本**：PowerPoint 2019/M365 原生，旧版可能走 fade Fallback；WPS/Keynote/网页端需单独验收；
 - **结构验证 ≠ 视觉验收**：OOXML、包结构和几何通过后，仍要区分“文件结构正确”和“目标软件真实表现正确”。目标环境若有 PowerPoint COM，就导出 PDF/PNG 逐页检查换行、孤字、对比度与版式；再在 PowerPoint 中打开、查看动画窗格并放映，确认没有“修复”提示、占位词、溢出、闪烁或节奏错误。没有桌面渲染条件时必须明确交付尚未完成视觉验收；
+- **先查逐模板动画卡，再回查机制文档**：用户要对象动画、转盘、时间轴、图库、Morph 或开场揭示时，先用 `animations search/list/show --layer card` 命中 `references/animation-library/cards/*.md` 与其 `cards/json/*.json` 配方；需要抽象规律或卡片未覆盖时再 `--layer pattern` 查 `patterns/*.md`。`timing=0` 的页可能是 Morph 动画，不能据此判定静态；旧样张里的保持型路径、声音和特定图层顺序只属原版式，普通成稿采用文档中的安全复刻；
 - **版权**：仓库不随附 Gorden 模板素材；如需使用请从上游 GordenPPTSkill 本地加载，仍受“仅供个人学习研究、禁止商业使用/二次分发”约束；ppt-master 与 Gorden 源码按 MIT 归属，详见 `THIRD_PARTY_NOTICES.md`、`LICENSE-ppt-master.txt`、`LICENSE-GordenPPTSkill.txt`。
 
 交付前最少自检：
@@ -495,7 +600,9 @@ effects|transitions
 2. **写入动画前**用 `rehearse` 逐页核对触发事件、起止时刻和对象分组，确认每拍的成员是同一个意思单元、并列条目无一漏项；宫格、诗词、整卡这三类结构必须逐页人工确认，不能只看汇总行数；
 3. 若加动画：`apply` 报告的 `effects_written` 与 spec 相符，`validate` 输出 `OK`；
 4. 用 `inspect final.pptx --slides ...` 抽查关键页的动画行与触发器，确认**每段文本与它周围的配套组件（底板/序号/图标）是同一个触发事件且起点相同**、并列条目没有漏项；
-5. 在目标 PowerPoint/WPS 中打开并放映验收（结构校验 ≠ 视觉验收）。
+5. 跑 `visual-audit "out\final.pptx"` 看溢出、对比度、窄缝、穿字与字号分布；有 `warn` 时先改 `deck.json` 或版式再重建，或用 `quick-verify --strict` 阻断发布；
+6. 在目标 PowerPoint/WPS 中打开并放映验收（结构校验 ≠ 视觉验收 ≠ 建议性审计）；
+7. 若用了动画制作库，交付前回看条目里的“常见误用”和“验收”两节；Morph 条目还要逐对检查相邻状态的 `!!key`、对象类型和旋转方向。
 
 ## 9. 快速故障表
 

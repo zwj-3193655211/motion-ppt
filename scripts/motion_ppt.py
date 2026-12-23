@@ -16,10 +16,12 @@ import os
 import posixpath
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import zipfile
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -27,8 +29,12 @@ from lxml import etree
 
 import pptx_animations as anim
 import pptx_transitions as trans
+import animation_library as pattern_library
+import pptx_visual_audit as visual
+import asset_sources as sources
+import svg_assets as svg
 
-SKILL_VERSION = "1.8.0"
+SKILL_VERSION = "1.13.0"
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -241,6 +247,15 @@ def shape_records(root: etree._Element) -> list[dict[str, Any]]:
             xfrm = next(element.iter(qn("a", "xfrm")), None)
         off = xfrm.find(qn("a", "off")) if xfrm is not None else None
         ext = xfrm.find(qn("a", "ext")) if xfrm is not None else None
+        raw_rotation = xfrm.get("rot") if xfrm is not None else None
+        try:
+            rotation_degrees = (
+                round(int(raw_rotation) / 60000.0, 3)
+                if raw_rotation is not None
+                else 0.0
+            )
+        except (TypeError, ValueError):
+            rotation_degrees = None
         records.append(
             {
                 "id": int(raw_id),
@@ -251,6 +266,13 @@ def shape_records(root: etree._Element) -> list[dict[str, Any]]:
                 "y": off.get("y") if off is not None else None,
                 "cx": ext.get("cx") if ext is not None else None,
                 "cy": ext.get("cy") if ext is not None else None,
+                "rotation_deg": rotation_degrees,
+                "flip_h": xfrm.get("flipH") in {"1", "true"}
+                if xfrm is not None
+                else False,
+                "flip_v": xfrm.get("flipV") in {"1", "true"}
+                if xfrm is not None
+                else False,
                 "_element": element,
                 "_cnv": cnv,
             }
@@ -403,35 +425,62 @@ def inspect_slide(root: etree._Element, ref: Mapping[str, Any]) -> dict[str, Any
     )
     rows: list[dict[str, Any]] = []
     reader_error = None
+    reader_errors: list[str] = []
+    parse_mode = "none"
     try:
         sequence = anim.read_slide_animation_sequence(
             etree.tostring(root), require_supported_effects=False
         )
         rows = [_row_to_dict(row, records) for row in sequence.rows]
+        parse_mode = "strict"
     except Exception as exc:
         reader_error = str(exc)
-        for index, node in enumerate(
-            root.xpath(
-                ".//p:timing//p:cTn[@presetClass or @presetID]",
-                namespaces=NS,
-            ),
-            start=1,
-        ):
-            targets = node.xpath(
-                ".//p:spTgt/@spid", namespaces=NS
+        # PowerPoint-authored files sometimes violate the writer's strict
+        # invariants (for example accel + decel > 100%, an entrance effect
+        # without transition="in", or repeatCount="indefinite").  Those are
+        # warnings for learning and inspection, not a reason to throw away
+        # every otherwise-readable row on the slide.  Read the projected
+        # timing branch tolerantly and retain both the rows and the errors.
+        try:
+            projected = anim._select_supported_timing_branch(
+                anim.ET.fromstring(etree.tostring(root))
             )
-            rows.append(
-                {
-                    "row": index,
-                    "shape_id": int(targets[0]) if targets else None,
-                    "effect": None,
-                    "preset_class": node.get("presetClass"),
-                    "preset_id": node.get("presetID"),
-                    "preset_subtype": node.get("presetSubtype"),
-                    "trigger": node.get("nodeType"),
-                    "fallback_parse": True,
-                }
+            tolerant_errors: list[str] = []
+            tolerant_rows = anim._animation_rows(
+                projected,
+                tolerant_errors,
+                require_behavior_signatures=False,
             )
+            reader_errors = list(dict.fromkeys(tolerant_errors))
+            rows = [_row_to_dict(row, records) for row in tolerant_rows]
+            if rows:
+                parse_mode = "tolerant"
+        except Exception as tolerant_exc:
+            reader_errors.append(f"tolerant reader failed: {tolerant_exc}")
+        if not rows:
+            parse_mode = "fallback"
+            for index, node in enumerate(
+                root.xpath(
+                    ".//p:timing//p:cTn[@presetClass or @presetID]",
+                    namespaces=NS,
+                ),
+                start=1,
+            ):
+                targets = node.xpath(
+                    ".//p:spTgt/@spid", namespaces=NS
+                )
+                rows.append(
+                    {
+                        "row": index,
+                        "shape_id": int(targets[0]) if targets else None,
+                        "effect": None,
+                        "preset_class": node.get("presetClass"),
+                        "preset_id": node.get("presetID"),
+                        "preset_subtype": node.get("presetSubtype"),
+                        "trigger": node.get("nodeType"),
+                        "fallback_parse": True,
+                    }
+                )
     result = {
         "slide": ref["slide"],
         "part": ref["part"],
@@ -445,9 +494,12 @@ def inspect_slide(root: etree._Element, ref: Mapping[str, Any]) -> dict[str, Any
         "transition": transition_summary(etree.tostring(root)),
         "rows": rows,
         "shapes": public_shapes(records),
+        "parse_mode": parse_mode,
     }
     if reader_error:
         result["reader_warning"] = reader_error
+    if reader_errors:
+        result["reader_errors"] = reader_errors
     return result
 
 
@@ -3037,6 +3089,7 @@ def _run_deck_command(args: argparse.Namespace) -> int:
     try:
         import pptx_decks as decks
         import original_decks as original
+        import reference_deck as reference
     except ImportError as exc:
         raise MotionError(
             "deck/template commands require python-pptx; "
@@ -3131,6 +3184,51 @@ def _run_deck_command(args: argparse.Namespace) -> int:
             )
             print(json.dumps(report, ensure_ascii=False, indent=2))
             return 0
+        if args.command == "imitate":
+            if args.imitate_command == "analyze":
+                report = reference.analyze_reference(args.pptx)
+                if args.out:
+                    args.out.parent.mkdir(parents=True, exist_ok=True)
+                    args.out.write_text(
+                        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+                        encoding="utf-8",
+                    )
+                if args.report:
+                    args.report.parent.mkdir(parents=True, exist_ok=True)
+                    args.report.write_text(reference.format_report(report), encoding="utf-8")
+                if args.as_json:
+                    print(json.dumps(report, ensure_ascii=False, indent=2))
+                else:
+                    print(reference.format_report(report), end="")
+                return 0
+            if args.imitate_command == "backup":
+                result = reference.backup_source(args.pptx, args.backup_dir)
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+                return 0
+            if args.in_place:
+                result = reference.imitate_in_place(
+                    args.pptx, args.edits,
+                    backup_dir=args.backup_dir,
+                    strict=args.strict,
+                    no_lint=args.no_lint,
+                    fail_on_overflow=args.fail_on_overflow,
+                    allow_partial=args.allow_partial,
+                    allow_animation_loss=args.allow_animation_loss,
+                )
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+                return 0
+            if args.output is None:
+                raise MotionError("imitate build requires --output or --in-place")
+            result = decks.build_deck(
+                args.pptx, args.edits, args.output,
+                strict=args.strict,
+                no_lint=args.no_lint,
+                fail_on_overflow=args.fail_on_overflow,
+                allow_partial=args.allow_partial,
+                overwrite=True,
+            )
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
         if args.command == "original":
             if args.original_command == "list":
                 info = original.list_themes_and_layouts()
@@ -3210,6 +3308,176 @@ def _run_deck_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _backup_existing(path: Path) -> Path | None:
+    """Keep a timestamped snapshot before replacing an existing deliverable."""
+    if not path.is_file():
+        return None
+    backup_dir = path.parent / "backup"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    dest = backup_dir / f"{path.stem}.{stamp}{path.suffix}"
+    index = 1
+    while dest.exists():
+        dest = backup_dir / f"{path.stem}.{stamp}-{index}{path.suffix}"
+        index += 1
+    shutil.copy2(path, dest)
+    return dest
+
+
+def _render_preview(pptx: Path, preview_dir: Path) -> dict[str, Any]:
+    """Optional PowerPoint COM PDF/PNG export for visual acceptance."""
+    if os.name != "nt":
+        return {"status": "skipped", "reason": "Windows PowerPoint COM required"}
+    script = SKILL_ROOT / "scripts" / "render_pptx_preview.ps1"
+    if not script.is_file():
+        return {"status": "skipped", "reason": "render_pptx_preview.ps1 not found"}
+    preview_dir.mkdir(parents=True, exist_ok=True)
+    command = [
+        "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+        "-File", str(script), "-Pptx", str(pptx),
+        "-OutDir", str(preview_dir), "-Pdf", str(preview_dir / "preview.pdf"),
+    ]
+    try:
+        completed = subprocess.run(
+            command, capture_output=True, text=True, timeout=240, check=False
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {"status": "skipped", "reason": str(exc)}
+    if completed.returncode != 0:
+        return {
+            "status": "failed",
+            "reason": (completed.stderr or completed.stdout or "export failed").strip()[:400],
+        }
+    return {"status": "ok", "out_dir": str(preview_dir)}
+
+
+def _publish_checked_deck(
+    draft: Path,
+    output: Path,
+    *,
+    require_animation: bool = False,
+    strict: bool = False,
+    preview_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Validate and audit a draft, then atomically publish it with a backup."""
+    validation = validate_deck(draft, require_animation=require_animation)
+    if not validation["ok"]:
+        raise MotionError(
+            "publish blocked by validation: "
+            + "; ".join(validation["errors"][:5])
+        )
+    audit = visual.audit_pptx(draft, strict=strict)
+    if not audit["ok"]:
+        raise MotionError(
+            f"publish blocked by visual audit: {audit['warn_count']} warning(s) "
+            "(inspect with visual-audit)"
+        )
+    preview = _render_preview(draft, preview_dir) if preview_dir else {"status": "skipped", "reason": "not requested"}
+    output.parent.mkdir(parents=True, exist_ok=True)
+    backup = _backup_existing(output)
+    temp_out = output.parent / f".{output.name}.publish-{os.getpid()}.tmp"
+    try:
+        shutil.copy2(draft, temp_out)
+        os.replace(temp_out, output)
+    finally:
+        if temp_out.exists():
+            temp_out.unlink()
+    return {
+        "published": str(output),
+        "backup": str(backup) if backup else None,
+        "validation": {
+            "ok": validation["ok"],
+            "animation_slides_checked": validation["animation_slides_checked"],
+            "semantic_animation_rows": validation["semantic_animation_rows"],
+        },
+        "visual_audit": {
+            "ok": audit["ok"],
+            "warn_count": audit["warn_count"],
+            "info_count": audit["info_count"],
+            "typography": audit["typography"],
+        },
+        "preview": preview,
+    }
+
+
+def run_quick_verify(args: argparse.Namespace) -> int:
+    """One-command verification and staged publication of a draft deck."""
+    base: Path = args.pptx
+    output: Path = args.output
+    spec_path: Path | None = getattr(args, "spec", None)
+    if not base.is_file():
+        raise MotionError(f"input PPTX not found: {base}")
+    if output.exists() and not args.overwrite:
+        raise MotionError(f"{output} already exists; pass --overwrite to replace it")
+    if output.resolve() == base.resolve() and spec_path is not None:
+        raise MotionError("refusing to overwrite the source deck with its own motion plan")
+
+    report: dict[str, Any] = {"mode": args.command, "source": str(base)}
+    numbers = None
+    if args.slides:
+        numbers = parse_slide_numbers(args.slides, deck_slide_count(base))
+        report["slides"] = numbers
+
+    with tempfile.TemporaryDirectory(prefix="motion-ppt-verify-") as tmp_dir:
+        draft = base
+        if spec_path is not None:
+            try:
+                spec = json.loads(spec_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise MotionError(f"cannot read motion spec {spec_path}: {exc}") from exc
+            lint_result = lint_motion_spec(base, spec, numbers)
+            report["lint"] = {
+                "ok": lint_result["ok"],
+                "warn_count": lint_result["warn_count"],
+                "info_count": lint_result["info_count"],
+            }
+            if args.strict and not lint_result["ok"]:
+                raise MotionError(
+                    f"verify blocked by motion lint: {lint_result['warn_count']} warning(s)"
+                )
+            rehearsal = rehearse_deck(base, spec_path, numbers)
+            report["rehearsal"] = {
+                "slides": len(rehearsal["slides"]),
+                "main_clicks": sum(
+                    slide.get("main_clicks", 0) for slide in rehearsal["slides"]
+                ),
+                "events": sum(len(slide.get("events", [])) for slide in rehearsal["slides"]),
+            }
+            draft = Path(tmp_dir) / "draft.pptx"
+            apply_report = apply_motion_spec(base, spec_path, draft)
+            report["apply"] = {
+                "effects_written": apply_report.get("effects_written"),
+                "modified_slides": apply_report.get("modified_slides"),
+            }
+        result = _publish_checked_deck(
+            draft,
+            output,
+            require_animation=spec_path is not None,
+            strict=args.strict,
+            preview_dir=args.preview_dir,
+        )
+        report.update(result)
+        report["ok"] = True
+        if args.report:
+            args.report.parent.mkdir(parents=True, exist_ok=True)
+            args.report.write_text(
+                json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+        if args.as_json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        else:
+            typo = result["visual_audit"]["typography"]
+            print(
+                f"OK: published {result['published']} "
+                f"(backup={result['backup'] or 'none'}, "
+                f"validate={result['validation']['ok']}, "
+                f"visual_warn={result['visual_audit']['warn_count']}, "
+                f"typography_p50={typo['p50_pt']}pt, "
+                f"preview={result['preview']['status']})"
+            )
+        return 0
+
+
 def collect_doctor_report(libraries: Iterable[Path] | None = None) -> dict[str, Any]:
     """Check the runtime, dependencies, registries, and template library health."""
     checks: list[dict[str, Any]] = []
@@ -3263,6 +3531,25 @@ def collect_doctor_report(libraries: Iterable[Path] | None = None) -> dict[str, 
         len(transition_keys) == 48 and "morph" in transition_keys,
         f"{len(transition_keys)} transitions, morph={'morph' in transition_keys}",
     )
+
+    try:
+        animation_catalog = pattern_library.load_catalog()
+        animation_engine_counts = Counter(
+            engine
+            for pattern in animation_catalog["patterns"]
+            for engine in pattern["engines"]
+        )
+        add(
+            "animation-playbooks",
+            len(animation_catalog["patterns"]) >= 13,
+            f"{len(animation_catalog['patterns'])} patterns: "
+            + ", ".join(
+                f"{engine}={animation_engine_counts.get(engine, 0)}"
+                for engine in ("timing", "morph", "media", "transition")
+            ),
+        )
+    except pattern_library.AnimationLibraryError as exc:
+        add("animation-playbooks", False, str(exc))
 
     library = SKILL_ROOT / "templates" / "library"
     pack_dirs = (
@@ -3320,6 +3607,23 @@ def collect_doctor_report(libraries: Iterable[Path] | None = None) -> dict[str, 
             add("original-design", False, f"cannot import original_decks: {exc}")
     else:
         add("original-design", False, "skipped: python-pptx is not installed")
+
+    add(
+        "visual-audit",
+        len(visual.AUDIT_RULES) == 9,
+        f"{len(visual.AUDIT_RULES)} advisory visual craft rules",
+    )
+
+    source_report = sources.probe()
+    ready_sources = sum(
+        1 for cap in source_report["capabilities"].values() if cap["status"] == "ready"
+    )
+    add(
+        "asset-sources",
+        source_report["capabilities"]["svg"]["status"] == "ready",
+        f"{ready_sources} ready sources; svg/code/skill probing is portable (no hardcoded API)",
+        required=False,
+    )
 
     ffprobe = shutil.which("ffprobe")
     add(
@@ -3455,6 +3759,50 @@ def build_parser() -> argparse.ArgumentParser:
     )
     validate_parser.add_argument("--json", action="store_true", dest="as_json")
 
+    visual_parser = sub.add_parser(
+        "visual-audit",
+        help="advisory PPTX visual craft audit (overflow, panels, rules, contrast, typography)",
+    )
+    visual_parser.add_argument("pptx", type=Path)
+    visual_parser.add_argument("--slides", help="optional 1-based slide list/ranges")
+    visual_parser.add_argument(
+        "--strict", action="store_true", help="return non-zero when warnings exist"
+    )
+    visual_parser.add_argument("--json", action="store_true", dest="as_json")
+
+    quick_parser = sub.add_parser(
+        "quick-verify",
+        help="one-command lint -> rehearse -> apply -> validate -> visual-audit -> staged publish",
+    )
+    quick_parser.add_argument("pptx", type=Path, help="static base deck")
+    quick_parser.add_argument("--spec", type=Path, help="optional motion.json to apply")
+    quick_parser.add_argument("output", type=Path, help="final verified deliverable")
+    quick_parser.add_argument("--slides", help="optional 1-based slide list/ranges")
+    quick_parser.add_argument("--report", type=Path, help="write a structured JSON report")
+    quick_parser.add_argument(
+        "--strict", action="store_true", help="treat motion lint and visual warnings as blocking"
+    )
+    quick_parser.add_argument(
+        "--preview-dir", type=Path, help="export PDF/PNG previews via PowerPoint COM"
+    )
+    quick_parser.add_argument("--overwrite", action="store_true")
+    quick_parser.add_argument("--json", action="store_true", dest="as_json")
+
+    publish_parser = sub.add_parser(
+        "publish-draft",
+        help="validate + visual-audit a finished draft, then publish atomically with backup",
+    )
+    publish_parser.add_argument("draft", type=Path)
+    publish_parser.add_argument("output", type=Path)
+    publish_parser.add_argument("--report", type=Path)
+    publish_parser.add_argument(
+        "--strict", action="store_true", help="treat visual warnings as blocking"
+    )
+    publish_parser.add_argument("--preview-dir", type=Path)
+    publish_parser.add_argument("--require-animation", action="store_true")
+    publish_parser.add_argument("--overwrite", action="store_true")
+    publish_parser.add_argument("--json", action="store_true", dest="as_json")
+
     lint_parser = sub.add_parser(
         "lint",
         help="check a motion.json against the semantic-motion rules (beats, peers, directions)",
@@ -3485,6 +3833,49 @@ def build_parser() -> argparse.ArgumentParser:
     )
     transitions_parser.add_argument("--describe")
     transitions_parser.add_argument("--json", action="store_true", dest="as_json")
+
+    animations_parser = sub.add_parser(
+        "animations",
+        help="search the curated animation playbooks and open a production guide",
+    )
+    animations_sub = animations_parser.add_subparsers(
+        dest="animations_command", required=True
+    )
+    animations_list = animations_sub.add_parser(
+        "list", help="list curated animation patterns"
+    )
+    animations_list.add_argument("--tag", help="filter by intent or content tag")
+    animations_list.add_argument(
+        "--engine",
+        choices=["timing", "morph", "media", "transition"],
+        help="filter by engine",
+    )
+    animations_list.add_argument(
+        "--layer", choices=["card", "pattern"], help="per-template card or generic mechanism"
+    )
+    animations_list.add_argument("--limit", type=int, default=50)
+    animations_list.add_argument("--json", action="store_true", dest="as_json")
+
+    animations_search = animations_sub.add_parser(
+        "search", help="search an animation card or mechanism by purpose or Chinese alias"
+    )
+    animations_search.add_argument("query")
+    animations_search.add_argument(
+        "--engine",
+        choices=["timing", "morph", "media", "transition"],
+        help="filter by engine",
+    )
+    animations_search.add_argument(
+        "--layer", choices=["card", "pattern"], help="per-template card or generic mechanism"
+    )
+    animations_search.add_argument("--limit", type=int, default=8)
+    animations_search.add_argument("--json", action="store_true", dest="as_json")
+
+    animations_show = animations_sub.add_parser(
+        "show", help="print one animation playbook or its resolved metadata"
+    )
+    animations_show.add_argument("pattern", help="pattern id, Chinese name, or alias")
+    animations_show.add_argument("--json", action="store_true", dest="as_json")
 
     templates_parser = sub.add_parser(
         "templates",
@@ -3584,6 +3975,44 @@ def build_parser() -> argparse.ArgumentParser:
         help="with --strict, allow unfilled slots / pending scaffold items",
     )
 
+    imitate_parser = sub.add_parser(
+        "imitate",
+        help="dissect a reference PPTX and imitate it (with mandatory backup for in-place edits)",
+    )
+    imitate_sub = imitate_parser.add_subparsers(dest="imitate_command", required=True)
+    imitate_analyze = imitate_sub.add_parser(
+        "analyze", help="analyze structure, layers, animation and logic of a reference PPTX"
+    )
+    imitate_analyze.add_argument("pptx", type=Path)
+    imitate_analyze.add_argument("--json", dest="as_json", action="store_true")
+    imitate_analyze.add_argument("--out", type=Path, help="write JSON report")
+    imitate_analyze.add_argument("--report", type=Path, help="write Markdown report")
+    imitate_backup = imitate_sub.add_parser(
+        "backup", help="create a SHA256-verified backup of a source PPTX"
+    )
+    imitate_backup.add_argument("pptx", type=Path)
+    imitate_backup.add_argument("--backup-dir", type=Path)
+    imitate_build = imitate_sub.add_parser(
+        "build", help="apply edits to a reference PPTX, optionally in place after backup"
+    )
+    imitate_build.add_argument("pptx", type=Path)
+    imitate_build.add_argument("edits", type=Path)
+    imitate_build.add_argument(
+        "--in-place", action="store_true",
+        help="modify the source PPTX directly; a verified backup is mandatory",
+    )
+    imitate_build.add_argument("--output", type=Path, help="target path when not --in-place")
+    imitate_build.add_argument("--backup-dir", type=Path)
+    imitate_build.add_argument("--strict", action="store_true")
+    imitate_build.add_argument("--no-lint", action="store_true")
+    imitate_build.add_argument("--fail-on-overflow", action="store_true")
+    imitate_build.add_argument("--allow-partial", action="store_true")
+    imitate_build.add_argument(
+        "--allow-animation-loss",
+        action="store_true",
+        help="proceed even if retained slides lose animations/transitions (not recommended)",
+    )
+
     auto_plan = sub.add_parser(
         "auto-plan",
         help="generate a conservative editable motion.json from a static deck",
@@ -3673,6 +4102,39 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="allow building a spec that still contains _todo markers",
     )
+
+    source_parser = sub.add_parser(
+        "asset-sources",
+        help="probe portable image/diagram sources and print the user question",
+    )
+    source_parser.add_argument("--json", dest="as_json", action="store_true")
+
+    svg_parser = sub.add_parser("svg", help="SVG vector diagram/render asset tools")
+    svg_sub = svg_parser.add_subparsers(dest="svg_command", required=True)
+    svg_sub.add_parser("presets", help="list diagram kinds and supported SVG subset")
+    svg_dia = svg_sub.add_parser("diagram", help="generate SVG + PNG diagram asset")
+    svg_dia.add_argument("kind", choices=svg.DIAGRAM_KINDS)
+    svg_dia.add_argument("spec", type=Path)
+    svg_dia.add_argument("out_dir", type=Path)
+    svg_dia.add_argument("--name", default="diagram")
+    svg_dia.add_argument("--theme", default="consulting")
+    svg_dia.add_argument("--register", type=Path)
+    svg_dia.add_argument("--asset-id")
+    svg_render = svg_sub.add_parser("render", help="render a subset SVG file to PNG")
+    svg_render.add_argument("svg", type=Path)
+    svg_render.add_argument("png", type=Path)
+    svg_render.add_argument("--width", type=int)
+    svg_render.add_argument("--height", type=int)
+
+    gen_parser = sub.add_parser(
+        "asset-generate",
+        help="run a user-configured image tool via asset-sources.json",
+    )
+    gen_parser.add_argument("tool_id")
+    gen_parser.add_argument("prompt")
+    gen_parser.add_argument("output", type=Path)
+    gen_parser.add_argument("--size", default="1024x1024")
+    gen_parser.add_argument("--config", type=Path, help="explicit asset-sources.json")
     return parser
 
 
@@ -3687,7 +4149,7 @@ def main(argv: list[str] | None = None) -> int:
                 print_doctor_report(report)
             return 0 if report["ok"] else 1
 
-        if args.command in {"templates", "edits", "build", "original"}:
+        if args.command in {"templates", "edits", "build", "original", "imitate"}:
             return _run_deck_command(args)
 
         if args.command == "auto-plan":
@@ -3801,6 +4263,55 @@ def main(argv: list[str] | None = None) -> int:
                     print("error:", error)
             return 0 if result["ok"] else 1
 
+        if args.command == "visual-audit":
+            numbers = (
+                parse_slide_numbers(args.slides, deck_slide_count(args.pptx))
+                if args.slides else None
+            )
+            try:
+                result = visual.audit_pptx(args.pptx, slides=numbers, strict=args.strict)
+            except visual.VisualAuditError as exc:
+                raise MotionError(str(exc)) from exc
+            if args.as_json:
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+            else:
+                print(visual.format_audit(result))
+            return 0 if result["ok"] else 1
+
+        if args.command == "quick-verify":
+            return run_quick_verify(args)
+
+        if args.command == "publish-draft":
+            draft: Path = args.draft
+            output: Path = args.output
+            if not draft.is_file():
+                raise MotionError(f"draft PPTX not found: {draft}")
+            if output.exists() and not args.overwrite:
+                raise MotionError(f"{output} already exists; pass --overwrite to replace it")
+            result = _publish_checked_deck(
+                draft,
+                output,
+                require_animation=args.require_animation,
+                strict=args.strict,
+                preview_dir=args.preview_dir,
+            )
+            result["ok"] = True
+            result["mode"] = "publish-draft"
+            if args.report:
+                args.report.parent.mkdir(parents=True, exist_ok=True)
+                args.report.write_text(
+                    json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+                )
+            if args.as_json:
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+            else:
+                print(
+                    f"OK: published {result['published']} "
+                    f"(backup={result['backup'] or 'none'}, "
+                    f"visual_warn={result['visual_audit']['warn_count']})"
+                )
+            return 0
+
         if args.command == "lint":
             try:
                 spec = json.loads(args.spec.read_text(encoding="utf-8"))
@@ -3875,6 +4386,95 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 for key in trans.NATIVE_TRANSITION_KEYS:
                     print(f"{key:<20} {trans.NATIVE_TRANSITIONS[key]['name']}")
+            return 0
+
+        if args.command == "animations":
+            try:
+                if args.animations_command == "list":
+                    patterns = pattern_library.search_patterns(
+                        tag=args.tag,
+                        engine=args.engine,
+                        layer=args.layer,
+                        limit=args.limit,
+                    )
+                    if args.as_json:
+                        print(json.dumps(patterns, ensure_ascii=False, indent=2))
+                    else:
+                        print(pattern_library.format_pattern_lines(patterns))
+                    return 0
+                if args.animations_command == "search":
+                    patterns = pattern_library.search_patterns(
+                        args.query,
+                        engine=args.engine,
+                        layer=args.layer,
+                        limit=args.limit,
+                    )
+                    if args.as_json:
+                        print(json.dumps(patterns, ensure_ascii=False, indent=2))
+                    else:
+                        print(pattern_library.format_pattern_lines(patterns))
+                    return 0
+                pattern, document = pattern_library.pattern_document(args.pattern)
+                if args.as_json:
+                    payload = dict(pattern)
+                    payload["doc_path"] = str(payload["doc_path"])
+                    print(json.dumps(payload, ensure_ascii=False, indent=2))
+                else:
+                    print(document, end="" if document.endswith("\n") else "\n")
+                return 0
+            except pattern_library.AnimationLibraryError as exc:
+                raise MotionError(str(exc)) from exc
+
+        if args.command == "asset-sources":
+            report = sources.probe()
+            if args.as_json:
+                print(json.dumps(report, ensure_ascii=False, indent=2))
+            else:
+                print(sources.format_probe(report), end="")
+            return 0
+
+        if args.command == "svg":
+            if args.svg_command == "presets":
+                return svg.main(["presets"])
+            if args.svg_command == "diagram":
+                svg_argv = [
+                    "diagram", args.kind, str(args.spec), str(args.out_dir),
+                    "--name", args.name, "--theme", args.theme,
+                ]
+                if args.register is not None:
+                    svg_argv += ["--register", str(args.register)]
+                if args.asset_id is not None:
+                    svg_argv += ["--asset-id", args.asset_id]
+                return svg.main(svg_argv)
+            svg_argv = ["render", str(args.svg), str(args.png)]
+            if args.width is not None:
+                svg_argv += ["--width", str(args.width)]
+            if args.height is not None:
+                svg_argv += ["--height", str(args.height)]
+            return svg.main(svg_argv)
+
+        if args.command == "asset-generate":
+            config = {"MOTION_PPT_ASSET_CONFIG": str(args.config)} if args.config else None
+            tools = sources.load_custom_tools(config)
+            tool = next((item for item in tools if item["id"] == args.tool_id), None)
+            if tool is None:
+                raise MotionError(
+                    f"unknown configured image tool {args.tool_id!r}; "
+                    + ("available: " + ", ".join(t["id"] for t in tools) if tools else "no asset-sources.json found")
+                )
+            if tool["status"] != "ready":
+                raise MotionError(f"image tool {args.tool_id!r} is not ready: {tool['detail']}")
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            result = sources.run_custom_tool(
+                tool, prompt=args.prompt, size=args.size, output=args.output
+            )
+            result["asset"] = {
+                "path": str(args.output),
+                "caption": args.prompt[:60],
+                "credit": tool["label"],
+                "fit": "cover",
+            }
+            print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
     except MotionError as exc:
         print(f"motion-ppt error: {exc}", file=sys.stderr)

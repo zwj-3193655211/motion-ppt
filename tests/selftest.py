@@ -478,6 +478,51 @@ def main() -> int:
                     before.read(name)
                 ) == anim.object_animation_fingerprint(after.read(name)), name
 
+    # MCE (mc:AlternateContent) shape IDs may legitimately repeat across
+    # mutually exclusive Choice/Fallback branches, but must stay unique inside
+    # a branch and against the surrounding spTree. Validation also runs on
+    # slides without timing.
+    p_ns = motion.NS["p"]
+    a_ns = motion.NS["a"]
+    mc_ns = anim._MC_NS
+
+    def mce_slide(choice_id: int, fallback_id: int, outer_id: int = 3) -> etree._Element:
+        xml = f'''<p:sld xmlns:p="{p_ns}" xmlns:a="{a_ns}" xmlns:mc="{mc_ns}">
+          <p:cSld><p:spTree>
+            <mc:AlternateContent>
+              <mc:Choice Requires="a14">
+                <p:sp><p:nvSpPr><p:cNvPr id="{choice_id}" name="Choice"/></p:nvSpPr></p:sp>
+              </mc:Choice>
+              <mc:Fallback>
+                <p:sp><p:nvSpPr><p:cNvPr id="{fallback_id}" name="Fallback"/></p:nvSpPr></p:sp>
+              </mc:Fallback>
+            </mc:AlternateContent>
+            <p:sp><p:nvSpPr><p:cNvPr id="{outer_id}" name="Outer"/></p:nvSpPr></p:sp>
+          </p:spTree></p:cSld>
+        </p:sld>'''
+        return etree.fromstring(xml.encode("utf-8"))
+
+    assert anim.validate_slide_animation_structure(mce_slide(2, 2)) == []
+    assert any(
+        "duplicate p:cNvPr@id 3" in err
+        for err in anim.validate_slide_animation_structure(mce_slide(2, 3))
+    )
+    same_branch = etree.fromstring(f'''<p:sld xmlns:p="{p_ns}" xmlns:a="{a_ns}" xmlns:mc="{mc_ns}">
+      <p:cSld><p:spTree>
+        <mc:AlternateContent>
+          <mc:Choice Requires="a14">
+            <p:sp><p:nvSpPr><p:cNvPr id="2" name="A"/></p:nvSpPr></p:sp>
+            <p:sp><p:nvSpPr><p:cNvPr id="2" name="B"/></p:nvSpPr></p:sp>
+          </mc:Choice>
+          <mc:Fallback><p:sp><p:nvSpPr><p:cNvPr id="2" name="C"/></p:nvSpPr></p:sp></mc:Fallback>
+        </mc:AlternateContent>
+      </p:spTree></p:cSld>
+    </p:sld>'''.encode("utf-8"))
+    assert any(
+        "duplicate p:cNvPr@id 2" in err
+        for err in anim.validate_slide_animation_structure(same_branch)
+    )
+
     summary = {
         "ok": True,
         "registry": {"object_presets": 203, "categories": dict(categories)},

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "slide": 1,
+      "transition": {
+        "effect": "morph",
+        "duration": 0.6
+      }
+    }
+  ]
+}

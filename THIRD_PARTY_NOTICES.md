@@ -1,9 +1,9 @@
 # Third-party notices
 
-## ppt-master 7.2.0
+## ppt-master (v7.2.0 baseline + v8.0.1 MCE fix)
 
 The following files in `scripts/` are adapted from or redistributed from
-`https://github.com/hugohe3/ppt-master` (version 7.2.0):
+`https://github.com/hugohe3/ppt-master` (v7.2.0 baseline):
 
 - `pptx_animations.py`
 - `pptx_transitions.py`
@@ -16,8 +16,25 @@ Local changes:
   `pptx_animations.py`;
 - kept the preset registry, OOXML writers, read-back, transition/Morph
   generation, and validators as a stable local snapshot;
+- kept the locally measured `direction` option contract (ORIGIN edge:
+  `left = From Left`, etc.), which differs from the upstream's note text;
+- merged `_shape_index()` from upstream v8.0.1 so `mc:AlternateContent`
+  Choice/Fallback branches may reuse shape IDs while duplicate IDs inside a
+  branch or against the surrounding `spTree` are still rejected, and shape ID
+  validation runs on every slide;
 - added the `motion_ppt.py` direct-PPTX editing layer, spec format, safety
   checks, tests, and skill documentation in this directory.
+
+`scripts/pptx_visual_audit.py` adapts the advisory visual-craft rule ideas from
+ppt-master v8.x `scripts/svg_quality/text_containers.py`, `panel_spacing.py`,
+`line_geometry.py`, and `scripts/typography_summary.py` (MIT), rewritten for
+PresentationML native shapes with group transforms and host-panel inference.
+
+`scripts/svg_assets.py` is local code and does **not** redistribute upstream
+`svg_slide.py` or `diagram_layout/*`. The upstream uses SVG as a whole-slide
+intermediate representation; motion-ppt keeps slides as native editable
+PresentationML and uses SVG only as a portable diagram/illustration asset
+source (SVG source plus Pillow-rendered PNG twin), with a documented SVG subset.
 
 Upstream license: MIT, Copyright (c) 2025-2026 Hugo He. The full upstream
 license text is stored in `LICENSE-ppt-master.txt`.

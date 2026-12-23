@@ -54,12 +54,13 @@ def build_sheet(
     padding: int = 16,
     label_h: int = 26,
     background: tuple[int, int, int] = (24, 26, 30),
+    files: list[Path] | None = None,
 ) -> Path:
-    files = collect(directory)
-    if not files:
+    selected = files if files is not None else collect(directory)
+    if not selected:
         raise SystemExit(f"no images found in {directory}")
     thumbs: list[tuple[Image.Image, str]] = []
-    for index, path in enumerate(files, start=1):
+    for index, path in enumerate(selected, start=1):
         with Image.open(path) as image:
             image = image.convert("RGB")
             height = max(1, round(image.height * width / image.width))
@@ -91,14 +92,44 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("output", type=Path, help="contact sheet PNG to write")
     parser.add_argument("--cols", type=int, default=4)
     parser.add_argument("--width", type=int, default=520)
-    args = parser.parse_args(argv)
-    path = build_sheet(
-        args.directory.expanduser().resolve(),
-        args.output.expanduser().resolve(),
-        cols=max(1, args.cols),
-        width=max(120, args.width),
+    parser.add_argument(
+        "--max-per-sheet",
+        type=int,
+        default=0,
+        help="split the directory into numbered sheets; 0 keeps one sheet",
     )
-    print(path)
+    args = parser.parse_args(argv)
+    directory = args.directory.expanduser().resolve()
+    output = args.output.expanduser().resolve()
+    files = collect(directory)
+    if args.max_per_sheet <= 0:
+        paths = [
+            build_sheet(
+                directory,
+                output,
+                cols=max(1, args.cols),
+                width=max(120, args.width),
+                files=files,
+            )
+        ]
+    else:
+        paths = []
+        for index, start in enumerate(range(0, len(files), args.max_per_sheet), start=1):
+            chunk = files[start : start + args.max_per_sheet]
+            chunk_output = output.with_name(
+                f"{output.stem}-{index:03d}{output.suffix}"
+            )
+            paths.append(
+                build_sheet(
+                    directory,
+                    chunk_output,
+                    cols=max(1, args.cols),
+                    width=max(120, args.width),
+                    files=chunk,
+                )
+            )
+    for path in paths:
+        print(path)
     return 0
 
 
