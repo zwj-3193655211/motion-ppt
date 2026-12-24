@@ -121,7 +121,7 @@ $lib = "<GordenPPTSkill 目录>\templates"               # 例：C:\Users\31936\
 - 跨页轮播：相邻页复制 + 同名 `!!key` 对象 + Morph（byObject，1.2–1.5s）即可做时间轴轮播/转盘，无需逐项路径与退出（配方见 [`references/motion-cookbook.md`](references/motion-cookbook.md)）；
 - 可直接修改的示例 spec：[`templates/original-deck-example.json`](templates/original-deck-example.json)；
 - 已生成动画的示例：[`templates/demo-original-motion.pptx`](templates/demo-original-motion.pptx)；
-- 根目录的 `skill intro.pptx` 共 48 页、967 行原生对象动画、26 种效果名、11 页 Morph（91 组同名补间）、32 种转场、59 行点选触发器、25 行 repeat/auto_reverse、0 行 `path_*`，是技能的自我介绍兼高难度动效样张（SIGNAL / NOIR 视觉系统）。第 5–11 页演示三引擎、三拍、六路错峰、强调不叠行、退场揭晓、六种高难入场与装饰循环；第 13–28 页是同名身份法则与四组跨页 Morph 连拍（ORBIT 四态 14–17、PRISM 棱镜 18–21、GAUGE 仪表 22–25、PORTAL 推镜 26–28）；第 30–34 页是五页交互实验（五键信号矩阵、三路引擎舞台、双幕揭晓、XML 抽屉、四象限切换，共 59 行 `trigger_shape`）；第 35–48 页讲交互原则、九条视觉规则、两层动画库、配图来源、SVG/代码绘图、三条路线、原创系统、四道闸门、边界与命令。参见 [动效设计与排练](references/motion-direction.md)。
+- 根目录的 `skill intro.pptx` 共 48 页、946 行原生对象动画、26 种效果名、11 页 Morph（91 组同名补间）、32 种转场、59 行点选触发器、25 行 repeat/auto_reverse（含 11 组行星持续公转）、0 行 `path_*`，是技能的自我介绍兼高难度动效样张（SIGNAL / NOIR 视觉系统）。第 5–11 页演示三引擎、三拍、六路错峰、强调不叠行、退场揭晓、六种高难入场与装饰循环；第 13–28 页是同名身份法则与四组跨页 Morph 连拍（ORBIT 四态 14–17、PRISM 棱镜 18–21、GAUGE 仪表 22–25、PORTAL 推镜 26–28）；第 30–34 页是五页交互实验（五键信号矩阵、三路引擎舞台、双幕揭晓、XML 抽屉、四象限切换，共 59 行 `trigger_shape`）；第 35–48 页讲交互原则、九条视觉规则、两层动画库、配图来源、SVG/代码绘图、三条路线、原创系统、四道闸门、边界与命令。参见 [动效设计与排练](references/motion-direction.md)。
 
 ## 按讲稿排练
 
