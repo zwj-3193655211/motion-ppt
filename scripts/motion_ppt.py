@@ -34,7 +34,7 @@ import pptx_visual_audit as visual
 import asset_sources as sources
 import svg_assets as svg
 
-SKILL_VERSION = "1.13.0"
+SKILL_VERSION = "1.14.0"
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -3185,6 +3185,24 @@ def _run_deck_command(args: argparse.Namespace) -> int:
             print(json.dumps(report, ensure_ascii=False, indent=2))
             return 0
         if args.command == "imitate":
+            if args.imitate_command == "rebuild":
+                import image_deck as image_deck
+
+                report = image_deck.rebuild_image_deck(
+                    args.pptx, args.output,
+                    mode=args.mode,
+                    regions_path=args.regions,
+                    slides=args.slides,
+                    ocr_lang=args.ocr_lang,
+                    inpaint=args.inpaint,
+                    assets_dir=args.assets_dir,
+                )
+                image_deck._write_report(report, args.report)
+                if args.as_json:
+                    print(json.dumps(report, ensure_ascii=False, indent=2))
+                else:
+                    print(image_deck.format_rebuild_report(report), end="")
+                return 0
             if args.imitate_command == "analyze":
                 report = reference.analyze_reference(args.pptx)
                 if args.out:
@@ -3625,6 +3643,24 @@ def collect_doctor_report(libraries: Iterable[Path] | None = None) -> dict[str, 
         required=False,
     )
 
+    try:
+        import image_deck as image_deck
+
+        rebuild_caps = image_deck.probe_capabilities()
+        inpaint_ready = (
+            "cv2" if rebuild_caps["cv2_inpaint"]
+            else ("neighbor" if rebuild_caps["neighbor_inpaint"] else "off")
+        )
+        add(
+            "image-deck",
+            bool(rebuild_caps["pillow"]),
+            f"raster rebuild backend pillow={rebuild_caps['pillow']}; "
+            f"ocr={','.join(rebuild_caps['ocr_backends']) or 'regions.json'}; inpaint={inpaint_ready}",
+            required=False,
+        )
+    except Exception as exc:  # pragma: no cover - depends on environment
+        add("image-deck", False, f"cannot import image_deck: {exc}", required=False)
+
     ffprobe = shutil.which("ffprobe")
     add(
         "ffprobe",
@@ -3980,6 +4016,28 @@ def build_parser() -> argparse.ArgumentParser:
         help="dissect a reference PPTX and imitate it (with mandatory backup for in-place edits)",
     )
     imitate_sub = imitate_parser.add_subparsers(dest="imitate_command", required=True)
+    imitate_rebuild = imitate_sub.add_parser(
+        "rebuild", help="rebuild an editable base PPTX from an image-only (raster) reference deck"
+    )
+    imitate_rebuild.add_argument("pptx", type=Path, help="source PPTX (never modified)")
+    imitate_rebuild.add_argument("--output", type=Path, required=True, help="target editable base .pptx")
+    imitate_rebuild.add_argument(
+        "--mode", choices=("image", "text", "elements"), default="text",
+        help="image=background only; text=+OCR text boxes; elements=+regions.json cut-out pictures",
+    )
+    imitate_rebuild.add_argument(
+        "--regions", type=Path,
+        help="JSON annotation of text/image/erase boxes per slide (inches or pixels); overrides OCR",
+    )
+    imitate_rebuild.add_argument("--slides", help="page selection, e.g. 1,3-5")
+    imitate_rebuild.add_argument("--ocr-lang", default="chi_sim+eng", help="OCR language codes")
+    imitate_rebuild.add_argument(
+        "--inpaint", choices=("auto", "off", "cv2", "neighbor"), default="auto",
+        help="erase text areas from the background before rebuilding (auto prefers cv2)",
+    )
+    imitate_rebuild.add_argument("--assets-dir", type=Path, help="where extracted background/cut-out PNGs go")
+    imitate_rebuild.add_argument("--report", type=Path, help="write JSON report")
+    imitate_rebuild.add_argument("--json", dest="as_json", action="store_true")
     imitate_analyze = imitate_sub.add_parser(
         "analyze", help="analyze structure, layers, animation and logic of a reference PPTX"
     )

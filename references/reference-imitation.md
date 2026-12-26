@@ -63,3 +63,64 @@ $ref = "D:\deck\参考稿.pptx"
 - 动画守恒检查比较的是「保留页动画行数 + 转场」，不是逐行 XML 字节比对；复杂自定义/触发器动画请额外在目标播放器核验；
 - 原稿含媒体 timing、`path_*`（`fill=hold`）或点选触发器时，报告会列在 `animation_dna.risks`，新增动效需绕开这些页；
 - 静态解析不能证明视觉完成度；本地有 PowerPoint COM 时可用 `render_pptx_preview.ps1` 导出逐页 PNG 目检。
+
+## 6. 图片版 PPT → 可编辑底稿（`imitate rebuild`）
+
+很多在线 AI PPT 工具默认交付「图片版 PPTX」：每页一整张图，视觉完整但无法改字、换图、加动画。`imitate rebuild` 把这类文件反向拆成可编辑底稿，再接回上面的模仿链路。**它从不修改源稿**，只写新文件。
+
+```powershell
+# 1) 自动 OCR 重建（需要本机 OCR 后端或配置自定义命令）
+& $py -X utf8 $cli imitate rebuild "D:\deck\图片版.pptx" `
+  --output "out\可编辑底稿.pptx" --mode text --report "out\rebuild-report.json"
+
+# 2) Agent / 用户看图逐页标注（无需 OCR 引擎，可拆出独立图片）
+& $py -X utf8 $cli imitate rebuild "D:\deck\图片版.pptx" `
+  --output "out\可编辑底稿.pptx" --mode elements `
+  --regions "out\regions.json" --inpaint auto --slides 1-10
+
+# 3) 接管底稿
+& $py -X utf8 $cli edits scaffold "out\可编辑底稿.pptx" "out\edits.json"
+#    填 new_text、删 _todo 后 imitate build；或 auto-plan → apply 加原生动画
+```
+
+`regions.json` 格式（每页可给 `text`、`images`、`erase` 三类区域，坐标用英寸 `box_in` 或像素 `box_px` 二选一）：
+
+```json
+{
+  "slides": [
+    {
+      "slide": 1,
+      "text": [
+        {"box_in": [1.0, 1.0, 8.8, 1.2], "text": "年度工作汇报", "size_pt": 32, "color": "FFFFFF", "bold": true}
+      ],
+      "images": [
+        {"box_in": [10.0, 2.5, 2.5, 3.33]}
+      ],
+      "erase": [
+        {"box_in": [1.0, 5.5, 4.0, 0.8]}
+      ]
+    }
+  ]
+}
+```
+
+| 选项 | 行为 |
+|---|---|
+| `--mode image` | 只把整页图规整为原生全幅图片并输出结构清单；无 OCR 依赖 |
+| `--mode text`（默认） | OCR 识别文字 → 擦除底图文字区 → 重建原生文本框（自动推断字号与对比色） |
+| `--mode elements` | 在 `--regions` 下额外把 `images` 区域裁成独立 PPT 图片对象，可移动、可替换 |
+| `--inpaint auto/off/cv2/neighbor` | 文字区背景修补；优先 OpenCV TELEA，退化到 Pillow 邻域均值（报告标 `approximate`） |
+| `--ocr-lang` | 默认 `chi_sim+eng`，按本机 OCR 后端语言包调整 |
+
+OCR 后端按运行时探测，不硬编码任何服务或密钥：
+
+- `pytesseract` + `tesseract` 可执行文件、`easyocr`、`paddleocr`；
+- 环境变量 `MOTION_PPT_OCR_COMMAND`（JSON 数组字符串），或 `asset-sources.json` 中的 `ocr.command`，占位符 `{input}` / `{output}` / `{lang}`，命令把识别结果写成 `{"regions": [{"box_px": [x,y,w,h], "text": "...", "confidence": 90}]}` 到 `{output}`；
+- 以上都不可用时，直接传 `--regions` 由 Agent/用户看图标注，同样得到完整可编辑底稿。
+
+**边界与验收**：
+
+- 只处理「纯整页图片页」；含原生对象的混合页默认保持原样，仅在显式 `--regions` 时才替换底图并保留原有原生形状；
+- 照片/截图里的文字、融入背景的光效与倒影、渐隐或相互遮挡的图形仍可能留在底图，类似旁门「不可单独编辑」清单；
+- 报告会标出 `min_confidence < 60` 的页与 `approximate` 修补页，交付前重点目检；
+- 重建底稿已过 `validate_deck`，但视觉完成度与文字换行仍需在 PowerPoint / WPS 核对（可配合 `visual-audit`）。

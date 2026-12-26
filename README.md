@@ -96,6 +96,21 @@ $lib = "<GordenPPTSkill 目录>\templates"               # 例：C:\Users\31936\
 
 `imitate analyze` 输出逐页逻辑流、版式家族、视觉 DNA、OOXML 图层 z-order/组合与遮挡、动画与转场、风险清单和模仿蓝图；`--in-place` 在这之前必定完成备份校验，动画/转场丢失或构建失败则拒绝写回、源稿不变。详见 [`references/reference-imitation.md`](references/reference-imitation.md)。
 
+## 路线 1A3：图片版 / 扫描版 PPT 重建可编辑底稿
+
+在线 AI 生成的「图片版 PPTX」、PDF 转出的整页图片、扫描稿，每页只是一张图，改不了字也换不了图。`imitate rebuild` 把它反向拆成原生可编辑底稿，再接回 `edits scaffold` / `imitate build` / `auto-plan` → `apply`。**从不修改源稿**。
+
+```powershell
+# 自动 OCR 重建（本机有 tesseract / easyocr / paddleocr 或配置自定义 OCR 命令）
+& $py -X utf8 $cli imitate rebuild "D:\deck\图片版.pptx" `
+  --output "out\editable-base.pptx" --mode text --report "out\rebuild-report.json"
+# 无 OCR 引擎时，由 Agent/用户看图逐页标注文字、独立图片与擦除区域
+& $py -X utf8 $cli imitate rebuild "D:\deck\图片版.pptx" `
+  --output "out\editable-base.pptx" --mode elements --regions "out\regions.json"
+```
+
+三档 `--mode`：`image` 只规整底图；`text` 用 OCR 重建原生文本框并擦除底图文字区；`elements` 再按 `--regions` 把配图/图标裁成独立可移动图片。`--inpaint auto` 优先 OpenCV TELEA，退化为 Pillow 邻域均值（`approximate`）。OCR 后端运行时探测，不绑定任何在线服务或密钥；没有 OCR 时提供 `regions.json` 即可。细节、区域格式与边界见 [`references/reference-imitation.md`](references/reference-imitation.md) 第 6 节。
+
 ## 路线 1B：不指定模板，直接原创设计
 
 ```powershell
@@ -147,6 +162,7 @@ $lib = "<GordenPPTSkill 目录>\templates"               # 例：C:\Users\31936\
 
 - 模板成稿：外部模板库（`--library` / `MOTION_PPT_TEMPLATE_LIBRARIES`）与用户自带模板；选页、换字、容量提示、占位检查、原生图表数据替换；仓库不内置模板素材；
 - 参考 PPT 深度模仿：`imitate analyze` 解析结构、逻辑流、版式家族、视觉 DNA、图层 z-order/组合/遮挡、动画与转场并给模仿蓝图；`imitate build --in-place` 强制 SHA256 备份、动画守恒闸门与原子写回，构建失败不动源稿（见 [`references/reference-imitation.md`](references/reference-imitation.md)）；
+- 图片版 PPT 重建：`imitate rebuild` 从整页图片稿重建可编辑底稿（OCR 或 `regions.json` 标注、文字区背景修补、独立配图裁切），OCR/修补后端可移植探测，源稿只读；
 - 原创成稿：6 主题（必须由用户确认）、16 版式（含 4 种配图版式）、语义化形状命名、页脚/装饰自动排除、素材清单与来源标注；`original lint` 做内容与叙事预检；
 - 内容与叙事：五种叙事骨架（结论先行/故事线/教学/展示/简报）、沟通契约、素材→大纲、页数节奏与版式映射、讲稿与拍点、设计黄金法则与交付前质检，见 [`references/content-and-narrative.md`](references/content-and-narrative.md)；
 - 需求沟通：先问清再做——提问原则（一次 3–5 题带选项）、需求确认清单与确认卡、三阶段确认门（需求→大纲→视觉方向→动效）、必须停下来问的硬门、场景话术与交付回访，见 [`references/user-communication.md`](references/user-communication.md)；
@@ -157,7 +173,7 @@ $lib = "<GordenPPTSkill 目录>\templates"               # 例：C:\Users\31936\
 - 拍点与自检：`auto-plan --beats click` 把每一拍写成一次点击；`lint` 按语义规则检查计划（同级一致、拍数、方向、页眉/结论顺序、强调与路径误用、讲稿句数），`auto-plan` 摘要里自带同一套检查；
 - 安全：只改指定内容/页面、媒体 timing 保护、形状快照检查、语义回读、ZIP/XML 校验与原子写出；
 - 视觉工艺审计与一键验收：`visual-audit` 用 9 条建议性规则直读 PPTX 原生形状，查文本溢出、对比度、独立面板窄缝、近轴斜线、规则线穿字、CJK 孤字、小字占比与视觉节奏扁平；`quick-verify` 串起 `lint → rehearse → apply → validate → visual-audit → 原子发布`，`publish-draft` 做草稿发布前把关，覆盖已有终稿前自动备份到 `backup/`（见 [`references/visual-audit.md`](references/visual-audit.md)）；
-- 自检：`doctor` 检查 Python、lxml、python-pptx、203 预设、48 转场、9 条视觉审计规则、144 条动画制作库、模板库（可缺失）与示例 spec；覆盖率测试另核对 3,750 页账本、状态和文档映射；`--version` 输出版本号（当前 1.13.0）。
+- 自检：`doctor` 检查 Python、lxml、python-pptx、203 预设、48 转场、9 条视觉审计规则、144 条动画制作库、模板库（可缺失）、图片版重建后端与示例 spec；覆盖率测试另核对 3,750 页账本、状态和文档映射；`--version` 输出版本号（当前 1.14.0）。
 
 ## 验证
 
@@ -169,9 +185,10 @@ C:\Python313\python.exe -X utf8 tests\test_skill_assets.py
 C:\Python313\python.exe -X utf8 tests\test_visual_audit.py
 C:\Python313\python.exe -X utf8 tests\test_asset_sources.py
 C:\Python313\python.exe -X utf8 tests\test_reference_deck.py
+C:\Python313\python.exe -X utf8 tests\test_image_deck.py
 ```
 
-第一套验证 203 预设、Morph/MCE、触发器、循环、未改页字节保持；本机存在 Gorden 模板库时还会验证其动画保真。第二套验证模板换字与版式保持（模板来自内置库或本机 Gorden 模板库，均缺失时自动跳过这几段）、自动动画、用户模板直用与打包、图表更新、原创 16 版式几何与动画链路、主题必填与每页主题混排、`original preview` 样张、语义化时间轴（轴线方向、节点顺序、步骤延迟）、内容预检 `original lint` 的好/坏样例。第三套验证文档链接、文档中列出的子命令、模板包文件完整性（如有）、效果/转场注册表数字与 `doctor` 输出。第四套验证视觉审计规则的命中与降误报、`quick-verify` / `publish-draft` 的原子发布、严格阻断与备份快照。第五套验证可移植来源探测（无硬编码路径/密钥）、本机绘图 skill 与自定义工具桥接、7 种 SVG 图示与子集渲染、以及后期补充占位框构建。第六套验证参考 PPT 的逻辑/图层/动画解剖、SHA256 备份、原位模仿、失败不动源稿、动画丢失闸门与 CLI 端到端链路。
+第一套验证 203 预设、Morph/MCE、触发器、循环、未改页字节保持；本机存在 Gorden 模板库时还会验证其动画保真。第二套验证模板换字与版式保持（模板来自内置库或本机 Gorden 模板库，均缺失时自动跳过这几段）、自动动画、用户模板直用与打包、图表更新、原创 16 版式几何与动画链路、主题必填与每页主题混排、`original preview` 样张、语义化时间轴（轴线方向、节点顺序、步骤延迟）、内容预检 `original lint` 的好/坏样例。第三套验证文档链接、文档中列出的子命令、模板包文件完整性（如有）、效果/转场注册表数字与 `doctor` 输出。第四套验证视觉审计规则的命中与降误报、`quick-verify` / `publish-draft` 的原子发布、严格阻断与备份快照。第五套验证可移植来源探测（无硬编码路径/密钥）、本机绘图 skill 与自定义工具桥接、7 种 SVG 图示与子集渲染、以及后期补充占位框构建。第六套验证参考 PPT 的逻辑/图层/动画解剖、SHA256 备份、原位模仿、失败不动源稿、动画丢失闸门与 CLI 端到端链路。第七套验证图片版 PPT 的栅格页识别、显式区域重建、背景修补、自定义 OCR 命令桥接、源稿只读与 `edits scaffold` / `imitate analyze` 接管链路。
 
 结构测试不能替代最终视觉放映。目标环境若有 PowerPoint COM，应导出 PDF/PNG 检查换行、字体、留白与版式；交付前再检查动画窗格和目标播放器节奏。
 
@@ -196,6 +213,7 @@ scripts/build_animation_cards.py        从语料库生成逐模板精学卡与�
 scripts/asset_sources.py                可移植配图来源探测、询问话术与自定义工具桥接
 scripts/svg_assets.py                   SVG 矢量图示模板与子集渲染（SVG + PNG）
 scripts/reference_deck.py               参考 PPT 深度解剖、备份与原位模仿
+scripts/image_deck.py                   图片版 PPT 重建可编辑底稿（OCR/区域/修补）
 templates/library/                     可选：自备/外部模板包目录（不随仓库分发）
 templates/original-deck-example.json   原创 deck.json 示例
 templates/motion-recipes.json          动画编排配方数据
@@ -224,6 +242,7 @@ tests/test_skill_assets.py
 tests/test_visual_audit.py
 tests/test_asset_sources.py
 tests/test_reference_deck.py
+tests/test_image_deck.py
 ```
 
 ## 许可与归属

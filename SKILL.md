@@ -27,6 +27,7 @@ description: 制作、修改或动效化 PowerPoint 演示文稿（PPT / PPTX）
 |---|---|
 | 指定了模板 slug、模板库、模板文件或“用我给的模板” | **A. 模板成稿** |
 | 给了一份被模仿的 PPT / 参考稿，要求看懂结构、图层、动画、逻辑后仿做新稿或直接在原稿上改 | **A2. 参考 PPT 深度模仿（先备份）**，见 2.5 |
+| 给的是图片版 / 扫描版 PPT（整页压成图片、改不了字），要先重建可编辑底稿 | **A3. 图片版重建**，见 2.6 |
 | 没指定模板，要求原创、简洁、按内容设计，或可用模板不合适 | **B. 原创设计** |
 | 已有一份静态 `.pptx`，只要求加/改动画 | **C. 纯动效** |
 | 已有带动画模板，只改转场/Morph 或保留原动画 | `apply` 中只写 `transition`，省略 `effects` |
@@ -151,6 +152,25 @@ $cli = "$skill\scripts\motion_ppt.py"
 - **原位修改硬规则**：`imitate build --in-place` 与 `imitate backup` 都会先生成 SHA256 校验过的备份，校验失败或保留页动画/转场丢失即拒绝写回；失败时源稿字节不变、备份保留；
 - 默认生成新副本，只有用户明确要求「直接在这份 PPT 上改」且已确认允许覆盖时才用 `--in-place`（覆盖已有文件仍需先问用户）；
 - 完整字段说明、三种模仿深度与安全契约见 [`references/reference-imitation.md`](references/reference-imitation.md)。
+
+### 2.6 路线 A3：图片版 / 扫描版 PPT 重建可编辑底稿
+
+在线 AI 生成的「图片版 PPT」、PDF 导出的整页图片、扫描稿，看起来完整但每页只是一张图，无法改字换图。先重建原生底稿，再接 2.1–2.5 的编辑与模仿链路：
+
+```powershell
+& $py -X utf8 $cli imitate rebuild "D:\deck\图片版.pptx" `
+  --output "out\editable-base.pptx" --mode text
+# 有 Agent/用户逐页标注时（无 OCR 引擎也能拆出独立图片）：
+& $py -X utf8 $cli imitate rebuild "D:\deck\图片版.pptx" `
+  --output "out\editable-base.pptx" --mode elements `
+  --regions "out\regions.json" --inpaint auto --report "out\rebuild-report.json"
+```
+
+- 三档 `--mode`：`image` 只规整底图；`text`（默认）用 OCR 重建原生文本框并擦除底图文字区；`elements` 按 `--regions` 把配图/图标裁成独立可移动图片对象。
+- **不绑定任何在线服务**：OCR 后端运行时探测（tesseract / easyocr / paddleocr / `MOTION_PPT_OCR_COMMAND` 或 `asset-sources.json` 的 `ocr` 命令）；没有 OCR 时提供 `--regions` 即可，由 Agent 看图逐页标注 `text` / `images` / `erase` 三类区域（`box_in` 英寸或 `box_px` 像素）。
+- **背景修补**：`--inpaint auto` 优先 OpenCV TELEA，退化为 Pillow 邻域均值（报告标 `approximate`）；`--inpaint off` 保留原底图。重建后移动文字不会留下原字残影。
+- **保守原则**：只处理纯整页图片页；含原生对象的混合页默认保持原样，仅在显式 `--regions` 时替换底图并保留原生形状；**从不修改源稿**，输出写新文件并先过 `validate_deck`。
+- 重建底稿可直接接 `edits scaffold` → `imitate build` 或 `auto-plan` → `apply`；照片里的文字、光效倒影、渐隐遮挡图形仍可能留在底图，须目检复核（详见 [`references/reference-imitation.md`](references/reference-imitation.md) 第 6 节）。
 
 ## 3. 路线 B：不指定模板，直接用原创设计系统
 

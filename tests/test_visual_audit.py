@@ -164,7 +164,7 @@ def main() -> int:
         # Doctor advertises the visual audit rules.
         doctor = json.loads(run_cli("doctor", "--json").stdout)
         assert any(c["name"] == "visual-audit" and c["ok"] for c in doctor["checks"])
-        assert motion.SKILL_VERSION == "1.13.0"
+        assert motion.SKILL_VERSION == "1.14.0"
 
     print(json.dumps({"ok": True, "tests": "visual-audit, quick-verify, publish-draft, backup"}, ensure_ascii=False))
     return 0
