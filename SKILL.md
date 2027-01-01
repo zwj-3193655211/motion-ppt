@@ -250,9 +250,20 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_
 
 完整字段、主题和每种版式的数据格式见 [`references/original-design.md`](references/original-design.md)。
 
-### 3.2 配图：先探测、再询问、然后才排版
+### 3.2 配图：先探测、再询问、然后才排版（硬门禁）
 
-配图不是可选项，但**来源因用户与 agent 而异**：豆包、Codex 等 agent 自带绘图能力，不需要额外 skill；别的 agent 或别的电脑可能既没有生图 skill 也没有 API。因此**不要假定某个绘图 skill / 密钥一定存在，也不要硬编码本机路径**。动手前先探测：
+**配图是 PPT 视觉质量的主干，不是装饰性可选项**：整份稿子全靠原生矩形、文字和线条堆出来，会像一份模板说明书，缺乏视觉锚点、记忆点与信息层次。封面、章节页与数据主视觉页**必须配图或明确登记「用户选择不使用」**，不允许因为「没想起来」或「纯矢量更省事」静默跳过。
+
+**必须先问用户、拿到答复再排版**，这是强制流程，不是建议：
+
+1. 跑 `asset-sources` 探测；
+2. 用组 A / 组 B 询问用户配图来源与素材路径（**用户给了图片路径就走 `user-provided`；用户选 AI 生成才进入组 B**）；
+3. 把答复写进「需求确认卡」复述给用户；
+4. 只有用户明确选「A 不使用配图」时，才允许出零图片稿；其余选择都必须在成品中有可见图片、可见 `pending` 占位框或已登记的素材清单。
+
+**禁止自作主张替用户选来源**：探测到本机有某个绘图 skill，只能作为候选写进询问选项，**不能因为「它 ready」就直接调用**；付费生图还必须单独列模型与单价并等用户确认。
+
+来源因用户与 agent 而异：豆包、Codex 等 agent 自带绘图能力，不需要额外 skill；别的 agent 或别的电脑可能既没有生图 skill 也没有 API。因此**不要假定某个绘图 skill / 密钥一定存在，也不要硬编码本机路径**。动手前先探测：
 
 ```powershell
 & $py -X utf8 $cli asset-sources            # 人读：能力清单 + 发现的本机绘图 skill + 询问话术
@@ -278,6 +289,25 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_
 8. **不使用配图**：退回纯文字/数据版式，不硬塞图。
 
 每张图都要登记 `path` / `caption` / `credit`，SVG 还可附 `svg` 字段保留矢量源；宽图（截图、流程图）在 `gallery` 里用 `"fit": "contain"` 避免被裁掉。详见 [`references/visual-assets.md`](references/visual-assets.md)。
+
+### 3.2.1 字体系统：先定字体再排版（硬门禁）
+
+**字体是 PPT 的骨架，不是最后一步继承的默认字体。** 版式、配图、动效都做对了，如果字体靠模板默认值或一页混用四五套字体，层级、风格与投影可读性都会塌掉。
+
+动手前必须完成：
+
+1. 跑 `fonts probe` 与 `fonts recommend --style <风格>` 探测本机可用字体并取角色字族 / 字号阶梯；
+2. 把「字体偏好」写进需求确认卡并复述（品牌字体 / 按风格推荐 / 用户指定），同时确认标题、正文、等宽字族与字号下限；
+3. 全稿用常量统一设置 `latin` 与 `ea` 字族：≤2 个中文字族 + 1 个等宽字族；正文 ≥12pt、任何文字 ≥10.5pt；
+4. 成稿跑 `fonts audit "out\final.pptx" [--strict]` 核对字体家族数、字号下限与跨机缺失字体，缺字体须附字体说明或替换为本机可用字族。
+
+```powershell
+& $py -X utf8 $cli fonts probe
+& $py -X utf8 $cli fonts recommend --style tech
+& $py -X utf8 $cli fonts audit "out\final.pptx" --strict
+```
+
+风格栈、字号阶梯、误用清单见 [`references/typography.md`](references/typography.md)。
 
 ### 3.3 构建原创静态稿
 
@@ -404,7 +434,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$skill\scripts\render_pptx_
 
 节奏基线：标题 0.4–0.5s，普通组 0.45–0.75s，主视觉 0.8–1.5s；错峰 100–300ms；同一目标确实要复合时，让入场淡入与缩放共享同一 `delay_ms`（并确认 `effect_options` 支持）。`path_*` 会停在终点偏移、不是入场落位，尽量改用 `entrance_fly/zoom/rise_up`；跨页轮播用 Morph（详见 [`references/auto-motion-profiles.md`](references/auto-motion-profiles.md) 2.4 节与 [`references/motion-cookbook.md`](references/motion-cookbook.md) 配方 J）。配方见 [`references/motion-cookbook.md`](references/motion-cookbook.md)。
 
-**手写时按拍写，不要按对象写**：一页 2–5 拍，一拍 = 一个意思单元；同拍内部用 `with-previous` + 递增 `delay_ms`（部件之间 ≤120ms 微差）；需要讲解停顿时把一拍写成一次点击——一行 `on-click`（`delay_ms: 0`）后面跟同拍的 `with-previous` 兄弟行，`on-click` 会开启新的点击组、组内时间从 0 重新计算（见 `scripts/pptx_animations.py` 的 `_build_mixed_main_steps` / `_main_target_offsets`）。同一拍里的部件不要写 `after-previous`，那会把一个意思单元拆成两段。完整写法、决策表与反模式见 [`references/semantic-motion.md`](references/semantic-motion.md)。
+**手写时按拍写，不要按对象写；更要克制点击次数（硬规则）**：**每页主序列 ≤ 2 次点击，默认 1 次点击**——第一下触发后，其余动画用 PowerPoint 的「与上一动画同时」（`with-previous`）做同拍微差、「在上一动画后」（`after-previous`）做按序接力，让整页自动依次展开。不要把每个要点、每张卡片、每个组件都写成单独一次 `on-click`：一页点五六下会打断叙事、让演讲者忙于翻页而不是讲解。
+
+- 一拍 = 一个意思单元；同拍内部用 `with-previous` + 递增 `delay_ms`（部件之间 ≤120ms 微差），整套部件一起浮现；
+- 单元之间要「先 A 后 B」自动播放时，用 `after-previous` 串接，不额外要点击；
+- 只有**讲稿明确需要停顿**、或**按钮交互** `trigger_shape` 才允许额外 `on-click`（全页上限 2 次，交互按钮不计入主序列预算）；
+- `on-click` 会开启新的点击组、组内时间从 0 重新计算（见 `scripts/pptx_animations.py` 的 `_build_mixed_main_steps` / `_main_target_offsets`）；同一拍里的部件不要写 `after-previous`，那会把一个意思单元拆成两段；
+- `auto-plan --beats auto`（默认）已生成自动按序时间线；`--beats click`（每拍一次点击）**只在用户明确要求逐句控场时使用**；
+- `lint` 的 `click-budget` 会在主序列点击 > 2 时给出提示，`rehearse` 用 `主序列单击 N 次` 显示每页点击数，交付前逐页核对。完整写法、决策表与反模式见 [`references/semantic-motion.md`](references/semantic-motion.md)。
 
 **用既有 PPT 做动效时，以下三类结构禁止用几何聚类（按 y 分组 / 面积判定）自动推断，必须逐项显式分组**：
 
@@ -570,6 +607,8 @@ imitate build <pptx> <edits.json> [--in-place | --output PATH] [--backup-dir DIR
   [`references/original-design.md`](references/original-design.md)
 - 配图管线、素材清单与来源标注：
   [`references/visual-assets.md`](references/visual-assets.md)
+- 字体系统、风格搭配、字号阶梯与跨机审计：
+  [`references/typography.md`](references/typography.md)
 - 自动动画计划档位与审阅：
   [`references/auto-motion-profiles.md`](references/auto-motion-profiles.md)
 - 素材学习图谱与优先级：
@@ -595,9 +634,11 @@ imitate build <pptx> <edits.json> [--in-place | --output PATH] [--backup-dir DIR
 
 - **效果库**：203 个对象预设（53 入口 / 33 强调 / 64 路径 / 53 退出）+ 48 个转场（含 Morph）；
 - **环境自检**：`doctor` 一次性检查 Python、lxml、python-pptx、203 预设、48 转场、9 条视觉审计规则、动画制作库、配图来源探测、模板库（可缺失，标 WARN/PASS 说明）与示例 spec，退出码 0 才代表环境就绪；
-- **先沟通再动手**：动手前先确认听众、目标、场合与时长、交付形态（是否要动画）、素材、视觉方向与播放环境，并复述「需求确认卡」；主题/模板未选、是否要动画未讲清、缺关键数据、生图付费、覆盖文件时必须停下来问，不要替用户决定；详见 [`references/user-communication.md`](references/user-communication.md)；
+- **先沟通再动手**：动手前先确认听众、目标、场合与时长、交付形态（是否要动画）、素材、视觉方向、**字体偏好**与播放环境，并复述「需求确认卡」；主题/模板未选、是否要动画未讲清、缺关键数据、配图来源未问、生图付费、覆盖文件时必须停下来问，不要替用户决定；详见 [`references/user-communication.md`](references/user-communication.md)；
 - **主题必须问**：原创路线没有默认主题。先 `original preview` 出六套样张并让用户选，再写 `deck.json`；`original scaffold` 缺 `--theme` 会直接失败，`original build` 遇到无主题 spec 也会报错。全稿混排时每页都要写 `theme`；
-- **配图先探测、先询问、再排版**：`asset-sources` 探测当前环境，按 agent 是否自带绘图能力问用户来源（不使用 / 用户前期提供 / 后期自行补充 / SVG 矢量绘图 / 代码绘图 / 联网搜索 / 指定工具或 skill / agent 自带）；每张图登记 `path` / `caption` / `credit`，SVG 附 `svg` 源路径；付费生图前先确认模型与单价，绝不硬编码某个用户的 skill/API 路径；
+- **配图是硬门禁，先探测、先询问、再排版**：配图承担视觉锚点与信息层次，纯原生形状堆砌的成稿不合格；`asset-sources` 探测当前环境后**必须向用户询问组 A / 组 B 并复述确认**（含素材路径），未获答复不得替用户选来源、不得直接跳过配图；只有用户明确选「不使用配图」才允许零图片稿；每张图登记 `path` / `caption` / `credit`，SVG 附 `svg` 源路径；付费生图前先确认模型与单价，绝不硬编码某个用户的 skill/API 路径；
+- **字体系统硬门禁**：排版前先 `fonts probe` / `fonts recommend` 并复述确认，≤2 个中文字族 + 1 个等宽字族、正文 ≥12pt、任何文字 ≥10.5pt，成稿跑 `fonts audit --strict`；零字体决策、混用过多字族或跨机缺字体未声明均不合格；
+- **点击预算硬规则**：每页主序列 ≤2 次点击（默认 1 次），其余用 `with-previous`（与上一动画同时）/ `after-previous`（在上一动画后）自动按序播放；只有讲稿停顿或 `trigger_shape` 交互按钮例外，`--beats click` 仅在用户明确要求逐句控场时使用；
 - **静态交付边界**：用户只要静态成稿时，不自动追加动画；
 - **跑位安全**：`path_up/down/left/right` 等运动路径会把对象留在偏移后的终点，不适合当“上浮落位”；落位用 `entrance_rise_up` / `entrance_fly` / `entrance_zoom` 等真正入场效果，跨页连续变化用 Morph；
 - **强调不叠行**：不要给已有入场的对象随手追加第二行 `emphasis_grow_shrink`（动画窗格会出现同名重复行，看起来像退出）；只在需要呼吸/聚焦节奏且不抢拍时才加；
@@ -616,6 +657,7 @@ imitate build <pptx> <edits.json> [--in-place | --output PATH] [--backup-dir DIR
 
 交付前最少自检：
 
+0. **配图门禁**：已跑 `asset-sources`、已向用户询问并复述配图来源；成品中每页有图或有可见 `pending` 占位框，或用户明确选了「不使用配图」；每张图在 `assets` 清单（或交付说明）中有 `path` / `caption` / `credit`；**零图片且无「用户明确不要图」记录时不得交付**；
 1. 原创路线先跑 `original lint "out\deck.json"` 无 `warn`；`build --strict` 或 `original build` 成功，报告无 `_todo`、无未填槽；
 2. **写入动画前**用 `rehearse` 逐页核对触发事件、起止时刻和对象分组，确认每拍的成员是同一个意思单元、并列条目无一漏项；宫格、诗词、整卡这三类结构必须逐页人工确认，不能只看汇总行数；
 3. 若加动画：`apply` 报告的 `effects_written` 与 spec 相符，`validate` 输出 `OK`；
@@ -634,6 +676,7 @@ imitate build <pptx> <edits.json> [--in-place | --output PATH] [--backup-dir DIR
 | 文本偏长 | 重写得更精炼或换版式；不要缩小字号或加省略号 |
 | 用户模板角色判断不准 | 直接看 `templates show --json` 的 slot/current_text，必要时 `templates extract` 后手改 `detail.json` |
 | 没有合适模板 | 走 `original`；不要硬套不匹配的模板 |
+| 成稿一张配图都没有 | 先查是否问过用户配图来源；没问就是流程违规，补问并按 `assets` 清单补齐图片或 `pending` 占位，不得用「纯矢量更利落」事后合理化 |
 | `templates list` 为空 | 仓库不内置模板；加 `--library "<GordenPPTSkill 目录>\templates"` 或设 `MOTION_PPT_TEMPLATE_LIBRARIES`，再或走 `original` / 用户模板 |
 | 自动动画选中了装饰/页脚 | 检查形状名；`Chrome*`/`Decoration*` 会自动跳过，否则从 spec 删除对应行 |
 | 同名形状 | 用 `inspect` 查 `shape_id` |

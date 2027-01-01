@@ -11,12 +11,22 @@
 
 所有路线最终都可接同一套动画引擎：203 个原生对象预设、48 个转场（含 Morph）、路径、错峰、循环和点击触发。
 
-配图来源**可移植、不绑定特定用户或 agent**：动手前用 `asset-sources` 探测本机可用能力（SVG 图示、代码绘图、已安装绘图 skill、自定义命令），再询问用户配图来源（不使用 / 前期提供 / 后期补充占位 / SVG 矢量 / 代码 / 联网 / 指定工具或 skill / agent 自带绘图）。SVG 作为矢量图示资产纳入，页面仍为原生可编辑形状：
+**配图是硬门禁，不是可选装饰**：整份稿子零图片、全靠原生形状堆砌会像模板说明书，默认视为不合格交付；必须先跑 `asset-sources` 探测、再向用户询问组 A/B 并复述确认，只有用户明确选「不使用配图」才允许零图稿。来源**可移植、不绑定特定用户或 agent**：探测本机可用能力（SVG 图示、代码绘图、已安装绘图 skill、自定义命令），再询问用户配图来源与素材路径（不使用 / 前期提供 / 后期补充占位 / SVG 矢量 / 代码 / 联网 / 指定工具或 skill / agent 自带绘图）；探测到的绘图 skill 只是候选，不得未经同意直接调用。SVG 作为矢量图示资产纳入，页面仍为原生可编辑形状：
 
 ```powershell
 & $py -X utf8 $cli asset-sources
 & $py -X utf8 $cli svg diagram flow "out\spec.json" "assets\svg" --register "out\deck.json" --asset-id pipeline
 ```
+
+**字体是 PPT 的骨架，同样是硬门禁**：排版前先跑 `fonts probe` 探测本机可用字族、跑 `fonts recommend --style <风格>` 拿到「标题/正文/衬线/西文/等宽」角色与字号阶梯，把字体偏好写进需求确认卡；全稿用常量同时指定 `<a:latin>` 与 `<a:ea>`，≤2 个中文字族 + 1 个等宽字族、正文 ≥12pt、任何文字 ≥10.5pt，成稿跑 `fonts audit --strict`。
+
+```powershell
+& $py -X utf8 $cli fonts probe
+& $py -X utf8 $cli fonts recommend --style tech        # tech|business|academic|government|creative
+& $py -X utf8 $cli fonts audit "out\final.pptx" --strict
+```
+
+**点击预算硬规则**：每页主序列 ≤ 2 次点击、默认 1 次；第一下触发后其余动画用「与上一动画同时」（`with-previous`）做同拍微差、「在上一动画后」（`after-previous`）按序接力自动展开，不要把每个要点都写成单独 `on-click`（仅讲稿停顿或 `trigger_shape` 交互按钮例外）。
 
 制作具体动效前先查**逐模板动画精学卡**，再按需回查上位机制文档，不再把整套大模板一次性塞进上下文临场猜效果：
 
@@ -170,10 +180,11 @@ $lib = "<GordenPPTSkill 目录>\templates"               # 例：C:\Users\31936\
 - 分层精细动画库：144 篇制作文档 = 51 张逐模板精学卡（`cards/*.md` + 可执行安全配方 `cards/json/*.json`）+ 93 篇上位机制（13 条高复用精编 + 80 条全量生成机制）；逐动画覆盖原理、制作方法、调用场景、对象链、时间结构、Morph 状态、转场与媒体命令。`animations search/list/show --layer card|pattern` 按中文模板名、意图和引擎定位到 Markdown 文档；
 - 自动动画：`auto-plan` 支持 `calm / business / teaching / showcase / commercial / cinematic`，输出可编辑 JSON；文字淡入、图片/图表按侧飞入、主对象缩放（`showcase`/`commercial`），全部为回到版式原位的入场效果；`cinematic` 为电影感档位，按横向 band 整组慢淡入；`--transition morph` 可自动配对相邻页标题/眉题并生成 Morph 平滑转场；
 - 手工动画：错峰、after/with/click、点击某形状触发、循环、自动反转、缓动、bounce-end、Morph 配对；
-- 拍点与自检：`auto-plan --beats click` 把每一拍写成一次点击；`lint` 按语义规则检查计划（同级一致、拍数、方向、页眉/结论顺序、强调与路径误用、讲稿句数），`auto-plan` 摘要里自带同一套检查；
+- 拍点与点击预算：默认每页 1 次主序列点击（`with-previous` / `after-previous` 自动级联），`auto-plan --beats click` 仅在用户明确要求逐句控场时把每一拍写成一次点击；`lint` 按语义规则检查计划（同级一致、拍数、点击预算 `click-budget`、方向、页眉/结论顺序、强调与路径误用、讲稿句数），`auto-plan` 摘要里自带同一套检查；
+- 字体系统：`fonts probe` / `fonts recommend --style` / `fonts audit --strict` 覆盖 6 个字体角色与 8 级字号阶梯，审计<10.5pt 小字、跨机缺失字族和单页字体泛滥；`doctor` 含 `font-system` 检查，详见 [`references/typography.md`](references/typography.md)；
 - 安全：只改指定内容/页面、媒体 timing 保护、形状快照检查、语义回读、ZIP/XML 校验与原子写出；
 - 视觉工艺审计与一键验收：`visual-audit` 用 9 条建议性规则直读 PPTX 原生形状，查文本溢出、对比度、独立面板窄缝、近轴斜线、规则线穿字、CJK 孤字、小字占比与视觉节奏扁平；`quick-verify` 串起 `lint → rehearse → apply → validate → visual-audit → 原子发布`，`publish-draft` 做草稿发布前把关，覆盖已有终稿前自动备份到 `backup/`（见 [`references/visual-audit.md`](references/visual-audit.md)）；
-- 自检：`doctor` 检查 Python、lxml、python-pptx、203 预设、48 转场、9 条视觉审计规则、144 条动画制作库、模板库（可缺失）、图片版重建后端与示例 spec；覆盖率测试另核对 3,750 页账本、状态和文档映射；`--version` 输出版本号（当前 1.14.0）。
+- 自检：`doctor` 检查 Python、lxml、python-pptx、203 预设、48 转场、9 条视觉审计规则、144 条动画制作库、模板库（可缺失）、图片版重建后端、字体系统与示例 spec；覆盖率测试另核对 3,750 页账本、状态和文档映射；`--version` 输出版本号（当前 1.15.0）。
 
 ## 验证
 
@@ -186,9 +197,10 @@ C:\Python313\python.exe -X utf8 tests\test_visual_audit.py
 C:\Python313\python.exe -X utf8 tests\test_asset_sources.py
 C:\Python313\python.exe -X utf8 tests\test_reference_deck.py
 C:\Python313\python.exe -X utf8 tests\test_image_deck.py
+C:\Python313\python.exe -X utf8 -m pytest tests -q   # 含 test_font_system.py（含点击预算 lint）
 ```
 
-第一套验证 203 预设、Morph/MCE、触发器、循环、未改页字节保持；本机存在 Gorden 模板库时还会验证其动画保真。第二套验证模板换字与版式保持（模板来自内置库或本机 Gorden 模板库，均缺失时自动跳过这几段）、自动动画、用户模板直用与打包、图表更新、原创 16 版式几何与动画链路、主题必填与每页主题混排、`original preview` 样张、语义化时间轴（轴线方向、节点顺序、步骤延迟）、内容预检 `original lint` 的好/坏样例。第三套验证文档链接、文档中列出的子命令、模板包文件完整性（如有）、效果/转场注册表数字与 `doctor` 输出。第四套验证视觉审计规则的命中与降误报、`quick-verify` / `publish-draft` 的原子发布、严格阻断与备份快照。第五套验证可移植来源探测（无硬编码路径/密钥）、本机绘图 skill 与自定义工具桥接、7 种 SVG 图示与子集渲染、以及后期补充占位框构建。第六套验证参考 PPT 的逻辑/图层/动画解剖、SHA256 备份、原位模仿、失败不动源稿、动画丢失闸门与 CLI 端到端链路。第七套验证图片版 PPT 的栅格页识别、显式区域重建、背景修补、自定义 OCR 命令桥接、源稿只读与 `edits scaffold` / `imitate analyze` 接管链路。
+第一套验证 203 预设、Morph/MCE、触发器、循环、未改页字节保持；本机存在 Gorden 模板库时还会验证其动画保真。第二套验证模板换字与版式保持（模板来自内置库或本机 Gorden 模板库，均缺失时自动跳过这几段）、自动动画、用户模板直用与打包、图表更新、原创 16 版式几何与动画链路、主题必填与每页主题混排、`original preview` 样张、语义化时间轴（轴线方向、节点顺序、步骤延迟）、内容预检 `original lint` 的好/坏样例。第三套验证文档链接、文档中列出的子命令、模板包文件完整性（如有）、效果/转场注册表数字与 `doctor` 输出。第四套验证视觉审计规则的命中与降误报、`quick-verify` / `publish-draft` 的原子发布、严格阻断与备份快照。第五套验证可移植来源探测（无硬编码路径/密钥）、本机绘图 skill 与自定义工具桥接、7 种 SVG 图示与子集渲染、以及后期补充占位框构建。第六套验证参考 PPT 的逻辑/图层/动画解剖、SHA256 备份、原位模仿、失败不动源稿、动画丢失闸门与 CLI 端到端链路。第七套验证图片版 PPT 的栅格页识别、显式区域重建、背景修补、自定义 OCR 命令桥接、源稿只读与 `edits scaffold` / `imitate analyze` 接管链路。pytest 另覆盖可移植字体探测/推荐/审计与 `click-budget` 点击预算规则。
 
 结构测试不能替代最终视觉放映。目标环境若有 PowerPoint COM，应导出 PDF/PNG 检查换行、字体、留白与版式；交付前再检查动画窗格和目标播放器节奏。
 
@@ -214,6 +226,7 @@ scripts/asset_sources.py                可移植配图来源探测、询问话�
 scripts/svg_assets.py                   SVG 矢量图示模板与子集渲染（SVG + PNG）
 scripts/reference_deck.py               参考 PPT 深度解剖、备份与原位模仿
 scripts/image_deck.py                   图片版 PPT 重建可编辑底稿（OCR/区域/修补）
+scripts/font_kit.py                     可移植字体探测、风格推荐与 PPTX 字体审计
 templates/library/                     可选：自备/外部模板包目录（不随仓库分发）
 templates/original-deck-example.json   原创 deck.json 示例
 templates/motion-recipes.json          动画编排配方数据
@@ -226,6 +239,7 @@ references/templates-and-composition.md
 references/reference-imitation.md       参考 PPT 解剖、模仿蓝图与先备份原位修改
 references/original-design.md
 references/visual-assets.md
+references/typography.md                字体角色、字号阶梯与先定字体再排版
 references/auto-motion-profiles.md
 references/semantic-motion.md
 references/animation-atlas.md
@@ -243,6 +257,7 @@ tests/test_visual_audit.py
 tests/test_asset_sources.py
 tests/test_reference_deck.py
 tests/test_image_deck.py
+tests/test_font_system.py               字体系统 CLI/审计与点击预算 lint
 ```
 
 ## 许可与归属

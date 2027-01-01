@@ -33,8 +33,9 @@ import animation_library as pattern_library
 import pptx_visual_audit as visual
 import asset_sources as sources
 import svg_assets as svg
+import font_kit
 
-SKILL_VERSION = "1.14.0"
+SKILL_VERSION = "1.15.0"
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -2607,7 +2608,21 @@ def lint_slide_rows(
         add(
             "beat-count",
             "warn",
-            f"{content_beats} 个内容拍（不含页眉）；超过 5 拍应拆页或改成点击触发",
+            f"{content_beats} 个内容拍（不含页眉）；超过 5 拍应拆页，"
+            "或用 with-previous（与上一动画同时）/ after-previous（在上一动画后）自动按序播放",
+        )
+    main_clicks = sum(
+        1 for row in rows
+        if str(row.get("trigger") or "") == "on-click"
+        and "trigger_shape" not in row
+        and "trigger_shape_id" not in row
+    )
+    if main_clicks > 2:
+        add(
+            "click-budget",
+            "info",
+            f"主序列需点击 {main_clicks} 次；默认每页 ≤ 2 次点击，"
+            "其余动画应用 with-previous（与上一动画同时）/ after-previous（在上一动画后）按序自动播放",
         )
 
     generic_effects = {
@@ -3661,6 +3676,16 @@ def collect_doctor_report(libraries: Iterable[Path] | None = None) -> dict[str, 
     except Exception as exc:  # pragma: no cover - depends on environment
         add("image-deck", False, f"cannot import image_deck: {exc}", required=False)
 
+    font_probe = font_kit.probe_fonts()
+    ready_roles = sum(1 for item in font_probe["roles"].values() if item["primary"])
+    add(
+        "font-system",
+        font_probe["ok"],
+        f"{ready_roles}/{len(font_probe['roles'])} typography roles resolved; "
+        f"platform={font_probe['platform']}; fonts={font_probe['installed_count']}",
+        required=False,
+    )
+
     ffprobe = shutil.which("ffprobe")
     add(
         "ffprobe",
@@ -4193,6 +4218,19 @@ def build_parser() -> argparse.ArgumentParser:
     gen_parser.add_argument("output", type=Path)
     gen_parser.add_argument("--size", default="1024x1024")
     gen_parser.add_argument("--config", type=Path, help="explicit asset-sources.json")
+
+    fonts_parser = sub.add_parser("fonts", help="font probe, style recommendation and PPTX font audit")
+    fonts_sub = fonts_parser.add_subparsers(dest="fonts_command", required=True)
+    fonts_probe = fonts_sub.add_parser("probe", help="detect installed fonts for each typography role")
+    fonts_probe.add_argument("--json", action="store_true", dest="as_json")
+    fonts_recommend = fonts_sub.add_parser("recommend", help="recommend a font stack and size ladder")
+    fonts_recommend.add_argument("--style", default="tech",
+                                 choices=sorted(font_kit.STYLE_PRESETS))
+    fonts_recommend.add_argument("--json", action="store_true", dest="as_json")
+    fonts_audit = fonts_sub.add_parser("audit", help="audit explicit fonts and sizes in a PPTX")
+    fonts_audit.add_argument("pptx", type=Path)
+    fonts_audit.add_argument("--json", action="store_true", dest="as_json")
+    fonts_audit.add_argument("--strict", action="store_true", help="exit 1 on font warnings")
     return parser
 
 
@@ -4489,6 +4527,25 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(report, ensure_ascii=False, indent=2))
             else:
                 print(sources.format_probe(report), end="")
+            return 0
+
+        if args.command == "fonts":
+            if args.fonts_command == "probe":
+                report = font_kit.probe_fonts()
+                text = (json.dumps(report, ensure_ascii=False, indent=2)
+                        if args.as_json else font_kit.format_probe(report))
+            elif args.fonts_command == "recommend":
+                report = font_kit.recommend_fonts(args.style)
+                text = (json.dumps(report, ensure_ascii=False, indent=2)
+                        if args.as_json else font_kit.format_recommend(report))
+            else:
+                report = font_kit.audit_deck_fonts(args.pptx)
+                text = (json.dumps(report, ensure_ascii=False, indent=2)
+                        if args.as_json else font_kit.format_audit(report))
+                if args.strict and report["warn_count"]:
+                    print(text, end="" if text.endswith("\n") else "\n")
+                    return 1
+            print(text, end="" if text.endswith("\n") else "\n")
             return 0
 
         if args.command == "svg":

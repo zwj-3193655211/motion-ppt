@@ -501,6 +501,7 @@ def check_doctor(problems: list[str]) -> dict:
         "builtin-templates",
         "example-deck",
         "original-design",
+        "font-system",
     ):
         if required not in names:
             problems.append(f"doctor report missing check: {required}")
